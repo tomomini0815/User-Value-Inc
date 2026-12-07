@@ -4,32 +4,25 @@ import { COMPANY_INFO } from '../constants';
 
 const PrivacyPolicy: React.FC = () => {
     return (
-        <div className="bg-brand-black min-h-screen">
-            {/* Header */}
-            <div className="pt-32 md:pt-40 pb-16 md:pb-20 px-6 container mx-auto">
-                <div className="flex flex-col items-start border-b border-white/10 pb-10 md:pb-12">
+        <div className="bg-transparent min-h-screen pt-28 sm:pt-32 pb-16">
+            <div className="max-w-[1100px] mx-auto px-4 sm:px-6 md:px-12">
+                {/* Header */}
+                <div className="border-b border-[rgba(186,230,253,0.16)] pb-10 mb-12">
+                    <p className="font-mono text-xs text-[#38bdf8] mb-3 uppercase tracking-[0.2em]">
+                        // LEGAL
+                    </p>
                     <motion.h1
-                        initial={{ opacity: 0, y: 50 }}
+                        initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="font-mono text-xs text-brand-accent mb-4 md:mb-6 uppercase tracking-widest"
+                        transition={{ duration: 0.7 }}
+                        className="font-light text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-[-0.028em] text-[#f0f9ff]"
                     >
-                        // Legal
+                        Privacy <span className="nl-serif text-[#38bdf8] text-[1.12em]">policy.</span>
                     </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-                        className="font-display text-4xl md:text-5xl lg:text-7xl font-bold leading-[0.9] tracking-tighter mb-6 md:mb-8 text-white"
-                    >
-                        PRIVACY POLICY
-                    </motion.p>
                 </div>
-            </div>
 
-            {/* Content */}
-            <div className="container mx-auto px-6 pb-24">
-                <div className="max-w-3xl mx-auto text-gray-300 space-y-12 font-light leading-relaxed">
+                {/* Content */}
+                <div className="nl-glass rounded-2xl p-6 sm:p-10 md:p-12 text-[rgba(224,242,254,0.78)] space-y-10 font-light leading-relaxed">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -95,10 +88,10 @@ const PrivacyPolicy: React.FC = () => {
 
                         <h3 className="text-xl md:text-2xl text-white font-bold mb-4 mt-12">第9条（お問い合わせ窓口）</h3>
                         <p>本ポリシーに関するお問い合わせは、下記の窓口までお願いいたします。</p>
-                        <div className="mt-6 p-6 border border-white/10 bg-white/5 rounded-lg">
-                            <p className="mb-2"><span className="text-gray-500 w-24 inline-block">社名</span> {COMPANY_INFO.name}</p>
-                            <p className="mb-2"><span className="text-gray-500 w-24 inline-block">住所</span> {COMPANY_INFO.location}</p>
-                            <p className="mb-2"><span className="text-gray-500 w-24 inline-block">代表者</span> {COMPANY_INFO.representative}</p>
+                        <div className="mt-6 p-6 border border-[rgba(186,230,253,0.16)] bg-[rgba(4,16,36,0.4)] rounded-xl">
+                            <p className="mb-2"><span className="text-[rgba(186,230,253,0.6)] w-24 inline-block font-mono text-xs">社名</span> {COMPANY_INFO.name}</p>
+                            <p className="mb-2"><span className="text-[rgba(186,230,253,0.6)] w-24 inline-block font-mono text-xs">住所</span> {COMPANY_INFO.location}</p>
+                            <p className="mb-2"><span className="text-[rgba(186,230,253,0.6)] w-24 inline-block font-mono text-xs">代表者</span> {COMPANY_INFO.representative}</p>
                         </div>
                     </motion.div>
                 </div>

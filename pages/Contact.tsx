@@ -115,43 +115,44 @@ const Contact: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-brand-black pt-32 pb-20 px-6 flex flex-col justify-center">
+        <div className="min-h-screen bg-transparent pt-28 sm:pt-32 pb-20 px-4 sm:px-6 flex flex-col justify-center">
             <div className="container mx-auto max-w-3xl">
-                <div className="space-y-12">
-                    <div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="text-center">
-                            <p className="font-serif italic text-xl md:text-2xl text-gray-400 mb-3 md:mb-4">Get in touch</p>
-                            <h1 className="font-display text-5xl md:text-6xl lg:text-8xl font-bold tracking-tighter mb-6 md:mb-8">
-                                LET'S START A <br />
-                                PROJECT.
-                            </h1>
-                            <div className="space-y-6 md:space-y-8 text-lg">
-                                <p className="text-gray-400 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
-                                    User Value Inc.は常に新しい挑戦を求めています。
-                                    あなたのアイデアをお聞かせください。共に素晴らしいものを創りましょう。
-                                </p>
-                            </div>
-                        </motion.div>
-                    </div>
+                <div className="space-y-10">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7 }}
+                        className="text-center"
+                    >
+                        <p className="font-mono text-xs text-[#38bdf8] tracking-[0.2em] uppercase mb-3">
+                            // CONTACT ｜ お問い合わせ
+                        </p>
+                        <h1 className="font-light text-4xl sm:text-5xl md:text-6xl tracking-[-0.028em] text-[#f0f9ff] mb-5 leading-[1.08]">
+                            Let&apos;s start a <span className="nl-serif text-[#38bdf8] text-[1.12em]">project.</span>
+                        </h1>
+                        <p className="text-[rgba(224,242,254,0.74)] max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+                            User Value Inc.は常に新しい挑戦を求めています。あなたのアイデアをお聞かせください。共に素晴らしいものを創りましょう。
+                        </p>
+                    </motion.div>
 
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="bg-white/5 p-6 md:p-8 lg:p-12 rounded-xl backdrop-blur-sm border border-white/5"
+                        transition={{ duration: 0.7, delay: 0.1 }}
+                        className="nl-glass p-6 sm:p-8 md:p-10 rounded-2xl relative overflow-hidden"
                     >
-                        <form className="space-y-10" onSubmit={handleSubmit}>
+                        <div
+                            className="absolute top-0 left-[12%] right-[12%] h-px pointer-events-none"
+                            style={{ background: 'linear-gradient(90deg, transparent, rgba(186,230,253,0.7), transparent)' }}
+                        />
+                        <form className="space-y-8" onSubmit={handleSubmit}>
                             {/* Inquiry Type - Checkboxes */}
                             <div>
-                                <label className="block text-sm font-bold mb-4 text-white">
-                                    お問い合わせ種別 <span className="text-brand-accent">*</span>
-                                    <span className="ml-4 text-xs font-normal text-gray-500">複数選択可</span>
+                                <label className="block text-sm font-medium mb-3.5 text-[#f0f9ff]">
+                                    お問い合わせ種別 <span className="text-[#38bdf8]">*</span>
+                                    <span className="ml-3 text-xs font-normal text-[rgba(186,230,253,0.55)]">複数選択可</span>
                                 </label>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                     {[
                                         'Web制作・リニューアル',
                                         'アプリケーション開発',
@@ -159,27 +160,37 @@ const Contact: React.FC = () => {
                                         'DXコンサルティング',
                                         'お見積もりについて',
                                         'その他'
-                                    ].map((type) => (
-                                        <label key={type} className="flex items-center gap-3 p-4 border border-white/20 rounded hover:bg-white/5 cursor-pointer transition-all duration-300 group">
-                                            <input
-                                                type="checkbox"
-                                                name="inquiry_type"
-                                                value={type}
-                                                checked={formData.inquiryTypes.includes(type)}
-                                                onChange={() => handleCheckboxChange(type)}
-                                                className="w-4 h-4 rounded border-gray-500 text-brand-accent focus:ring-brand-accent bg-transparent"
-                                            />
-                                            <span className="text-sm text-gray-300 group-hover:text-white transition-colors">{type}</span>
-                                        </label>
-                                    ))}
+                                    ].map((type) => {
+                                        const checked = formData.inquiryTypes.includes(type);
+                                        return (
+                                            <label
+                                                key={type}
+                                                className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all duration-250 ${
+                                                    checked
+                                                        ? 'border-[#38bdf8] bg-[rgba(56,189,248,0.16)] text-white'
+                                                        : 'border-[rgba(186,230,253,0.18)] bg-[rgba(4,16,36,0.35)] text-[rgba(224,242,254,0.8)] hover:border-[rgba(186,230,253,0.38)] hover:bg-[rgba(56,189,248,0.08)]'
+                                                }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    name="inquiry_type"
+                                                    value={type}
+                                                    checked={checked}
+                                                    onChange={() => handleCheckboxChange(type)}
+                                                    className="w-4 h-4 rounded accent-[#0ea5e9] bg-transparent"
+                                                />
+                                                <span className="text-sm">{type}</span>
+                                            </label>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
                             {/* Company & Name */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-white">
-                                        会社名 <span className="text-brand-accent">*</span>
+                                    <label className="block text-sm font-medium mb-2 text-[#f0f9ff]">
+                                        会社名 <span className="text-[#38bdf8]">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -187,13 +198,13 @@ const Contact: React.FC = () => {
                                         value={formData.company}
                                         onChange={handleInputChange}
                                         required
-                                        className="w-full bg-transparent border border-white/20 rounded p-4 text-base focus:outline-none focus:border-brand-accent focus:bg-white/5 transition-all duration-300 placeholder-gray-600"
+                                        className="w-full bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.2)] rounded-xl p-3.5 text-sm sm:text-base text-[#f0f9ff] focus:outline-none focus:border-[#38bdf8] focus:bg-[rgba(14,165,233,0.08)] transition-all placeholder-[rgba(186,230,253,0.35)]"
                                         placeholder="例）株式会社User Value"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-white">
-                                        お名前 <span className="text-brand-accent">*</span>
+                                    <label className="block text-sm font-medium mb-2 text-[#f0f9ff]">
+                                        お名前 <span className="text-[#38bdf8]">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -201,17 +212,17 @@ const Contact: React.FC = () => {
                                         value={formData.name}
                                         onChange={handleInputChange}
                                         required
-                                        className="w-full bg-transparent border border-white/20 rounded p-4 text-base focus:outline-none focus:border-brand-accent focus:bg-white/5 transition-all duration-300 placeholder-gray-600"
+                                        className="w-full bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.2)] rounded-xl p-3.5 text-sm sm:text-base text-[#f0f9ff] focus:outline-none focus:border-[#38bdf8] focus:bg-[rgba(14,165,233,0.08)] transition-all placeholder-[rgba(186,230,253,0.35)]"
                                         placeholder="例）山田 太郎"
                                     />
                                 </div>
                             </div>
 
                             {/* Email & Phone */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-white">
-                                        メールアドレス <span className="text-brand-accent">*</span>
+                                    <label className="block text-sm font-medium mb-2 text-[#f0f9ff]">
+                                        メールアドレス <span className="text-[#38bdf8]">*</span>
                                     </label>
                                     <input
                                         type="email"
@@ -219,12 +230,12 @@ const Contact: React.FC = () => {
                                         value={formData.email}
                                         onChange={handleInputChange}
                                         required
-                                        className="w-full bg-transparent border border-white/20 rounded p-4 text-base focus:outline-none focus:border-brand-accent focus:bg-white/5 transition-all duration-300 placeholder-gray-600"
+                                        className="w-full bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.2)] rounded-xl p-3.5 text-sm sm:text-base text-[#f0f9ff] focus:outline-none focus:border-[#38bdf8] focus:bg-[rgba(14,165,233,0.08)] transition-all placeholder-[rgba(186,230,253,0.35)]"
                                         placeholder="例）info@uservalue.co.jp"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-white">
+                                    <label className="block text-sm font-medium mb-2 text-[#f0f9ff]">
                                         電話番号
                                     </label>
                                     <input
@@ -232,7 +243,7 @@ const Contact: React.FC = () => {
                                         name="phone"
                                         value={formData.phone}
                                         onChange={handleInputChange}
-                                        className="w-full bg-transparent border border-white/20 rounded p-4 text-base focus:outline-none focus:border-brand-accent focus:bg-white/5 transition-all duration-300 placeholder-gray-600"
+                                        className="w-full bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.2)] rounded-xl p-3.5 text-sm sm:text-base text-[#f0f9ff] focus:outline-none focus:border-[#38bdf8] focus:bg-[rgba(14,165,233,0.08)] transition-all placeholder-[rgba(186,230,253,0.35)]"
                                         placeholder="例）03-1234-5678"
                                     />
                                 </div>
@@ -240,8 +251,8 @@ const Contact: React.FC = () => {
 
                             {/* Message */}
                             <div>
-                                <label className="block text-sm font-bold mb-2 text-white">
-                                    お問い合わせ内容 <span className="text-brand-accent">*</span>
+                                <label className="block text-sm font-medium mb-2 text-[#f0f9ff]">
+                                    お問い合わせ内容 <span className="text-[#38bdf8]">*</span>
                                 </label>
                                 <textarea
                                     name="message"
@@ -249,14 +260,14 @@ const Contact: React.FC = () => {
                                     onChange={handleInputChange}
                                     rows={6}
                                     required
-                                    className="w-full bg-transparent border border-white/20 rounded p-4 text-base focus:outline-none focus:border-brand-accent focus:bg-white/5 transition-all duration-300 placeholder-gray-600 resize-none"
+                                    className="w-full bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.2)] rounded-xl p-3.5 text-sm sm:text-base text-[#f0f9ff] focus:outline-none focus:border-[#38bdf8] focus:bg-[rgba(14,165,233,0.08)] transition-all placeholder-[rgba(186,230,253,0.35)] resize-none"
                                     placeholder="ご相談内容やご質問などをご記入ください"
                                 />
                             </div>
 
                             {/* Privacy Policy Agreement */}
-                            <div className="p-6 bg-white/5 border border-white/10 rounded">
-                                <div className="flex items-start gap-4">
+                            <div className="p-5 bg-[rgba(4,16,36,0.4)] border border-[rgba(186,230,253,0.16)] rounded-xl">
+                                <div className="flex items-start gap-3.5">
                                     <input
                                         type="checkbox"
                                         id="privacy"
@@ -264,13 +275,13 @@ const Contact: React.FC = () => {
                                         checked={formData.privacyAgreed}
                                         onChange={handleInputChange}
                                         required
-                                        className="mt-1 w-5 h-5 rounded border-gray-500 text-brand-accent focus:ring-brand-accent bg-transparent cursor-pointer"
+                                        className="mt-1 w-4 h-4 rounded accent-[#0ea5e9] cursor-pointer"
                                     />
-                                    <label htmlFor="privacy" className="text-sm text-gray-400 leading-relaxed cursor-pointer">
-                                        <a href="/privacy" target="_blank" className="text-white font-bold underline hover:text-brand-accent transition-colors">プライバシーポリシー</a>
+                                    <label htmlFor="privacy" className="text-sm text-[rgba(224,242,254,0.74)] leading-relaxed cursor-pointer">
+                                        <a href="/privacy" target="_blank" className="text-[#7dd3fc] font-medium underline hover:text-white transition-colors">プライバシーポリシー</a>
                                         に同意の上、送信してください。
                                         <br />
-                                        <span className="text-xs text-gray-500 block mt-1">
+                                        <span className="text-xs text-[rgba(186,230,253,0.5)] block mt-1">
                                             ※ご入力いただいた個人情報は、お問い合わせへの回答および対応上必要な手続きにのみ利用いたします。
                                         </span>
                                     </label>
@@ -280,7 +291,7 @@ const Contact: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="w-full py-5 bg-white text-black font-bold text-lg hover:bg-brand-accent hover:text-white transition-all duration-300 rounded shadow-lg hover:shadow-brand-accent/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                                className="w-full py-4 bg-[#0ea5e9] hover:bg-[#38bdf8] text-white font-medium text-base transition-all duration-300 rounded-[11px] shadow-[0_8px_26px_rgba(14,165,233,0.4)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 cursor-pointer"
                             >
                                 {isSubmitting ? (
                                     <>

@@ -59,3 +59,37 @@ export interface NavItem {
   labelJa?: string; // Japanese translation of the label
   href: string;
 }
+
+/**
+ * Industry categories for AI-built interactive demos.
+ */
+export type AIDemoCategoryId =
+  | 'all'
+  | 'food'
+  | 'beauty'
+  | 'mobility'
+  | 'saas'
+  | 'medical'
+  | 'realestate'
+  | 'education';
+
+export interface AIDemoCategory {
+  id: AIDemoCategoryId;
+  label: string;
+}
+
+/**
+ * Interactive demo item for the "AIで作れるもの" showcase.
+ */
+export interface AIDemoItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<AIDemoCategoryId, 'all'>;
+  categoryLabel: string;
+  description: string;
+  demoUrl: string;
+  buildEstimate: string;
+  tags: string[];
+  accentColor?: string;
+}

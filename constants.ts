@@ -1,5 +1,5 @@
 import { Layers, Smartphone, Monitor, Code, Zap, Globe, Cpu, Search } from 'lucide-react';
-import { CompanyInfo, ServiceItem, NavItem, ProjectItem } from './types';
+import { CompanyInfo, ServiceItem, NavItem, ProjectItem, AIDemoCategory, AIDemoItem } from './types';
 import { getImagePath } from './lib/utils';
 
 export const COMPANY_INFO: CompanyInfo & { email: string } = {
@@ -15,13 +15,13 @@ export const COMPANY_INFO: CompanyInfo & { email: string } = {
 export const SERVICES: ServiceItem[] = [
   {
     id: 's1',
-    title: "Web App Development",
-    titleJa: "Webアプリ開発",
-    description: "React, Next.js, Vue.jsなどのモダンフレームワークを駆使し、ビジネスの加速装置となるWebアプリケーションを構築。堅牢性と拡張性を兼ね備えたアーキテクチャで、長期的な価値を提供します。",
+    title: "Web Site / LP & Web App",
+    titleJa: "Webサイト・LP・Webアプリ開発",
+    description: "コーポレートサイトや成果に直結するランディングページ（LP）制作から、React / Next.js を用いた業務システム・Webアプリケーション開発まで一貫して構築します。",
     icon: Monitor,
     // Abstract 3D shape / Code flow
     image: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2670&auto=format&fit=crop",
-    tags: ["React", "Next.js", "TypeScript", "Vercel"]
+    tags: ["Webサイト", "LP制作", "React / Next.js", "TypeScript"]
   },
   {
     id: 's2',
@@ -133,9 +133,9 @@ export interface ServiceDetailData {
 export const SERVICE_DETAILS: Record<string, ServiceDetailData> = {
   'service_web': {
     id: 'service_web',
-    title: "Web App Development",
-    subtitle: "ビジネスを加速させる、堅牢でモダンなWebアプリケーション",
-    description: "単なるWebサイト制作ではなく、業務システムやSaaSプロダクトなど、複雑な機能を持つWebアプリケーションの開発を得意としています。ReactやNext.jsなどの最新技術を用い、高速で拡張性の高いシステムを構築します。",
+    title: "Web Site / LP & Web App",
+    subtitle: "ブランド価値を高めるWebサイト・LPから、堅牢なWebアプリケーションまで",
+    description: "コーポレートサイトや成果に直結するランディングページ（LP）制作から、業務システム・SaaSプロダクトなどの高機能なWebアプリケーション開発まで一貫して対応。ReactやNext.jsなどのモダン技術を用い、美しく高速で拡張性の高いWeb体験を構築します。",
     flow: [
       {
         step: "01",
@@ -367,12 +367,12 @@ export const SERVICE_DETAILS: Record<string, ServiceDetailData> = {
 export const AI_SERVICES: ServiceItem[] = [
   {
     id: 'ai1',
-    title: "AI Web App Development",
-    titleJa: "AI Webアプリ開発",
-    description: "AIコーディングアシスタントを活用し、従来より短期間で高品質なWebアプリケーションを開発。人間が品質を監修します。",
+    title: "AI Web Site / LP & App",
+    titleJa: "AI Webサイト・LP・Webアプリ開発",
+    description: "AI開発ツールと丁寧なディレクションを組み合わせ、LP・コーポレートサイトから高機能なWebアプリケーションまで短期間・高品質に構築します。",
     icon: Zap,
     image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=2532&auto=format&fit=crop",
-    tags: ["AI Assist", "React", "Next.js"]
+    tags: ["AI Assist", "LP・Webサイト", "React / Next.js"]
   },
   {
     id: 'ai2',
@@ -392,4 +392,149 @@ export const AI_SERVICES: ServiceItem[] = [
     image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2565&auto=format&fit=crop",
     tags: ["MVP", "SaaS", "Rapid Dev"]
   }
+];
+
+export const AI_DEMO_CATEGORIES: AIDemoCategory[] = [
+  { id: 'all', label: 'すべて' },
+  { id: 'food', label: '飲食・D2C' },
+  { id: 'beauty', label: '美容・アパレル' },
+  { id: 'mobility', label: '自動車・モビリティ' },
+  { id: 'saas', label: 'SaaS・IT' },
+  { id: 'medical', label: '医療・ヘルスケア' },
+  { id: 'realestate', label: '不動産・建築' },
+  { id: 'education', label: '教育・エンタメ' },
+];
+
+export const AI_DEMOS: AIDemoItem[] = [
+  // 飲食・D2C
+  {
+    id: 'demo-berrywell',
+    title: 'Berrywell',
+    subtitle: 'スムージーボウル ブランドLP（スライダー演出）',
+    category: 'food',
+    categoryLabel: '飲食・D2C',
+    description: '巨大なスプリットタイポグラフィの間をスムージーボウルが滑らかに浮遊・切替するフルスクリーンヒーロー。Web Animations APIによる軽快なアニメーションとドラッグ・ホイール操作、レスポンシブ設計まで単一HTMLで高速に構築したデモです。',
+    demoUrl: getImagePath('/berrywell.html'),
+    buildEstimate: '制作目安: 最短1〜3日',
+    tags: ['HTML / CSS / JS', 'Web Animations API', 'インタラクティブLP', 'レスポンシブ'],
+    accentColor: '#C8577A',
+  },
+  {
+    id: 'demo-soraya-tea',
+    title: 'Sora-ya Tea',
+    subtitle: '空屋茶房 3D円筒茶筒シェルフ＆墨滲み詳細シートLP',
+    category: 'food',
+    categoryLabel: '飲食・D2C',
+    description: '24面体のCSS 3D円筒茶筒が12種エンドレスに並ぶ和紙テイストのティーハウス体験。選択した茶筒が半回転して正面ラベルを向け、クリックすると和紙シートが広がりSVGインク滲みマスクでイラストが浮かび上がる単一HTMLデモです。',
+    demoUrl: getImagePath('/soraya-tea.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['CSS 3D円筒', 'Web Animations API', 'SVGインク滲み', 'カスタムカーソル'],
+    accentColor: '#7A4A26',
+  },
+
+  // 美容・アパレル
+  {
+    id: 'demo-luma-optics',
+    title: 'LUMA OPTICS',
+    subtitle: 'アイウェア 3Dリング・ルックブック＆試着カルーセル',
+    category: 'beauty',
+    categoryLabel: '美容・アパレル',
+    description: '6名のモデルが3Dリング上で立体回転するランウェイカルーセル。臨界減衰スプリングと深度ブラー、カスタム「Drag / View」カーソル、番号ピン付きFLIP拡大ビュー、フィット選択＆ローカルバッグ・ショートリスト保存まで単一HTML＋Custom Elementsで実装したEC体験デモです。',
+    demoUrl: getImagePath('/luma-optics.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['Custom Elements', '3Dリングカルーセル', 'FLIPライトボックス', 'ローカルバッグ'],
+    accentColor: '#A99BD0',
+  },
+  {
+    id: 'demo-vell',
+    title: 'VELL',
+    subtitle: 'バーチャル・スタイリングスタジオ（キャラクター試着UI）',
+    category: 'beauty',
+    categoryLabel: '美容・アパレル',
+    description: 'スキャンライン付きの上下ワイプ着せ替え、6種のカラーグレーディングフィルター、リアリズム調整、DNAらせん・性格レーダー・自動ストーリー生成・Undo/Redo履歴まで備えた次世代バーチャル試着スタジオのフルスクリーンデモです。',
+    demoUrl: getImagePath('/vell.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['Virtual Try-On', 'Frosted Glass UI', 'Undo / Redo', 'インタラクティブ体験'],
+    accentColor: '#cfd2d4',
+  },
+
+  // 自動車・モビリティ
+  {
+    id: 'demo-vanta-r',
+    title: 'VANTA R',
+    subtitle: '4ステップ・スポーツカーコンフィギュレーター',
+    category: 'mobility',
+    categoryLabel: '自動車・モビリティ',
+    description: 'Canvas処理によるボディカラー円形リビール、フロントホイールへの2.23倍ズーム＆キャリパー静止リム回転、ハブ中心からの内装トランジション、俯瞰サマリーワイプまで備えたラグジュアリー・コンフィギュレーターデモです。',
+    demoUrl: getImagePath('/vanta-r.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['3D風コンフィギュレーター', 'Canvas画像処理', 'rAFアニメーション', 'レスポンシブ'],
+    accentColor: '#c42a2a',
+  },
+
+  // SaaS・IT
+  {
+    id: 'demo-design-world',
+    title: 'Design World',
+    subtitle: '3Dガラスキューブ屈折・色収差ヒーローLP',
+    category: 'saas',
+    categoryLabel: 'SaaS・IT',
+    description: 'Three.jsと2パス・スクリーンスペース屈折シェーダー（6バンド色収差）により、巨大な背景タイポグラフィを歪ませて透過する回転式3Dガラスキューブを実装。ドラッグ回転・慣性減衰・自動ドリフト・±90°ステップ回転を備えたミニマルなブラックヒーローデモです。',
+    demoUrl: getImagePath('/design-world.html'),
+    buildEstimate: '制作目安: 最短2〜4日',
+    tags: ['Three.js', '色収差シェーダー', '3Dインタラクション', 'レスポンシブ'],
+    accentColor: '#000000',
+  },
+  {
+    id: 'demo-neural',
+    title: 'NEURAL',
+    subtitle: 'ダークビデオ背景・デジタルスタジオ ヒーローLP',
+    category: 'saas',
+    categoryLabel: 'SaaS・IT',
+    description: '光ファイバー風のループ動画背景に、バリアブルフォント（Sora）の小数ウェイト制御、3層グラデーション＋マスク枠線のガラスCTA、JS不要のCSSハンバーガーメニューと2.1秒の精緻な登場演出を単一HTMLで実装したデモです。',
+    demoUrl: getImagePath('/neural.html'),
+    buildEstimate: '制作目安: 最短1〜2日',
+    tags: ['動画ヒーローLP', 'Variable Font', 'Glass CTA', 'レスポンシブ'],
+    accentColor: '#02060f',
+  },
+
+  // 不動産・建築
+  {
+    id: 'demo-aeris',
+    title: 'AERIS Sky Homes',
+    subtitle: '無限ズーム・ラグジュアリーレジデンス体験',
+    category: 'realestate',
+    categoryLabel: '不動産・建築',
+    description: '33枚の高精細フォトをWebGL 2の単一パスで途切れなく繋ぐ無限ズーム体験。水面のリップル表現、標高メーターとルーラー連動、4チャプターの見出しアニメーションまで備えた不動産ブランド向けイマーシブデモです。',
+    demoUrl: getImagePath('/aeris.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['WebGL 2', '無限ズーム', 'ブランド体験LP', 'レスポンシブ'],
+    accentColor: '#0d1420',
+  },
+
+  // 教育・エンタメ
+  {
+    id: 'demo-mina',
+    title: 'Mina — 3D Creator',
+    subtitle: 'Living Portrait 搭載 3Dクリエイター・ポートフォリオLP',
+    category: 'education',
+    categoryLabel: '教育・エンタメ',
+    description: '59枚の表情画像をWebGLソフトシート物理（240Hz）でリアルタイムに動かし、視線追従・まばたき・頬引っ張り・髪色切替・多彩なアイドル演出に反応するLiving Portraitを搭載。スクロール連動マーキー、文字単位リビール、スティッキー積層プロジェクトカードを備えたポートフォリオデモです。',
+    demoUrl: getImagePath('/mina.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['WebGL 物理メッシュ', 'Living Portrait', 'スクロール連動UI', 'レスポンシブ'],
+    accentColor: '#B600A8',
+  },
+  {
+    id: 'demo-reelmark',
+    title: 'Reelmark',
+    subtitle: 'ショート動画クリエイター・マーケットプレイス LP',
+    category: 'education',
+    categoryLabel: '教育・エンタメ',
+    description: '1枚の5×2動画グリッドから10枚の縦型クリップを切り出し、円筒の内側のように湾曲しながら右→左へ無限スクロール＆慣性ドラッグできるカルーセルと手描き注釈アニメーションを備えたミントスタジオ風LPデモです。',
+    demoUrl: getImagePath('/reelmark.html'),
+    buildEstimate: '制作目安: 最短1〜3日',
+    tags: ['曲面動画カルーセル', 'Web Animations API', '慣性ドラッグ', 'レスポンシブ'],
+    accentColor: '#08482D',
+  },
 ];

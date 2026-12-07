@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" class="pre">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Berrywell — Berry Bowl</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=League+Gothic&display=block" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&display=block" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=block" />
+
+  <style>
+    :root {
+      --c: #C8577A;
+      --accent: #FFD3DF;
+      --ink: #fff;
+      --sheet: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_020356_0c1f1f62-b6fd-48a1-9a0b-ac9d3fa08718.png&w=2600&q=85");
+      --u: min(calc(100vw / 1440), calc(100svh / 900));
+      --f: var(--u);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--c);
+      color: var(--ink);
+      font-family: "Manrope", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* Entrance guard */
+    html.pre .logo,
+    html.pre .links a,
+    html.pre .icons .ic,
+    html.pre .para,
+    html.pre .w,
+    html.pre .bowl,
+    html.pre .info > *,
+    html.pre .buy > * {
+      opacity: 0;
+    }
+
+    /* Hero container */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 1. Background layers A & B */
+    .bg {
+      position: absolute;
+      inset: 0;
+      background: var(--bc, var(--c));
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse calc(760 * var(--f)) calc(620 * var(--f))
+        at calc(50% - 40 * var(--f)) calc(50% - 10 * var(--f)),
+        color-mix(in srgb, var(--bc, var(--c)) 84%, #fff) 0%,
+        color-mix(in srgb, var(--bc, var(--c)) 93%, #fff) 38%,
+        transparent 72%
+      );
+      pointer-events: none;
+    }
+
+    #bgB {
+      opacity: 0;
+    }
+
+    /* 2. Logo */
+    .logo {
+      position: absolute;
+      left: calc(58 * var(--u));
+      top: calc(26 * var(--u));
+      width: calc(170 * var(--u));
+      height: calc(82 * var(--u));
+      z-index: 10;
+      display: block;
+    }
+
+    .logo svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* 3. Nav */
+    .links {
+      position: absolute;
+      left: calc(50% - 3 * var(--u));
+      top: calc(63 * var(--u));
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: calc(46 * var(--u));
+      font-weight: 500;
+      font-size: max(12px, calc(17.5 * var(--u)));
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .links a {
+      display: block;
+      padding: 4px 0;
+      min-width: 24px;
+      min-height: 24px;
+      text-align: center;
+      transition: opacity 0.25s ease;
+    }
+
+    .links a:hover {
+      opacity: 0.78;
+    }
+
+    /* 4. Icons */
+    .icons {
+      position: absolute;
+      right: calc(65 * var(--u));
+      top: calc(43 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(15 * var(--u));
+      z-index: 10;
+    }
+
+    .ic {
+      position: relative;
+      width: max(28px, calc(42 * var(--u)));
+      height: max(28px, calc(42 * var(--u)));
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .ic:hover {
+      transform: scale(1.06);
+    }
+
+    .ic svg {
+      width: 44%;
+      height: 44%;
+      display: block;
+    }
+
+    .ic.user {
+      background: color-mix(in srgb, var(--c) 58%, #3a0a1c);
+      color: #fff;
+    }
+
+    .ic.cart {
+      background: #fff;
+      color: color-mix(in srgb, var(--c) 88%, #000);
+    }
+
+    .ic.cart .badge {
+      position: absolute;
+      right: -2%;
+      top: -2%;
+      min-width: max(15px, calc(15 * var(--u)));
+      height: max(15px, calc(15 * var(--u)));
+      padding: 0 3px;
+      border-radius: 99px;
+      background: #E8333F;
+      color: #fff;
+      font-family: "Manrope", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: max(11px, calc(10 * var(--u)));
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    /* 5. Stage */
+    .stage {
+      display: contents;
+    }
+
+    .bloom {
+      position: absolute;
+      width: calc(840 * var(--f));
+      height: calc(840 * var(--f));
+      left: calc(50% - 43 * var(--f));
+      top: calc(50% - 5 * var(--f));
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--c) 68%, #fff) 0%,
+        color-mix(in srgb, var(--c) 78%, #fff) 45%,
+        transparent 70%
+      );
+      filter: blur(calc(30 * var(--f)));
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .frame {
+      position: absolute;
+      left: calc(50% - 720 * var(--f));
+      top: calc(50% - 450 * var(--f));
+      width: calc(1440 * var(--f));
+      height: calc(900 * var(--f));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .w {
+      position: absolute;
+      font-family: "League Gothic", "Arial Narrow", sans-serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 0.78;
+      white-space: nowrap;
+      letter-spacing: calc(-3 * var(--f));
+      will-change: transform;
+    }
+
+    .w i {
+      display: inline-block;
+      font-style: normal;
+      transform-origin: 0 50%;
+      transform: scaleX(0.835);
+    }
+
+    .w1 {
+      font-size: calc(276 * var(--f));
+      left: calc(301 * var(--f));
+      top: calc(150 * var(--f));
+      z-index: 1;
+    }
+
+    .w2 {
+      font-size: calc(303 * var(--f));
+      left: calc(733 * var(--f));
+      top: calc(392 * var(--f));
+      z-index: 3;
+    }
+
+    .prods {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .bowl {
+      position: absolute;
+      background-image: var(--sheet);
+      background-repeat: no-repeat;
+      background-size: 389.33% auto;
+      visibility: hidden;
+      will-change: transform;
+      filter: drop-shadow(0 calc(22 * var(--f)) calc(26 * var(--f)) rgba(40, 10, 30, 0.26));
+    }
+
+    .bowl.on {
+      visibility: visible;
+    }
+
+    .bowl.big {
+      left: calc(318 * var(--f));
+      top: calc(282 * var(--f));
+      width: calc(455 * var(--f));
+      height: calc(445 * var(--f));
+      z-index: 2;
+      transform: rotate(-12deg);
+    }
+
+    .bowl.small {
+      left: calc(641 * var(--f));
+      top: calc(185 * var(--f));
+      width: calc(358 * var(--f));
+      height: calc(350 * var(--f));
+      z-index: 1;
+      transform: rotate(-8deg);
+    }
+
+    /* Sprite crop positions (900x880 in 3504x2336) */
+    .bowl.big.s0   { background-position: 6.30% 13.19%; }
+    .bowl.big.s1   { background-position: 49.62% 13.32%; }
+    .bowl.big.s2   { background-position: 93.09% 13.32%; }
+    .bowl.small.s0 { background-position: 6.68% 87.50%; }
+    .bowl.small.s1 { background-position: 49.46% 87.50%; }
+    .bowl.small.s2 { background-position: 93.01% 87.77%; }
+
+    /* 6. Lower UI */
+    .lower {
+      display: contents;
+    }
+
+    .para {
+      position: absolute;
+      left: calc(58 * var(--u));
+      top: calc(156 * var(--u));
+      width: calc(226 * var(--u));
+      margin: 0;
+      font-weight: 500;
+      font-size: max(11px, calc(14 * var(--u)));
+      line-height: 1.33;
+      color: var(--accent);
+      z-index: 10;
+      transition: color 0.3s ease;
+    }
+
+    .info {
+      position: absolute;
+      left: calc(100vw - 320 * var(--u));
+      bottom: calc(68 * var(--u));
+      width: calc(290 * var(--u));
+      z-index: 10;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      min-width: 32px;
+      font-weight: 500;
+      font-size: max(11px, calc(11 * var(--u)));
+      opacity: 0.92;
+      margin-top: -6px;
+      margin-bottom: calc(12 * var(--u) - 6px);
+    }
+
+    .name {
+      margin: 0;
+      font-weight: 500;
+      font-size: max(20px, calc(38 * var(--u)));
+      line-height: 1.13;
+      letter-spacing: -0.02em;
+    }
+
+    .name span {
+      display: block;
+    }
+
+    .spec {
+      margin: calc(12 * var(--u)) 0 0;
+      font-weight: 500;
+      font-size: max(11px, calc(15.3 * var(--u)));
+      white-space: nowrap;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(11 * var(--u));
+      margin-top: calc(14 * var(--u));
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 99px;
+      font-weight: 500;
+      font-size: max(11px, calc(14 * var(--u)));
+      padding: calc(6 * var(--u)) calc(16 * var(--u));
+      min-height: 24px;
+      line-height: 1;
+    }
+
+    .buy {
+      position: absolute;
+      left: calc(64 * var(--u));
+      bottom: calc(73 * var(--u));
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .price {
+      font-weight: 600;
+      font-size: max(22px, calc(45 * var(--u)));
+      letter-spacing: -0.02em;
+      width: calc(188 * var(--u));
+      line-height: 1;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: calc(27 * var(--u));
+    }
+
+    .sb {
+      width: max(24px, calc(27 * var(--u)));
+      height: max(24px, calc(27 * var(--u)));
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      border-radius: calc(6 * var(--u));
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sb:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .sb:active {
+      transform: scale(0.94);
+    }
+
+    .sb svg {
+      width: 58%;
+      height: 58%;
+      display: block;
+    }
+
+    .qty {
+      font-weight: 500;
+      font-size: max(14px, calc(24 * var(--u)));
+      min-width: 1ch;
+      text-align: center;
+    }
+
+    .cta {
+      margin-left: calc(51 * var(--u));
+      background: #fff;
+      border-radius: 99px;
+      height: max(36px, calc(47 * var(--u)));
+      padding: 0 calc(41 * var(--u));
+      font-weight: 600;
+      font-size: max(13px, calc(17 * var(--u)));
+      color: color-mix(in srgb, var(--c) 86%, #000);
+      white-space: nowrap;
+      transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), color 0.3s ease;
+    }
+
+    .cta:hover {
+      transform: scale(1.04);
+    }
+
+    /* §6. Stacked layout: phones, portrait tablets, short landscape */
+    @media (max-width: 820px),
+           (orientation: portrait) and (max-aspect-ratio: 100/115),
+           (orientation: landscape) and (max-height: 500px) {
+      :root {
+        --m: min(calc(100vw / 430), calc(100svh / 760));
+        --u: var(--m);
+        --f: min(calc(100vw * 0.92 / 885), calc(100svh * 0.5 / 540));
+      }
+
+      body {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .hero {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 100svh;
+        padding: 0 calc(22 * var(--m)) calc(28 * var(--m));
+      }
+
+      .logo {
+        left: calc(18 * var(--m));
+        top: calc(12 * var(--m));
+        width: calc(118 * var(--m));
+        height: calc(58 * var(--m));
+      }
+
+      .icons {
+        right: calc(18 * var(--m));
+        top: calc(22 * var(--m));
+        gap: calc(10 * var(--m));
+      }
+
+      .ic {
+        width: max(32px, calc(38 * var(--m)));
+        height: max(32px, calc(38 * var(--m)));
+      }
+
+      .links {
+        position: static;
+        transform: none;
+        justify-content: center;
+        margin-top: calc(80 * var(--m));
+        gap: calc(20 * var(--m));
+        font-size: max(12px, calc(14 * var(--m)));
+        flex-wrap: wrap;
+      }
+
+      .stage {
+        display: block;
+        position: relative;
+        height: calc(595 * var(--f));
+        margin: calc(8 * var(--m)) calc(-22 * var(--m)) 0;
+        overflow: visible;
+        z-index: 2;
+      }
+
+      .bloom {
+        left: calc(50% - 68 * var(--f));
+        top: calc(295 * var(--f));
+      }
+
+      .frame {
+        left: calc(50% - 745 * var(--f));
+        top: calc(-150 * var(--f));
+      }
+
+      .lower {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 10;
+      }
+
+      .info {
+        position: static;
+        width: auto;
+        order: 1;
+      }
+
+      .name {
+        font-size: max(22px, calc(32 * var(--m)));
+      }
+
+      .name span {
+        display: inline;
+      }
+
+      .name span:first-child::after {
+        content: " ";
+      }
+
+      .spec {
+        white-space: normal;
+      }
+
+      .buy {
+        position: static;
+        order: 2;
+        margin-top: calc(20 * var(--m));
+        flex-wrap: wrap;
+        row-gap: 12px;
+      }
+
+      .price {
+        width: auto;
+        font-size: max(22px, calc(34 * var(--m)));
+        margin-right: calc(26 * var(--m));
+      }
+
+      .cta {
+        margin-left: auto;
+      }
+
+      .para {
+        position: static;
+        order: 3;
+        width: auto;
+        max-width: 34em;
+        margin-top: calc(16 * var(--m));
+        font-size: max(12px, calc(13.5 * var(--m)));
+      }
+    }
+
+    /* Short landscape override */
+    @media (orientation: landscape) and (max-height: 500px) {
+      :root {
+        --m: min(calc(100vw / 900), calc(100svh / 400));
+        --u: var(--m);
+        --f: min(calc(100vw * 0.62 / 885), calc(100svh * 0.78 / 540));
+      }
+
+      .links {
+        margin-top: calc(22 * var(--m));
+      }
+
+      .stage {
+        height: calc(590 * var(--f));
+      }
+
+      .lower {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: calc(24 * var(--m));
+        align-items: end;
+      }
+
+      .info {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .buy {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+        flex-wrap: nowrap;
+      }
+
+      .para {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+
+    /* §11. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html.pre .logo,
+      html.pre .links a,
+      html.pre .icons .ic,
+      html.pre .para,
+      html.pre .w,
+      html.pre .bowl,
+      html.pre .info > *,
+      html.pre .buy > * {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" id="hero">
+    <!-- 1. Background layers -->
+    <div class="bg" id="bgA" style="--bc:#C8577A"></div>
+    <div class="bg" id="bgB" style="--bc:#C8577A"></div>
+
+    <!-- 2. Logo -->
+    <a class="logo" href="#" aria-label="Berrywell home">
+      <svg viewBox="0 0 170 82" aria-hidden="true">
+        <g stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none">
+          <path d="M18 22 L11 15" />
+          <path d="M33 13 L31 4" />
+          <path d="M52 12 L56 3" />
+          <path d="M70 17 L78 10" />
+          <path d="M108 72 L101 79" />
+          <path d="M128 70 L131 79" />
+          <path d="M147 64 L155 70" />
+        </g>
+        <text x="4" y="58" transform="rotate(-5 80 50)" fill="#fff" font-family="'Kaushan Script', cursive" font-size="40">Berrywell</text>
+      </svg>
+    </a>
+
+    <!-- 3. Nav -->
+    <nav class="links" aria-label="Main">
+      <a href="#">Home</a>
+      <a href="#">Bowls</a>
+      <a href="#">Story</a>
+      <a href="#">Visit</a>
+      <a href="#">Build</a>
+    </nav>
+
+    <!-- 4. Icons -->
+    <div class="icons">
+      <button type="button" class="ic user" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+        </svg>
+      </button>
+      <button type="button" class="ic cart" id="cartBtn" aria-label="Basket, 2 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 9h17l-1.6 10.2a1.5 1.5 0 0 1-1.5 1.3H6.6a1.5 1.5 0 0 1-1.5-1.3z" />
+          <path d="M8 9l2.5-5M16 9l-2.5-5M9 13v4M12 13v4M15 13v4" />
+        </svg>
+        <span class="badge" id="cartBadge">2</span>
+      </button>
+    </div>
+
+    <!-- 5. Stage -->
+    <div class="stage">
+      <div class="bloom" id="bloom" aria-hidden="true"></div>
+      <div class="frame" id="frame">
+        <div class="w w1" id="w1"><i>Berry</i></div>
+        <div class="prods">
+          <div class="bowl small s0 on" role="img" aria-label="Raspberry acai bowl"></div>
+          <div class="bowl big s0 on" role="img" aria-label="Raspberry acai bowl"></div>
+          <div class="bowl small s1" role="img" aria-label="Peach mango bowl"></div>
+          <div class="bowl big s1" role="img" aria-label="Peach mango bowl"></div>
+          <div class="bowl small s2" role="img" aria-label="Ube taro bowl"></div>
+          <div class="bowl big s2" role="img" aria-label="Ube taro bowl"></div>
+        </div>
+        <div class="w w2" id="w2"><i>Bowl</i></div>
+      </div>
+    </div>
+
+    <!-- 6. Lower UI -->
+    <div class="lower">
+      <p class="para">We craft nutrient-packed bowls with real fruit, superfoods and bold flavor — because better energy tastes amazing.</p>
+
+      <div class="info">
+        <a class="back" href="#">Back</a>
+        <h1 class="name">
+          <span>Berry Bowl /</span>
+          <span>Ruby</span>
+        </h1>
+        <p class="spec">Raspberry + Acai + Banana + Granola</p>
+        <div class="pills">
+          <span class="pill">Vegan</span>
+          <span class="pill">Fresh fruit</span>
+        </div>
+      </div>
+
+      <div class="buy">
+        <span class="price">$14.99</span>
+        <div class="step">
+          <button type="button" class="sb" id="minus" aria-label="Fewer">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 8h8" />
+            </svg>
+          </button>
+          <span class="qty" id="qty" aria-live="polite">2</span>
+          <button type="button" class="sb" id="plus" aria-label="More">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 8h8M8 4v8" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="cta" id="buyBtn">Buy Now</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const SHEET_URL =
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_020356_0c1f1f62-b6fd-48a1-9a0b-ac9d3fa08718.png&w=2600&q=85';
+
+      const SLIDES = [
+        { c: '#C8577A', accent: '#FFD3DF' },
+        { c: '#E8A07A', accent: '#FFF4EA' },
+        { c: '#9C84C8', accent: '#F3ECFF' },
+      ];
+
+      const root = document.documentElement;
+      const hero = document.getElementById('hero');
+      const bgA = document.getElementById('bgA');
+      const bgB = document.getElementById('bgB');
+      const bloom = document.getElementById('bloom');
+      const frame = document.getElementById('frame');
+      const w1 = document.getElementById('w1');
+      const w2 = document.getElementById('w2');
+
+      const pairs = SLIDES.map((_, i) => ({
+        small: document.querySelector(`.bowl.small.s${i}`),
+        big: document.querySelector(`.bowl.big.s${i}`),
+      }));
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stackedMQ = window.matchMedia(
+        '(max-width: 820px), (orientation: portrait) and (max-aspect-ratio: 100/115), (orientation: landscape) and (max-height: 500px)'
+      );
+
+      let current = 0;
+      let autoTimer = null;
+      let activeTransition = null;
+      let bowlLoadAnims = [];
+
+      /* §7. Motion helpers */
+      const getF = () => frame.getBoundingClientRect().width / 1440;
+
+      const decay = (k, T) => {
+        const end = Math.exp(-k * T);
+        const denom = 1 - end;
+        return (t) => (Math.exp(-k * t) - end) / denom;
+      };
+
+      const sampleCurve = (durationMs, fn) => {
+        const T = durationMs / 1000;
+        const steps = Math.max(2, Math.round(durationMs / 20));
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const offset = i / steps;
+          const t = offset * T;
+          frames.push({ offset, ...fn(t, T, offset) });
+        }
+        return frames;
+      };
+
+      const fade = (el, delay, duration, y) => {
+        if (!el) return null;
+        return el.animate(
+          [
+            { opacity: 0, transform: `translateY(${y}px)` },
+            { opacity: 1, transform: 'none' },
+          ],
+          {
+            delay,
+            duration,
+            easing: 'cubic-bezier(.2,.75,.25,1)',
+            fill: 'both',
+          }
+        );
+      };
+
+      const setTheme = (slide) => {
+        root.style.setProperty('--c', slide.c);
+        root.style.setProperty('--accent', slide.accent);
+      };
+
+      /* §10. Autoplay */
+      const clearAuto = () => {
+        if (autoTimer !== null) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+      };
+
+      const scheduleAuto = (delayMs = 3030) => {
+        clearAuto();
+        if (reducedMotion || document.hidden) return;
+        autoTimer = setTimeout(() => {
+          go(1);
+        }, delayMs);
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          clearAuto();
+        } else {
+          scheduleAuto(2000);
+        }
+      });
+
+      /* §9. Slide change */
+      const finishActive = () => {
+        if (!activeTransition) return;
+        const t = activeTransition;
+        activeTransition = null;
+        t.timers.forEach((id) => clearTimeout(id));
+        t.anims.forEach((a) => {
+          try { a.cancel(); } catch (_) {}
+        });
+        bgA.style.setProperty('--bc', SLIDES[t.next].c);
+        bgB.style.opacity = '';
+        setTheme(SLIDES[t.next]);
+        pairs[t.prev].small.classList.remove('on');
+        pairs[t.prev].big.classList.remove('on');
+        pairs[t.next].small.classList.add('on');
+        pairs[t.next].big.classList.add('on');
+        current = t.next;
+      };
+
+      const go = (dir) => {
+        clearAuto();
+        if (bowlLoadAnims.length) {
+          bowlLoadAnims.forEach((a) => {
+            try { a.cancel(); } catch (_) {}
+          });
+          bowlLoadAnims = [];
+        }
+        finishActive();
+
+        const prev = current;
+        const next = (current + dir + SLIDES.length) % SLIDES.length;
+
+        if (reducedMotion) {
+          pairs[prev].small.classList.remove('on');
+          pairs[prev].big.classList.remove('on');
+          pairs[next].small.classList.add('on');
+          pairs[next].big.classList.add('on');
+          bgA.style.setProperty('--bc', SLIDES[next].c);
+          setTheme(SLIDES[next]);
+          current = next;
+          return;
+        }
+
+        const f = getF();
+        const anims = [];
+        const timers = [];
+        const oldPair = pairs[prev];
+        const newPair = pairs[next];
+
+        // 1. Old pair leaves (280 ms; big starts 15 ms later)
+        const leaveSpec = [
+          { el: oldPair.small, delay: 0, side: -50, rest: -8, tilt: -8 },
+          { el: oldPair.big, delay: 15, side: 15, rest: -12, tilt: 10 },
+        ];
+
+        for (const item of leaveSpec) {
+          const rect = item.el.getBoundingClientRect();
+          const outY =
+            dir > 0
+              ? -(rect.bottom + 40)
+              : window.innerHeight - rect.top + 40;
+
+          const frames = sampleCurve(280, (t, T) => {
+            const p = t / T;
+            const q = Math.pow(p, 1.5);
+            const x = item.side * q;
+            const y = outY * q;
+            const r = item.rest + item.tilt * p;
+            return { transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)` };
+          });
+
+          anims.push(
+            item.el.animate(frames, {
+              delay: item.delay,
+              duration: 280,
+              easing: 'linear',
+              fill: 'both',
+            })
+          );
+        }
+
+        // 2. New pair arrives (750 ms; delays 120 ms small, 150 ms big)
+        newPair.small.classList.add('on');
+        newPair.big.classList.add('on');
+
+        const eCurve = decay(7.5, 0.75);
+        const enterSpec = [
+          { el: newPair.small, delay: 120, xUnits: 53, rest: -8, tilt: 6 },
+          { el: newPair.big, delay: 150, xUnits: -25, rest: -12, tilt: -8 },
+        ];
+
+        for (const item of enterSpec) {
+          const rect = item.el.getBoundingClientRect();
+          const startY =
+            dir > 0
+              ? window.innerHeight - rect.top + 20
+              : -(rect.bottom + 20);
+
+          const frames = sampleCurve(750, (t, _T, offset) => {
+            const e = offset === 1 ? 0 : eCurve(t);
+            const x = item.xUnits * f * e;
+            const y = startY * e;
+            const r = item.rest + item.tilt * e;
+            return { transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)` };
+          });
+
+          anims.push(
+            item.el.animate(frames, {
+              delay: item.delay,
+              duration: 750,
+              easing: 'linear',
+              fill: 'both',
+            })
+          );
+        }
+
+        // 3. Background crossfade (delay 470 ms, duration 230 ms)
+        bgB.style.setProperty('--bc', SLIDES[next].c);
+        const bgAnim = bgB.animate([{ opacity: 0 }, { opacity: 1 }], {
+          delay: 470,
+          duration: 230,
+          easing: 'ease-in-out',
+          fill: 'both',
+        });
+        anims.push(bgAnim);
+
+        timers.push(
+          setTimeout(() => {
+            setTheme(SLIDES[next]);
+          }, 470)
+        );
+
+        activeTransition = { prev, next, anims, timers };
+
+        // Clean up once all animations finish (max end = 150 + 750 = 900 ms)
+        timers.push(
+          setTimeout(() => {
+            finishActive();
+            scheduleAuto(2000 + 130); // ~1.03s total transition + 2s hold
+          }, 920)
+        );
+      };
+
+      /* §8. Load sequence */
+      const runLoadSequence = () => {
+        if (reducedMotion) {
+          root.classList.remove('pre');
+          return;
+        }
+
+        root.classList.remove('pre');
+        const f = getF();
+
+        // Bloom disc
+        bloom.animate(
+          [
+            { opacity: 1, transform: 'translate(-50%, -50%) scale(1.06)' },
+            { opacity: 0, transform: 'translate(-50%, -50%) scale(0.86)' },
+          ],
+          {
+            delay: 0,
+            duration: 260,
+            easing: 'cubic-bezier(.3,.6,.3,1)',
+            fill: 'both',
+          }
+        );
+
+        // Logo
+        document.querySelector('.logo').animate([{ opacity: 0 }, { opacity: 1 }], {
+          delay: 167,
+          duration: 300,
+          easing: 'ease-out',
+          fill: 'both',
+        });
+
+        // Nav links
+        document.querySelectorAll('.links a').forEach((link, i) => {
+          fade(link, 233 + 67 * i, 350, 6);
+        });
+
+        // "BERRY" & "BOWL" glide in from opposite edges
+        const wordDecay = decay(5.5, 1.0);
+        const w1Rect = w1.getBoundingClientRect();
+        const w1Start = -(w1Rect.right) - 4;
+        w1.animate(
+          sampleCurve(1000, (t, _T, offset) => {
+            const d = offset === 1 ? 0 : wordDecay(t);
+            return { transform: `translate3d(${(w1Start * d).toFixed(2)}px, 0, 0)` };
+          }),
+          { delay: 233, duration: 1000, easing: 'linear', fill: 'both' }
+        );
+
+        const w2Rect = w2.getBoundingClientRect();
+        const w2Start = window.innerWidth - w2Rect.left + 4;
+        w2.animate(
+          sampleCurve(1000, (t, _T, offset) => {
+            const d = offset === 1 ? 0 : wordDecay(t);
+            return { transform: `translate3d(${(w2Start * d).toFixed(2)}px, 0, 0)` };
+          }),
+          { delay: 300, duration: 1000, easing: 'linear', fill: 'both' }
+        );
+
+        // Initial bowls rise from below
+        const slow = decay(4.6, 0.9);
+        const initBowls = [
+          { el: pairs[0].small, delay: 400, L: 160 * f, xUnits: 53, rest: -8, tilt: 6 },
+          { el: pairs[0].big, delay: 430, L: 60 * f, xUnits: -25, rest: -12, tilt: -8 },
+        ];
+
+        bowlLoadAnims = [];
+        for (const b of initBowls) {
+          const rect = b.el.getBoundingClientRect();
+          const y0 = window.innerHeight - rect.top + 10;
+          const frames = sampleCurve(900, (t, _T, offset) => {
+            if (offset === 1) {
+              return { transform: `translate3d(0px, 0px, 0) rotate(${b.rest}deg)` };
+            }
+            const s = slow(t);
+            const y = (y0 - b.L) * Math.exp(-14 * t) + b.L * s;
+            const x = b.xUnits * f * s;
+            const r = b.rest + b.tilt * s;
+            return { transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)` };
+          });
+          bowlLoadAnims.push(
+            b.el.animate(frames, {
+              delay: b.delay,
+              duration: 900,
+              easing: 'linear',
+              fill: 'both',
+            })
+          );
+        }
+
+        // Release fill on initial bowls after landing so subsequent slide animations start cleanly
+        setTimeout(() => {
+          bowlLoadAnims.forEach((a) => {
+            try { a.cancel(); } catch (_) {}
+          });
+        }, 1400);
+
+        // Remaining UI fades
+        fade(document.querySelector('.para'), 567, 420, 8);
+        document.querySelectorAll('.icons .ic').forEach((ic, i) => {
+          fade(ic, 700 + 67 * i, 320, 6);
+        });
+        fade(document.querySelector('.back'), 733, 420, 14);
+        fade(document.querySelector('.name'), 733, 420, 14);
+        fade(document.querySelector('.spec'), 867, 420, 14);
+        fade(document.querySelector('.price'), 933, 420, 14);
+        fade(document.querySelector('.pills'), 967, 420, 14);
+        fade(document.querySelector('.step'), 1033, 420, 14);
+        fade(document.querySelector('.cta'), 1100, 420, 14);
+
+        // Start autoplay after load settles (~1.6s + 2s hold)
+        scheduleAuto(3600);
+      };
+
+      /* Asset readiness + failsafes (2.5s start failsafe, 5s pre-class failsafe) */
+      const preFailsafe = setTimeout(() => {
+        root.classList.remove('pre');
+      }, 5000);
+
+      let started = false;
+      const startOnce = () => {
+        if (started) return;
+        started = true;
+        clearTimeout(preFailsafe);
+        runLoadSequence();
+      };
+
+      const loadImage = new Promise((resolve) => {
+        const img = new Image();
+        img.src = SHEET_URL;
+        if (img.decode) {
+          img.decode().then(resolve, resolve);
+        } else {
+          img.onload = resolve;
+          img.onerror = resolve;
+        }
+      });
+
+      const loadFonts = document.fonts ? document.fonts.ready : Promise.resolve();
+      const timeout2500 = new Promise((resolve) => setTimeout(resolve, 2500));
+
+      Promise.race([Promise.all([loadFonts, loadImage]), timeout2500]).then(() => {
+        requestAnimationFrame(startOnce);
+      });
+
+      /* §10. Drag / swipe interaction */
+      let drag = null;
+
+      hero.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target.closest('a, button')) return;
+        clearAuto();
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      });
+
+      const endDrag = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        drag = null;
+
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (Math.max(absX, absY) > 40) {
+          const dir = absY >= absX ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+          go(dir);
+        } else {
+          scheduleAuto(2000);
+        }
+      };
+
+      hero.addEventListener('pointerup', endDrag);
+      hero.addEventListener('pointercancel', () => {
+        if (drag) {
+          drag = null;
+          scheduleAuto(2000);
+        }
+      });
+
+      /* §10. Mouse wheel (desktop only) */
+      let lastWheelEvent = 0;
+      let lastWheelStep = 0;
+
+      hero.addEventListener(
+        'wheel',
+        (e) => {
+          if (stackedMQ.matches) return;
+          e.preventDefault();
+
+          const dominant = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+          if (Math.abs(dominant) < 6) return;
+
+          const now = performance.now();
+          const quiet = now - lastWheelEvent > 380;
+          const sustained = now - lastWheelStep > 520;
+          lastWheelEvent = now;
+
+          if (quiet || sustained) {
+            lastWheelStep = now;
+            go(dominant > 0 ? 1 : -1);
+          }
+        },
+        { passive: false }
+      );
+
+      /* §10. Quantity stepper (1..9, starts at 2) */
+      const qtyEl = document.getElementById('qty');
+      const minusBtn = document.getElementById('minus');
+      const plusBtn = document.getElementById('plus');
+      const cartBadge = document.getElementById('cartBadge');
+      const cartBtn = document.getElementById('cartBtn');
+      const buyBtn = document.getElementById('buyBtn');
+      let qty = 2;
+
+      const updateQty = (nextQty) => {
+        qty = Math.max(1, Math.min(9, nextQty));
+        qtyEl.textContent = String(qty);
+      };
+
+      minusBtn.addEventListener('click', () => updateQty(qty - 1));
+      plusBtn.addEventListener('click', () => updateQty(qty + 1));
+
+      buyBtn.addEventListener('click', () => {
+        cartBadge.textContent = String(qty);
+        cartBtn.setAttribute('aria-label', `Basket, ${qty} ${qty === 1 ? 'item' : 'items'}`);
+      });
+
+      /* Prevent placeholder links from jumping */
+      hero.querySelectorAll('a[href="#"]').forEach((a) => {
+        a.addEventListener('click', (e) => e.preventDefault());
+      });
+    })();
+  </script>
+</body>
+</html>

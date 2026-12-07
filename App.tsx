@@ -1,17 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import CustomCursor from './components/CustomCursor';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import NectarScene from './components/NectarScene';
+import WorkflowModal from './components/WorkflowModal';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Pricing from './pages/Pricing';
-import AIServices from './pages/AIServices';
-import ServiceDetail from './pages/ServiceDetail';
 import { PageId } from './types';
+
+const WORKFLOW_MODAL_PAGES = new Set<PageId>([
+  'ai_services',
+  'service_web',
+  'service_app',
+  'service_uiux',
+  'service_saas',
+  'service_ai_web',
+  'service_ai_app',
+  'service_ai_saas',
+]);
 
 const App: React.FC = () => {
   // Helper to determine PageId from URL path
@@ -59,28 +69,53 @@ const App: React.FC = () => {
     }
   };
 
-  const [currentPage, setCurrentPage] = useState<PageId>(() => getPageIdFromPath(window.location.pathname));
+  const initialPage = getPageIdFromPath(window.location.pathname);
+  const [currentPage, setCurrentPage] = useState<PageId>(() =>
+    WORKFLOW_MODAL_PAGES.has(initialPage) ? 'services' : initialPage
+  );
+  const [activeWorkflow, setActiveWorkflow] = useState<PageId | null>(() =>
+    WORKFLOW_MODAL_PAGES.has(initialPage) ? initialPage : null
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPage(getPageIdFromPath(window.location.pathname));
+      const next = getPageIdFromPath(window.location.pathname);
+      if (WORKFLOW_MODAL_PAGES.has(next)) {
+        setActiveWorkflow(next);
+      } else {
+        setActiveWorkflow(null);
+        setCurrentPage(next);
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Custom navigation function that updates URL
-  const handleNavigate = (page: PageId) => {
+  // Custom navigation function that opens workflow pages in a modal without losing scroll
+  const handleNavigate = useCallback((page: PageId) => {
+    if (WORKFLOW_MODAL_PAGES.has(page)) {
+      setActiveWorkflow(page);
+      return;
+    }
+    setActiveWorkflow(null);
     const path = getPathFromPageId(page);
     window.history.pushState(null, '', path);
     setCurrentPage(page);
-  };
+  }, []);
+
+  const handleCloseWorkflow = useCallback(() => {
+    setActiveWorkflow(null);
+    const currentUrlPage = getPageIdFromPath(window.location.pathname);
+    if (WORKFLOW_MODAL_PAGES.has(currentUrlPage)) {
+      window.history.replaceState(null, '', getPathFromPageId(currentPage));
+    }
+  }, [currentPage]);
 
   // Loading simulation
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 2200);
+    const timer = setTimeout(() => setIsLoading(false), 650);
     return () => clearTimeout(timer);
   }, []);
 
@@ -97,14 +132,6 @@ const App: React.FC = () => {
       case 'contact': return <Contact />;
       case 'privacy': return <PrivacyPolicy />;
       case 'pricing': return <Pricing onNavigate={handleNavigate} />;
-      case 'ai_services': return <AIServices onNavigate={handleNavigate} />;
-      case 'service_web': return <ServiceDetail serviceId="service_web" onNavigate={handleNavigate} />;
-      case 'service_app': return <ServiceDetail serviceId="service_app" onNavigate={handleNavigate} />;
-      case 'service_uiux': return <ServiceDetail serviceId="service_uiux" onNavigate={handleNavigate} />;
-      case 'service_saas': return <ServiceDetail serviceId="service_saas" onNavigate={handleNavigate} />;
-      case 'service_ai_web': return <ServiceDetail serviceId="service_ai_web" onNavigate={handleNavigate} />;
-      case 'service_ai_app': return <ServiceDetail serviceId="service_ai_app" onNavigate={handleNavigate} />;
-      case 'service_ai_saas': return <ServiceDetail serviceId="service_ai_saas" onNavigate={handleNavigate} />;
       default: return <Home onNavigate={handleNavigate} />;
     }
   };
@@ -116,47 +143,45 @@ const App: React.FC = () => {
           <motion.div
             key="loader"
             initial={{ opacity: 1 }}
-            exit={{ y: "-100%", transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } }}
-            className="fixed inset-0 bg-[#000000] flex items-center justify-center z-[9999]"
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+            className="fixed inset-0 bg-[#040b18] flex flex-col items-center justify-center gap-4 z-[9999]"
           >
-            <div className="overflow-hidden">
-              <motion.h1
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                className="font-display text-4xl md:text-6xl font-bold tracking-widest text-white"
-              >
-                USER VALUE
-              </motion.h1>
+            <div className="flex items-center gap-3.5">
+              <span className="nl-orb w-8 h-8 rounded-full" />
+              <span className="font-sans text-3xl md:text-4xl font-light tracking-[-0.02em] text-[#f0f9ff]">
+                User Value
+              </span>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {!isLoading && (
-        <div className="bg-[#050505] min-h-screen text-white font-sans selection:bg-white selection:text-black relative">
-          <div className="bg-noise" />
-
-          <CustomCursor />
+        <div className="bg-[#040b18] min-h-screen text-[#f0f9ff] font-sans selection:bg-[#38bdf8] selection:text-[#040b18] relative">
+          <NectarScene mode={currentPage === 'home' ? 'home' : 'subpage'} />
           <Header currentPage={currentPage} onNavigate={handleNavigate} />
 
-          {/* Main Content Wrapper - Needs background to cover footer */}
-          <main className="relative z-10 bg-[#050505] mb-[85vh] md:mb-[65vh] shadow-[0_50px_100px_rgba(0,0,0,0.5)]">
+          <main className="relative z-10 bg-transparent">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentPage}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 {renderPage()}
               </motion.div>
             </AnimatePresence>
           </main>
 
-          {/* Sticky Reveal Footer sits behind main content */}
           <Footer onNavigate={handleNavigate} />
+
+          <WorkflowModal
+            workflowId={activeWorkflow}
+            onClose={handleCloseWorkflow}
+            onNavigate={handleNavigate}
+          />
         </div>
       )}
     </>

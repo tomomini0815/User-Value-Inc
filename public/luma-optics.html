@@ -1,0 +1,3817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>Try the Frames — Luma Optics</title>
+<meta name="description" content="Six frames, styled on six faces. Explore the line-up, isolate a look, and tap a pin to see the piece.">
+<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145944_db0bbe9c-f874-496c-bbf4-a141e71a5863.png&w=640&q=85" fetchpriority="high">
+<style>
+:root{
+  color-scheme:light;
+  --font-body--family:Helvetica,Arial,sans-serif;
+  --font-body--weight:400;
+  --font-heading--family:Helvetica,Arial,sans-serif;
+  --font-heading--weight:400;
+  --color-primary-button-background:#1B1A1F;
+  --color-primary-button-text:#FFFFFF;
+  --style-border-radius-buttons-primary:0px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;max-width:100%;
+  font-family:Helvetica,Arial,sans-serif;
+  color:#1B1A1F;
+  background:#fff;
+}
+body{overflow-x:hidden}
+button,input,select{font:inherit}
+a{color:inherit;text-decoration:none}
+button{color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #1B1A1F;outline-offset:4px}
+[hidden]{display:none!important}
+
+/* Header */
+.site-header{
+  height:88px;
+  padding:0 40px;
+  display:flex;
+  align-items:center;
+  gap:32px;
+  border-bottom:1px solid #D9D3E6;
+  background:#fff;
+  position:relative;
+  z-index:50;
+}
+.site-header .brand{
+  margin-right:auto;
+  display:inline-flex;
+  align-items:center;
+}
+.site-header nav{
+  display:flex;
+  gap:28px;
+  font-size:14px;
+  font-weight:600;
+  font-family:Inter,Helvetica,Arial,sans-serif;
+}
+.site-header nav a{padding:12px 0}
+.site-header nav a:hover{text-decoration:underline;text-underline-offset:4px}
+#open-bag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  background:none;
+  border:0;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  cursor:pointer;
+}
+#open-bag [data-cart-count]{
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+
+@media(max-width:749px){
+  .site-header{
+    height:68px;
+    padding:0 20px;
+    gap:18px;
+  }
+  .site-header nav{
+    gap:14px;
+    font-size:11px;
+  }
+  .site-header nav a{padding:15px 0}
+  .site-header nav a:nth-child(n+2){display:none}
+  #open-bag{margin-left:8px}
+}
+
+/* Runway Section */
+runway-section{
+  display:block;
+  position:relative;
+  color:var(--rw-text);
+  background:var(--rw-panel);
+  font-family:var(--font-body--family,Helvetica,Arial,sans-serif);
+  font-weight:var(--font-body--weight,400);
+  -webkit-font-smoothing:antialiased;
+
+  --rw-stage:var(--rw-c-stage,#F1EEF7);
+  --rw-panel:var(--rw-c-panel,#FFFFFF);
+  --rw-text:var(--rw-c-text,#1B1A1F);
+  --rw-head:var(--rw-c-text,#1B1A1F);
+  --rw-muted:var(--rw-c-muted,#6C6878);
+  --rw-accent:var(--rw-c-accent,#1B1A1F);
+  --rw-on-accent:var(--rw-c-on-accent,#FFFFFF);
+  --rw-line:var(--rw-c-line,#D9D3E6);
+  --rw-btn-bg:var(--color-primary-button-background,#1B1A1F);
+  --rw-btn-fg:var(--color-primary-button-text,#FFFFFF);
+  --rw-btn-radius:var(--style-border-radius-buttons-primary,0px);
+
+  --rw-h:var(--rw-h-d,46px);
+  --rw-sub:var(--rw-sub-d,12px);
+  --rw-label:var(--rw-label-d,10px);
+  --rw-chip:var(--rw-chip-d,17px);
+  --rw-ph:var(--rw-ph-d,18px);
+  --rw-pt-size:var(--rw-pt-size-d,13px);
+  --rw-price:var(--rw-price-d,12px);
+  --rw-opt:var(--rw-opt-d,11px);
+  --rw-total:var(--rw-total-d,16px);
+  --rw-thumb:var(--rw-thumb-d,92px);
+  --rw-panel-pad:var(--rw-panel-pad-d,32px);
+  --rw-model-h:560px;
+
+  --rw-ease:cubic-bezier(.16,1,.3,1);
+  --rw-ease-silk:cubic-bezier(.65,0,.35,1);
+  --rw-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --rw-ease-sheet:cubic-bezier(.32,.72,0,1);
+  --rw-pin-base:.15s;
+}
+
+.rw__sr{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
+.rw__sticky{
+  height:var(--rw-frame-h,100svh);
+  display:flex;
+  flex-direction:column;
+}
+
+.rw__grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--rw-panel-w,380px);
+  grid-template-rows:minmax(0,1fr);
+  width:100%;
+  max-width:var(--rw-max,none);
+  margin:0 auto;
+  flex:1 1 auto;
+  min-height:0;
+}
+
+.rw__left{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--rw-stage);
+  overflow:hidden;
+  min-height:0;
+}
+
+.rw__head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:24px;
+  padding:44px 56px 0;
+  z-index:5;
+  transition:opacity .7s var(--rw-ease) .2s;
+}
+.rw__intro{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-width:640px;
+}
+.rw__title{
+  margin:0;
+  font-family:var(--rw-hf);
+  font-weight:var(--rw-hw,400);
+  font-size:var(--rw-h);
+  line-height:1;
+  letter-spacing:-.02em;
+  color:var(--rw-head);
+}
+.rw__sub{
+  margin:0;
+  font-size:var(--rw-sub);
+  line-height:1.55;
+  color:var(--rw-muted);
+  max-width:62ch;
+}
+
+/* Stage */
+.rw__stage{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  outline:none;
+  overflow:hidden;
+  z-index:0;
+}
+.rw__stage:focus-visible{
+  box-shadow:inset 0 0 0 2px var(--rw-accent);
+}
+.rw.is-dragging .rw__stage{cursor:grabbing}
+.rw.rw--cursor .rw__stage,
+.rw.rw--cursor .rw__stage *{cursor:none!important}
+
+.rw__actors,
+.rw__heroes{
+  position:absolute;
+  inset:0;
+  transition:opacity .7s var(--rw-ease) .2s;
+}
+.rw__heroes{
+  pointer-events:none;
+  z-index:1500;
+}
+
+.rw__model{
+  position:absolute;
+  left:0;
+  bottom:0;
+  transform-origin:50% 100%;
+  will-change:transform,opacity;
+  opacity:0;
+}
+
+.rw__figure{
+  position:relative;
+  height:var(--rw-model-h);
+  aspect-ratio:var(--rw-ar,0.5625);
+}
+
+.rw__art{
+  position:absolute;
+  inset:0;
+  transform:translateY(calc(var(--rw-foot,0) * 100%));
+}
+
+.rw__art img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:50% 100%;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  opacity:0;
+}
+.rw__art img.is-decoded{opacity:1}
+
+.rw__hit{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:transparent;
+  border:0;
+  border-radius:24px;
+  cursor:pointer;
+  padding:0;
+}
+.rw__hit:focus-visible{
+  outline:2px solid var(--rw-accent);
+  outline-offset:6px;
+}
+
+.rw__shadow{
+  position:absolute;
+  left:58%;
+  bottom:0;
+  width:150%;
+  height:clamp(14px,9%,46px);
+  transform:translate(-50%,50%);
+  filter:blur(2px);
+  pointer-events:none;
+  background:radial-gradient(closest-side,rgb(20 16 12/.30),rgb(20 16 12/.14) 45%,rgb(20 16 12/.04) 75%,rgb(20 16 12/0));
+}
+
+.rw__hero{
+  position:absolute;
+  left:var(--rw-hx,50%);
+  bottom:var(--rw-hy,34px);
+  transform:translateX(-50%) scale(var(--rw-fs,1));
+  transform-origin:50% 100%;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.rw.rw--still .rw__hero.is-on{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.rw__morph{position:relative}
+.rw--morph .rw__morph{
+  opacity:0;
+  visibility:hidden;
+  filter:blur(16px) brightness(1.25);
+  transform:scale(.96,.97);
+  transition:
+    opacity calc(var(--rw-morph,900ms) * .9) cubic-bezier(.4,0,.2,1),
+    filter var(--rw-morph,900ms),
+    transform calc(var(--rw-morph,900ms) * 1.2) cubic-bezier(.19,1,.22,1),
+    visibility 0s linear var(--rw-morph,900ms);
+}
+.rw--morph .rw__hero.was .rw__morph{transform:scale(1.04,1.03)}
+.rw--morph .rw__hero.is-on .rw__morph{
+  opacity:1;
+  visibility:visible;
+  filter:none;
+  transform:none;
+  transition-delay:calc(var(--rw-morph,900ms) * .18);
+}
+
+.rw__zoom{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:transparent;
+  border:0;
+  border-radius:24px;
+  cursor:zoom-in;
+  padding:0;
+}
+.rw__zoom:focus-visible{
+  outline:2px solid var(--rw-accent);
+  outline-offset:6px;
+}
+
+/* Pins */
+.rw__pins{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+.rw--popup .rw__hero .rw__pins{display:none!important}
+
+.rw__pin{
+  position:absolute;
+  width:44px;
+  height:44px;
+  margin:-22px 0 0 -22px;
+  background:transparent;
+  border:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.rw__pin:focus-visible{outline:none}
+.rw__pin:focus-visible .rw__pin-dot{
+  box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rw-accent);
+}
+
+.rw__pin-dot{
+  position:relative;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgb(255 255 255/.86);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  color:var(--rw-text);
+  font-size:11px;
+  font-weight:600;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 4px 14px -4px rgb(0 0 0/.35);
+  transition:transform .5s cubic-bezier(.2,1.6,.4,1),background .25s,color .25s,box-shadow .35s;
+}
+.rw__pin-dot::before,
+.rw__pin-dot::after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  border:1px solid rgb(255 255 255/.8);
+  pointer-events:none;
+  animation:rw-ring 2.6s cubic-bezier(.2,.6,.3,1) infinite;
+}
+.rw__pin-dot::before{
+  border-color:rgb(255 255 255/.55);
+  animation-delay:1.3s;
+}
+.rw__pin.is-hot .rw__pin-dot,
+.rw__pin:hover .rw__pin-dot{
+  transform:scale(1.3);
+  background:var(--rw-accent);
+  color:var(--rw-on-accent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--rw-accent) 22%,transparent),0 8px 20px -6px rgb(0 0 0/.45);
+}
+
+.rw__pin::after{
+  content:attr(data-tip);
+  position:absolute;
+  left:calc(100% - 6px);
+  top:50%;
+  max-width:200px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  padding:7px 12px;
+  border-radius:999px;
+  background:rgb(255 255 255/.88);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  color:var(--rw-text);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.04em;
+  line-height:1;
+  box-shadow:0 10px 26px -12px rgb(0 0 0/.4);
+  pointer-events:none;
+  opacity:0;
+  transform-origin:left center;
+  transform:translate(-8px,-50%) scale(.96);
+  transition:opacity .35s,transform .6s var(--rw-ease);
+}
+.rw__pin.is-hot::after,
+.rw__pin:focus-visible::after{
+  opacity:1;
+  transform:translate(0,-50%) scale(1);
+}
+@media(hover:hover){
+  .rw__pin:hover::after{
+    opacity:1;
+    transform:translate(0,-50%) scale(1);
+  }
+}
+
+/* Light Sweep */
+.rw__sweep{
+  position:absolute;
+  inset:0;
+  z-index:1550;
+  mix-blend-mode:soft-light;
+  pointer-events:none;
+  overflow:hidden;
+}
+.rw__sweep::before{
+  content:"";
+  position:absolute;
+  top:-20%;
+  bottom:-20%;
+  left:0;
+  width:42%;
+  background:linear-gradient(100deg,transparent,rgb(255 255 255/.25) 42%,rgb(255 255 255/.55) 50%,rgb(255 255 255/.25) 58%,transparent);
+  transform:translateX(-130%) skewX(-12deg);
+  opacity:0;
+}
+.rw__stage.is-sweep .rw__sweep::before{
+  animation:rw-sweep 1.5s var(--rw-ease-silk);
+}
+
+/* Custom Cursor */
+.rw__cursor{
+  position:absolute;
+  top:0;
+  left:0;
+  width:0;
+  height:0;
+  z-index:1700;
+  pointer-events:none;
+  will-change:transform;
+}
+.rw__cursor-in{
+  position:absolute;
+  top:-42px;
+  left:-42px;
+  width:84px;
+  height:84px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--rw-text);
+  border:1px solid color-mix(in srgb,var(--rw-text) 28%,transparent);
+  background:color-mix(in srgb,#fff 40%,transparent);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  opacity:0;
+  transform:scale(.3);
+  transition:transform .6s var(--rw-ease),opacity .35s,background .35s,border-color .35s,color .35s;
+}
+.rw__cursor-label{
+  grid-area:1/1;
+  font-size:10px;
+  letter-spacing:.24em;
+  padding-left:.24em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  transition:opacity .25s,letter-spacing .7s var(--rw-ease);
+}
+.rw__cursor-view{opacity:0}
+.rw__cursor.is-on .rw__cursor-in{opacity:1;transform:scale(1)}
+.rw__cursor.is-view .rw__cursor-drag{opacity:0}
+.rw__cursor.is-view .rw__cursor-view{opacity:1}
+.rw__cursor.is-link .rw__cursor-in{
+  transform:scale(.2);
+  background:var(--rw-accent);
+  border-color:transparent;
+}
+.rw__cursor.is-link .rw__cursor-label{opacity:0}
+.rw.is-dragging .rw__cursor.is-on .rw__cursor-in{
+  transform:scale(.74);
+  background:var(--rw-accent);
+  border-color:var(--rw-accent);
+  color:var(--rw-on-accent);
+}
+.rw.is-dragging .rw__cursor.is-on .rw__cursor-drag{
+  opacity:1;
+  letter-spacing:.42em;
+  padding-left:.42em;
+}
+.rw.is-dragging .rw__cursor.is-on .rw__cursor-view{opacity:0}
+
+/* Phone walk progress */
+.rw__walk{
+  display:none;
+  position:absolute;
+  left:50%;
+  bottom:8px;
+  z-index:1600;
+  width:min(140px,38%);
+  transform:translateX(-50%);
+  pointer-events:none;
+  transition:opacity .7s var(--rw-ease) .2s;
+}
+.rw__walk-line{
+  display:block;
+  height:2px;
+  width:100%;
+  background:color-mix(in srgb,var(--rw-text) 14%,transparent);
+  position:relative;
+  overflow:hidden;
+}
+.rw__walk-line::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--rw-accent);
+  transform-origin:left center;
+  transform:scaleX(var(--rw-progress,0.167));
+  transition:transform 1.1s var(--rw-ease);
+}
+
+/* Controls */
+.rw__controls{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:6px 44px 30px;
+  z-index:5;
+}
+.rw__icon{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  color:var(--rw-text);
+  position:relative;
+  cursor:pointer;
+  padding:0;
+  flex:0 0 auto;
+}
+.rw__icon::before{
+  content:"";
+  position:absolute;
+  inset:2px;
+  border-radius:50%;
+  border:1px solid currentColor;
+  opacity:0;
+  transform:scale(.55);
+  transition:transform .7s var(--rw-ease),opacity .4s;
+  pointer-events:none;
+}
+.rw__icon:hover::before{opacity:.22;transform:scale(1)}
+.rw__icon svg{transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+.rw__icon[data-rw-prev]:hover svg{transform:translateX(-4px)}
+.rw__icon[data-rw-next]:hover svg{transform:translateX(4px)}
+.rw__icon:active svg{transform:scale(.88)}
+.rw__icon:focus-visible{outline:2px solid var(--rw-accent);outline-offset:2px;border-radius:4px}
+
+.rw__auto .rw__ico-pause{display:none}
+.rw.is-playing .rw__auto .rw__ico-play{display:none}
+.rw.is-playing .rw__auto .rw__ico-pause{display:block}
+
+.rw__ticks{
+  display:flex;
+  flex:1 1 auto;
+  gap:6px;
+  min-width:0;
+}
+.rw__tick{
+  flex:0 1 44px;
+  min-width:14px;
+  height:44px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:9px;
+  color:var(--rw-muted);
+  text-align:left;
+  background:transparent;
+  border:0;
+  padding:0;
+  cursor:pointer;
+  transition:flex-basis .8s cubic-bezier(.2,1.25,.3,1),color .3s;
+}
+.rw__tick[aria-current="true"]{
+  flex:0 0 190px;
+  color:var(--rw-text);
+}
+.rw__tick:hover{color:var(--rw-text)}
+.rw__tick-bar{
+  display:block;
+  height:2px;
+  width:100%;
+  overflow:hidden;
+  position:relative;
+  background:color-mix(in srgb,var(--rw-text) 14%,transparent);
+  transition:transform .5s var(--rw-ease);
+}
+.rw__tick:hover .rw__tick-bar{transform:scaleY(1.5)}
+.rw__tick-bar::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--rw-text);
+  transform-origin:left center;
+  transform:scaleX(0);
+  transition:transform 1s var(--rw-ease),opacity .4s,background .4s;
+}
+.rw__tick.is-past .rw__tick-bar::after{
+  transform:scaleX(1);
+  opacity:.35;
+}
+.rw__tick[aria-current="true"] .rw__tick-bar::after{
+  transform:scaleX(1);
+  background:var(--rw-accent);
+  opacity:1;
+}
+.rw.is-playing .rw__tick[aria-current="true"] .rw__tick-bar::after{
+  transform:scaleX(0);
+  transition:none;
+}
+.rw.is-playing .rw__tick[aria-current="true"].is-run .rw__tick-bar::after{
+  animation:rw-fill var(--rw-speed,5s) linear forwards;
+}
+
+.rw__tick-label{
+  display:block;
+  font-size:var(--rw-label);
+  letter-spacing:.12em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.rw__tick-name{display:none}
+.rw__tick[aria-current="true"] .rw__tick-name{
+  display:inline;
+  animation:rw-name-in 1.1s var(--rw-ease) .1s backwards;
+}
+
+/* Panel */
+.rw__panel{
+  position:relative;
+  background:var(--rw-panel);
+  min-height:0;
+}
+.rw__panel.has-rule{border-left:1px solid var(--rw-line)}
+.rw__panel-inner{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.rw__panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  padding:44px var(--rw-panel-pad) 18px;
+}
+.rw__panel-title{
+  margin:0;
+  font-family:var(--rw-hf);
+  font-weight:var(--rw-hw,400);
+  font-size:var(--rw-ph);
+  line-height:1.1;
+}
+.rw__label{
+  font-size:var(--rw-label);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--rw-muted);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.rw__label.is-swap{animation:rw-fade .8s var(--rw-ease)}
+
+.rw__look-panel{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+}
+.rw__mhead{display:none}
+
+.rw__items{
+  list-style:none;
+  margin:0;
+  padding:6px var(--rw-panel-pad) 20px;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  flex:1 1 auto;
+  min-height:0;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+
+.rw__item{
+  position:relative;
+  display:grid;
+  grid-template-columns:var(--rw-thumb) minmax(0,1fr) 44px;
+  column-gap:18px;
+  align-items:center;
+  padding:18px 0;
+}
+.rw--list.has-dividers .rw__item{border-top:1px solid var(--rw-line)}
+.rw--list.has-dividers .rw__item:last-child{border-bottom:1px solid var(--rw-line)}
+
+.rw__item::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:1px;
+  background:var(--rw-accent);
+  transform-origin:left center;
+  transform:scaleX(0);
+  transition:transform .9s var(--rw-ease);
+  pointer-events:none;
+}
+.rw__item.is-hot::after{transform:scaleX(1)}
+@media(hover:hover){
+  .rw__item:hover::after{transform:scaleX(1)}
+}
+
+.rw__media{
+  position:relative;
+  display:block;
+  aspect-ratio:4/5;
+  border-radius:var(--rw-thumb-radius,0px);
+  overflow:hidden;
+  background:color-mix(in srgb,var(--rw-text) 5%,#fff);
+}
+.rw__item.is-loading .rw__media::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.5) 50%,transparent 70%);
+  transform:translateX(-100%);
+  animation:rw-shimmer 1.1s linear infinite;
+}
+
+.rw__num{
+  position:absolute;
+  top:6px;
+  right:6px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgb(255 255 255/.9);
+  color:var(--rw-text);
+  font-size:10px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  transition:background .3s,color .3s,transform .45s cubic-bezier(.2,1.6,.4,1);
+}
+.rw__item.is-hot .rw__num{
+  background:var(--rw-accent);
+  color:var(--rw-on-accent);
+  transform:scale(1.12);
+}
+@media(hover:hover){
+  .rw__item:hover .rw__num{
+    background:var(--rw-accent);
+    color:var(--rw-on-accent);
+    transform:scale(1.12);
+  }
+}
+
+.rw__info{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+.rw__type{
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--rw-muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.rw__name{
+  font-size:var(--rw-pt-size);
+  font-weight:500;
+  line-height:1.3;
+  align-self:flex-start;
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
+  transition:background-size .7s var(--rw-ease);
+}
+.rw__name:hover{background-size:100% 1px}
+.rw__price{
+  font-size:var(--rw-price);
+  display:flex;
+  gap:8px;
+}
+
+/* Add button */
+.rw__add{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  align-self:end;
+  position:relative;
+  cursor:pointer;
+  padding:0;
+}
+.rw__add::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:var(--rw-add-radius,20px);
+  border:1px solid currentColor;
+  opacity:0;
+  transform:scale(.55);
+  transition:transform .7s var(--rw-ease),opacity .4s;
+  pointer-events:none;
+}
+.rw__add:hover::before,
+.rw__item.is-picking .rw__add::before{opacity:.22;transform:scale(1)}
+.rw__add::after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:var(--rw-add-radius,20px);
+  border:1px solid var(--rw-accent);
+  opacity:0;
+  pointer-events:none;
+}
+.rw__add svg{
+  grid-area:1/1;
+  transition:transform .55s cubic-bezier(.2,1.6,.4,1),opacity .2s;
+}
+.rw__add .rw__ico-check,
+.rw__add .rw__ico-spin{opacity:0}
+
+.rw__item.is-picking .rw__add .rw__ico-plus{transform:rotate(45deg)}
+.rw__item.is-loading .rw__add .rw__ico-plus{opacity:0}
+.rw__item.is-loading .rw__add .rw__ico-spin{opacity:1;animation:rw-spin .8s linear infinite}
+
+.rw__item.is-added .rw__add{cursor:default}
+.rw__item.is-added .rw__add::before{opacity:0}
+.rw__item.is-added .rw__add::after{animation:rw-burst 1s var(--rw-ease) forwards}
+.rw__item.is-added .rw__add .rw__ico-plus,
+.rw__item.is-added .rw__add .rw__ico-spin{opacity:0}
+.rw__item.is-added .rw__add .rw__ico-check{
+  opacity:1;
+  color:var(--rw-accent);
+  animation:rw-pop .6s cubic-bezier(.2,1.6,.4,1);
+}
+.rw__item.is-added .rw__add .rw__ico-check path{
+  stroke-dasharray:24;
+  stroke-dashoffset:0;
+  animation:rw-check-draw .7s var(--rw-ease) .1s backwards;
+}
+
+/* Inline picker */
+.rw__picker{
+  grid-column:1 / -1;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding-top:16px;
+  animation:rw-drop .7s var(--rw-ease);
+}
+.rw__picker-head{display:none}
+.rw__opt{
+  border:0;
+  padding:0;
+  margin:0;
+  animation:rw-rise .8s var(--rw-ease) backwards;
+}
+.rw__opt-name{
+  font-size:var(--rw-opt);
+  color:var(--rw-text);
+  margin-bottom:8px;
+  padding:0;
+}
+.rw__pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.rw__pill{
+  position:relative;
+  display:inline-flex;
+  cursor:pointer;
+}
+.rw__pill input{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  margin:0;
+  cursor:pointer;
+}
+.rw__pill-label{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  min-height:40px;
+  padding:0 14px;
+  border-radius:var(--rw-pill-radius,30px);
+  border:1px solid var(--rw-line);
+  background:transparent;
+  color:var(--rw-text);
+  font-size:var(--rw-opt);
+  transition:background .3s,color .3s,border-color .3s,transform .45s var(--rw-ease-spring),box-shadow .45s;
+}
+.rw__pill:hover .rw__pill-label{border-color:var(--rw-text)}
+.rw__pill input:checked + .rw__pill-label{
+  background:var(--rw-accent);
+  color:var(--rw-on-accent);
+  border-color:var(--rw-accent);
+}
+.rw__pill:active .rw__pill-label{transform:scale(.94)}
+.rw__pill input:focus-visible + .rw__pill-label{
+  outline:2px solid var(--rw-accent);
+  outline-offset:2px;
+}
+.rw__pill.is-unavailable .rw__pill-label{
+  color:var(--rw-muted);
+  background:linear-gradient(to bottom right,transparent calc(50% - 0.5px),var(--rw-line) 50%,transparent calc(50% + 0.5px));
+}
+
+.rw__confirm{
+  min-height:46px;
+  border:0;
+  border-radius:var(--rw-btn-radius,0px);
+  background:var(--rw-btn-bg);
+  color:var(--rw-btn-fg);
+  font-size:var(--rw-opt);
+  font-weight:500;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .4s cubic-bezier(.2,1.5,.4,1),opacity .25s;
+  animation:rw-rise .8s var(--rw-ease) .16s backwards;
+}
+.rw__confirm::before,
+.rw__cta::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:60%;
+  background:linear-gradient(100deg,transparent,rgb(255 255 255/.26) 50%,transparent);
+  transform:translateX(-140%) skewX(-18deg);
+  pointer-events:none;
+}
+.rw__confirm:hover:not(:disabled){transform:translateY(-1px)}
+.rw__confirm:hover:not(:disabled)::before,
+.rw__cta:hover:not(:disabled)::before{
+  animation:rw-shine 1.1s var(--rw-ease);
+}
+.rw__confirm:disabled{opacity:.45;cursor:not-allowed}
+
+/* Bundle footer */
+.rw__bundle{
+  padding:20px var(--rw-panel-pad) 30px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  background:var(--rw-panel);
+}
+.rw__bundle.has-rule{border-top:1px solid var(--rw-line)}
+
+.rw__msg{
+  margin:0;
+  font-size:11px;
+  line-height:1.45;
+  color:var(--rw-accent);
+  animation:rw-rise .6s var(--rw-ease);
+}
+.rw__msg:empty{display:none}
+
+.rw__bundle-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+}
+.rw__bundle-copy{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.rw__bundle-title{font-size:13px;font-weight:500}
+.rw__bundle-note{font-size:11px;color:var(--rw-muted)}
+.rw__bundle-price{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  white-space:nowrap;
+}
+.rw__bundle-price s{font-size:11px;color:var(--rw-muted)}
+.rw__bundle-price strong{
+  font-family:var(--rw-hf);
+  font-weight:var(--rw-hw,400);
+  font-size:var(--rw-total);
+}
+
+.rw__cta{
+  position:relative;
+  overflow:hidden;
+  min-height:56px;
+  width:100%;
+  border:0;
+  border-radius:var(--rw-btn-radius,0px);
+  background:var(--rw-btn-bg);
+  color:var(--rw-btn-fg);
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  cursor:pointer;
+  transition:transform .6s var(--rw-ease),background .45s,color .45s,box-shadow .6s var(--rw-ease);
+}
+.rw__cta:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 18px 34px -22px color-mix(in srgb,var(--rw-accent) 80%,transparent);
+}
+.rw__cta:active:not(:disabled){transform:scale(.985)}
+.rw__cta:disabled{opacity:.5;cursor:not-allowed}
+.rw__cta .rw__cta-arrow{transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+.rw__cta:hover .rw__cta-arrow{transform:translateX(4px)}
+.rw__cta-m,
+.rw__cta-done,
+.rw__cta-spin{display:none}
+.rw__cta.is-loading .rw__cta-arrow{display:none}
+.rw__cta.is-loading .rw__cta-spin{display:block;animation:rw-spin .8s linear infinite}
+
+.rw__look-panel.is-complete .rw__cta{
+  background:var(--rw-accent);
+  color:var(--rw-on-accent);
+  cursor:default;
+  animation:rw-glow 1.8s var(--rw-ease);
+}
+.rw__look-panel.is-complete .rw__cta-add,
+.rw__look-panel.is-complete .rw__cta-m,
+.rw__look-panel.is-complete .rw__cta-arrow{display:none}
+.rw__look-panel.is-complete .rw__cta-done{
+  display:inline;
+  animation:rw-rise .7s var(--rw-ease);
+}
+
+/* Row entrance */
+.rw__look-panel.is-in .rw__item{
+  animation:rw-item-in 1.1s var(--rw-ease) calc(var(--i,1) * 85ms + 140ms) backwards;
+}
+.rw__look-panel.is-in .rw__media{
+  animation:rw-curtain 1.2s var(--rw-ease) calc(var(--i,1) * 85ms + 200ms) backwards;
+}
+.rw__look-panel.is-in .rw__media .rw__cell{
+  animation:rw-media-in 1.8s var(--rw-ease) calc(var(--i,1) * 85ms + 200ms) backwards;
+}
+.rw__look-panel.is-in .rw__bundle-row{
+  animation:rw-rise 1s var(--rw-ease) .38s backwards;
+}
+.rw__look-panel.is-in .rw__cta{
+  animation:rw-rise 1s var(--rw-ease) .46s backwards;
+}
+
+/* Lightbox popup */
+.rw__lb{
+  position:absolute;
+  inset:0;
+  z-index:40;
+  visibility:hidden;
+  pointer-events:none;
+  transition:visibility 0s linear .95s;
+}
+.rw__lb::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--rw-stage);
+  opacity:0;
+  transition:opacity .6s var(--rw-ease) .15s;
+}
+.rw.rw--zoom .rw__lb{
+  visibility:visible;
+  pointer-events:auto;
+  transition:visibility 0s;
+}
+.rw.rw--zoom .rw__lb::before{
+  opacity:1;
+  transition:opacity .45s var(--rw-ease);
+}
+.rw.rw--zoom .rw__actors,
+.rw.rw--zoom .rw__heroes,
+.rw.rw--zoom .rw__head,
+.rw.rw--zoom .rw__walk{
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s;
+}
+
+.rw__lb-stage{
+  position:absolute;
+  inset:88px 48px 48px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  cursor:zoom-out;
+}
+.rw__lb-model{
+  position:relative;
+  flex:0 0 auto;
+  cursor:default;
+  transition:transform .95s var(--rw-ease);
+}
+.rw__lb-model .rw__pins{display:block!important}
+.rw__lb-model .rw__pin-dot{
+  animation:rw-pin-in .9s var(--rw-ease-spring) calc(var(--pi,1) * 110ms + .6s) backwards;
+}
+
+.rw__lb-top{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  padding:32px 32px 0 56px;
+  opacity:0;
+  transform:translateY(-10px);
+  transition:opacity .3s,transform .4s var(--rw-ease);
+  pointer-events:none;
+}
+.rw.rw--zoom .rw__lb-top{
+  opacity:1;
+  transform:none;
+  transition:opacity .8s var(--rw-ease) .35s,transform 1s var(--rw-ease) .35s;
+}
+.rw__lb-cap{
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+.rw__lb-kicker{
+  font-size:10px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--rw-muted);
+  font-variant-numeric:tabular-nums;
+}
+.rw__lb-name{
+  font-family:var(--rw-hf);
+  font-weight:var(--rw-hw,400);
+  font-size:var(--rw-chip);
+  line-height:1.1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.rw__lb-close{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--rw-text) 22%,transparent);
+  background:color-mix(in srgb,#fff 55%,transparent);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  pointer-events:auto;
+  flex:0 0 auto;
+  transition:transform .6s var(--rw-ease),border-color .35s;
+}
+.rw__lb-close:hover{
+  transform:rotate(90deg);
+  border-color:var(--rw-text);
+}
+.rw__lb-close:focus-visible{
+  outline:2px solid var(--rw-accent);
+  outline-offset:3px;
+}
+
+.rw__lb-hint{
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  margin:0;
+  font-size:10px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--rw-muted);
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .3s;
+}
+.rw.rw--zoom .rw__lb-hint{
+  opacity:1;
+  transition:opacity 1s var(--rw-ease) 1.1s;
+}
+
+/* Intro reveal */
+.rw.rw--js .rw__title,
+.rw.rw--js .rw__sub,
+.rw.rw--js .rw__panel-head{
+  opacity:0;
+  transform:translateY(22px);
+  filter:blur(8px);
+}
+.rw.rw--js .rw__title{letter-spacing:.03em}
+.rw.rw--js .rw__stage,
+.rw.rw--js .rw__controls,
+.rw.rw--js .rw__panel{opacity:0}
+
+.rw.rw--js.is-revealed .rw__title,
+.rw.rw--js.is-revealed .rw__sub,
+.rw.rw--js.is-revealed .rw__panel-head{
+  opacity:1;
+  transform:none;
+  filter:none;
+  transition:opacity 1.1s var(--rw-ease),transform 1.4s var(--rw-ease),filter 1.1s var(--rw-ease),letter-spacing 1.8s var(--rw-ease);
+}
+.rw.rw--js.is-revealed .rw__title{letter-spacing:-.02em;transition-delay:.12s}
+.rw.rw--js.is-revealed .rw__sub{transition-delay:.26s}
+.rw.rw--js.is-revealed .rw__panel-head{transition-delay:.34s}
+.rw.rw--js.is-revealed .rw__stage{opacity:1;transition:opacity 1.6s var(--rw-ease) .1s}
+.rw.rw--js.is-revealed .rw__panel{opacity:1;transition:opacity 1.2s var(--rw-ease) .25s}
+.rw.rw--js.is-revealed .rw__controls{opacity:1;transition:opacity 1.2s var(--rw-ease) .55s}
+
+/* Bag Dialog & Toast */
+#bag-dialog{
+  border:1px solid #d9d9d9;
+  background:#fff;
+  color:#1B1A1F;
+  padding:24px;
+  width:min(560px,calc(100vw - 32px));
+  max-height:85dvh;
+  overflow:auto;
+}
+#bag-dialog::backdrop{
+  background:#0005;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.bag-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.bag-heading h2{
+  margin:0;
+  font-size:25px;
+  font-weight:400;
+}
+#close-bag{
+  font-size:28px;
+  width:44px;
+  height:44px;
+  background:none;
+  border:0;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.bag-note{
+  font-size:12px;
+  color:#666;
+  line-height:1.5;
+  margin:12px 0;
+}
+.bag-row{
+  display:grid;
+  grid-template-columns:60px 1fr auto;
+  gap:18px;
+  align-items:center;
+  padding:18px 0;
+  border-bottom:1px solid #ddd;
+}
+.bag-row h3{
+  font-size:14px;
+  font-weight:400;
+  margin:0 0 8px;
+}
+.bag-row p{
+  font-size:12px;
+  color:#666;
+  margin:0;
+}
+.bag-remove{
+  font-size:20px;
+  padding:12px;
+  background:none;
+  border:0;
+  cursor:pointer;
+}
+#bag-total{
+  text-align:right;
+  font-size:15px;
+  padding:12px 0;
+  margin:0;
+}
+#bag-total:empty{display:none}
+#export-bag{
+  background:#1B1A1F;
+  color:#fff;
+  border:0;
+  padding:16px 20px;
+  width:100%;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:500;
+}
+#export-bag:disabled{opacity:.4;cursor:not-allowed}
+
+#bag-status{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#1B1A1F;
+  color:#fff;
+  padding:12px 20px;
+  font-size:12px;
+  z-index:2147483002;
+  opacity:0;
+  transition:opacity .25s;
+  pointer-events:none;
+  white-space:nowrap;
+}
+#bag-status.is-on{opacity:1}
+
+/* Mobile Sheet Host */
+.rw-sheet-host{
+  position:fixed;
+  inset:0;
+  z-index:2147483000;
+  pointer-events:none;
+}
+.rw-sheet-host.is-open{pointer-events:auto}
+.rw__pick-scrim{
+  position:fixed;
+  inset:0;
+  z-index:2147483000;
+  background:rgb(12 10 8/.38);
+  border:0;
+  padding:0;
+  opacity:0;
+  transition:opacity .5s var(--rw-ease);
+  cursor:pointer;
+}
+.rw-sheet-host.is-open .rw__pick-scrim{opacity:1}
+
+.rw-sheet-host .rw__picker{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  z-index:2147483001;
+  max-height:min(82vh,640px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  gap:18px;
+  padding:14px 20px calc(20px + env(safe-area-inset-bottom));
+  background:var(--rw-panel);
+  border-radius:var(--rw-bar-r,20px) var(--rw-bar-r,20px) 0 0;
+  box-shadow:0 -24px 60px -24px rgb(0 0 0/.4);
+  animation:rw-sheet-up .65s var(--rw-ease-sheet);
+}
+.rw-sheet-host .rw__picker::before{
+  content:"";
+  display:block;
+  width:34px;
+  height:4px;
+  border-radius:2px;
+  background:color-mix(in srgb,var(--rw-text) 16%,transparent);
+  margin:0 auto;
+  flex:0 0 auto;
+}
+.rw-sheet-host .rw__picker-head{
+  display:grid;
+  grid-template-columns:52px 1fr 44px;
+  gap:14px;
+  align-items:center;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--rw-line);
+}
+.rw-sheet-host .rw__picker-thumb{
+  width:52px;
+  height:52px;
+  border-radius:var(--rw-thumb-radius,0px);
+  overflow:hidden;
+  background:var(--rw-card,#EEEDF2);
+}
+.rw-sheet-host .rw__picker-meta{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.rw-sheet-host .rw__picker-title{font-size:12px;font-weight:500}
+.rw-sheet-host .rw__picker-price{font-size:12px;color:var(--rw-muted)}
+.rw-sheet-host .rw__picker-close{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  transition:transform .3s var(--rw-ease);
+}
+.rw-sheet-host .rw__picker-close:active{transform:rotate(90deg) scale(.9)}
+.rw-sheet-host .rw__confirm{min-height:54px}
+
+/* Breakpoints */
+@media(min-width:750px) and (max-width:1099px){
+  .rw__grid{grid-template-columns:minmax(0,1fr) min(var(--rw-panel-w,380px),380px)}
+  .rw__head{padding:36px 32px 0;flex-direction:column;align-items:flex-start}
+  .rw__controls{padding:6px 22px 26px}
+  .rw__tick[aria-current="true"]{flex-basis:130px}
+}
+
+@media(max-width:749px){
+  runway-section{
+    --rw-h:var(--rw-h-m,24px);
+    --rw-sub:var(--rw-sub-m,12px);
+    --rw-label:var(--rw-label-m,9px);
+    --rw-chip:var(--rw-chip-m,18px);
+    --rw-ph:var(--rw-ph-m,16px);
+    --rw-pt-size:var(--rw-pt-size-m,12px);
+    --rw-price:var(--rw-price-m,12px);
+    --rw-opt:var(--rw-opt-m,11px);
+    --rw-total:var(--rw-total-m,16px);
+    --rw-thumb:var(--rw-thumb-m,62px);
+    --rw-panel-pad:20px;
+  }
+  .rw__grid{
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+  .rw__left{
+    flex:1 1 auto;
+    z-index:1;
+    padding-bottom:var(--rw-bar-r,20px);
+  }
+  .rw__head{
+    flex-direction:column;
+    align-items:stretch;
+    gap:18px;
+    padding:30px 20px 0;
+  }
+  .rw__intro{gap:10px}
+  .rw__title{font-size:min(var(--rw-h),11.5vw)}
+  .rw__controls{display:none}
+  .rw__walk{display:block}
+
+  .rw__panel{
+    position:relative;
+    z-index:2;
+    flex:0 0 auto;
+    max-height:none;
+    overflow:visible;
+    margin-top:calc(var(--rw-bar-r,20px) * -1);
+    border-radius:var(--rw-bar-r,20px) var(--rw-bar-r,20px) 0 0;
+    border-left:0!important;
+    border-right:0!important;
+  }
+  .rw__panel-inner{position:static}
+  .rw__panel-head{display:none}
+  .rw__mhead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 20px 6px;
+  }
+  .rw__look-panel.is-in .rw__mhead{animation:rw-fade .8s var(--rw-ease)}
+  .rw__mhead-title{
+    font-family:var(--rw-hf);
+    font-weight:var(--rw-hw,400);
+    font-size:var(--rw-ph);
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .rw__items{
+    flex-direction:row;
+    flex:0 0 auto;
+    gap:0;
+    padding:10px 20px 6px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:20px;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .rw__items::-webkit-scrollbar{display:none}
+
+  .rw__item{
+    flex:0 0 calc(100% - 64px);
+    scroll-snap-align:start;
+    margin-right:16px;
+    padding:6px 16px 6px 0;
+    column-gap:14px;
+    border-top:0!important;
+    border-bottom:0!important;
+    border-right:1px solid var(--rw-line);
+  }
+  .rw__item:last-child{margin-right:0;border-right:0}
+  .rw__add{align-self:center}
+  .rw__media:active .rw__cell{transform:scale(1.04)}
+
+  .rw__look-panel.is-in .rw__item{
+    animation:rw-card-in .9s var(--rw-ease) calc(var(--i,1) * 80ms + 100ms) backwards;
+  }
+  .rw__look-panel.is-in .rw__media,
+  .rw__look-panel.is-in .rw__media .rw__cell{animation:none}
+
+  .rw__bundle{
+    padding:10px 20px calc(16px + env(safe-area-inset-bottom));
+    gap:10px;
+    border-top:0!important;
+  }
+  .rw__bundle-row{display:none}
+  .rw__cta{min-height:54px}
+  .rw__cta-add,
+  .rw__cta-arrow{display:none}
+  .rw__cta-m{display:inline}
+  .rw__look-panel.is-in .rw__cta{animation:rw-rise 1s var(--rw-ease) .3s backwards}
+
+  .rw__lb{bottom:var(--rw-bar-r,20px)}
+  .rw__lb-stage{inset:72px 16px 40px}
+  .rw__lb-top{padding:16px 12px 0 20px}
+  .rw__lb-close{width:44px;height:44px}
+  .rw__lb-hint{bottom:12px}
+  .rw__pin::after{max-width:150px}
+}
+
+@media(max-width:374px){
+  .rw__head{padding:22px 16px 0}
+  .rw__mhead{padding-left:16px;padding-right:16px}
+  .rw__items{padding-left:16px;padding-right:16px;scroll-padding-inline:16px}
+  .rw__bundle{padding-left:16px;padding-right:16px}
+  .rw__item{flex-basis:calc(100% - 44px);column-gap:12px}
+}
+
+@media(max-height:520px){
+  .rw__head{padding-top:14px}
+  .rw__sub{display:none}
+  .rw__title{font-size:min(var(--rw-h),36px)}
+  .rw__panel-head{padding-top:18px;padding-bottom:10px}
+  .rw__controls{padding-bottom:8px}
+}
+
+@media(hover:none){
+  .rw__item:hover .rw__media .rw__cell{transform:none!important}
+}
+
+/* Keyframes */
+@keyframes rw-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rw-name-in{from{opacity:0;letter-spacing:.34em}to{opacity:1;letter-spacing:.12em}}
+@keyframes rw-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rw-sweep{0%{transform:translateX(-130%) skewX(-12deg);opacity:0}18%{opacity:1}100%{transform:translateX(330%) skewX(-12deg);opacity:0}}
+@keyframes rw-ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes rw-pin-in{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes rw-item-in{from{opacity:0;transform:translateY(26px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rw-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rw-curtain{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes rw-media-in{from{transform:scale(1.22);filter:saturate(.4) brightness(1.08)}to{transform:scale(1);filter:none}}
+@keyframes rw-drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rw-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rw-sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes rw-spin{to{transform:rotate(360deg)}}
+@keyframes rw-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes rw-pop{0%{transform:scale(.4)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes rw-check-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes rw-burst{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes rw-shine{from{transform:translateX(-140%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes rw-glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rw-accent) 55%,transparent)}100%{box-shadow:0 0 0 16px color-mix(in srgb,var(--rw-accent) 0%,transparent)}}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rw.rw--js .rw__title,
+  .rw.rw--js .rw__sub,
+  .rw.rw--js .rw__panel-head,
+  .rw.rw--js .rw__stage,
+  .rw.rw--js .rw__controls,
+  .rw.rw--js .rw__panel{
+    opacity:1;
+    transform:none;
+    filter:none;
+    letter-spacing:normal;
+    transition:none!important;
+  }
+  .rw__pin-dot::before,
+  .rw__pin-dot::after,
+  .rw__lb-model .rw__pin-dot,
+  .rw__look-panel.is-in .rw__item,
+  .rw__look-panel.is-in .rw__media,
+  .rw__look-panel.is-in .rw__media .rw__cell,
+  .rw__look-panel.is-in .rw__bundle-row,
+  .rw__look-panel.is-in .rw__cta,
+  .rw__look-panel.is-in .rw__mhead,
+  .rw__look-panel.is-complete .rw__cta,
+  .rw__look-panel.is-complete .rw__cta-done,
+  .rw__picker,
+  .rw__opt,
+  .rw__confirm,
+  .rw__tick[aria-current="true"] .rw__tick-name,
+  .rw__label.is-swap,
+  .rw__item.is-added .rw__add::after,
+  .rw__item.is-added .rw__add .rw__ico-check,
+  .rw__item.is-added .rw__add .rw__ico-check path,
+  .rw__item.is-loading .rw__media::after,
+  .rw__msg,
+  .rw-sheet-host .rw__picker{
+    animation:none!important;
+  }
+  .rw__tick,
+  .rw__tick-bar,
+  .rw__tick-bar::after,
+  .rw__icon,
+  .rw__icon::before,
+  .rw__icon svg,
+  .rw__cta,
+  .rw__cta .rw__cta-arrow,
+  .rw__cursor-in,
+  .rw__name,
+  .rw__item::after,
+  .rw__lb,
+  .rw__lb::before,
+  .rw__lb-model,
+  .rw__lb-top,
+  .rw__lb-hint,
+  .rw__actors,
+  .rw__heroes,
+  .rw__head,
+  .rw__walk,
+  .rw__walk-line::after,
+  .rw__pick-scrim,
+  #bag-status{
+    transition:none!important;
+  }
+}
+
+/* Variant layout moves and added styles (exact) */
+.brand-word{display:block;white-space:nowrap;color:#1B1A1F;line-height:1}
+@media(max-width:749px){.brand-word{font-size:13px!important}.rw__head .rw__ticks{display:none}}
+.rw__cell{display:block;width:100%;height:100%;background-repeat:no-repeat;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.rw__item:hover .rw__media .rw__cell{transform:scale(1.05)}
+.rw__picker-thumb .rw__cell{aspect-ratio:1}
+.bag-cell{display:block;width:60px;height:60px;background-repeat:no-repeat;border-radius:2px}
+.rw__tagpill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--rw-accent);color:var(--rw-on-accent);font-size:10px;letter-spacing:.02em}
+.rw__desc{color:var(--rw-muted);font-size:var(--rw-opt);line-height:1.4}
+.rw__media{background:var(--rw-card)}
+.rw__tick[aria-current="true"] .rw__tick-bar::after{background:var(--rw-tick-accent)}
+.site-header{border-bottom-color:#D9D3E6}
+:root{--color-primary-button-background:#1B1A1F;--color-primary-button-text:#FFFFFF}
+.rw__sub{max-width:62ch}
+@media(min-width:750px){.rw__grid{grid-template-columns:var(--rw-panel-w) minmax(0,1fr)}.rw__panel{order:-1}.rw__panel.has-rule{border-left:0;border-right:1px solid var(--rw-line)}.rw__head{order:2;justify-content:center;padding:6px 56px 4px;text-align:center}.rw__intro{align-items:center}.rw__controls{order:3}}
+@media(min-width:750px) and (max-width:1100px){.rw__tick[aria-current="true"]{flex-basis:96px}.rw__title{font-size:clamp(28px,4.2vw,46px)}.rw__controls{gap:12px;padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+
+<header class="site-header site-header-group">
+  <a href="./" class="brand" aria-label="LUMA OPTICS home">
+    <span class="brand-word" style="letter-spacing:.32em;font-weight:400;font-size:20px">LUMA OPTICS</span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="./" aria-current="page">Home</a>
+    <a href="./">Frames</a>
+    <a href="./">Try-on</a>
+  </nav>
+  <button id="open-bag" type="button" aria-label="Open bag">
+    <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+      <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/>
+    </svg>
+    <span data-cart-count>0</span>
+  </button>
+</header>
+
+<main>
+  <runway-section
+    id="Runway-template--28035983671601__the_runway_wdM8BG"
+    class="rw rw--add-icon rw--popup rw--list has-dividers has-border"
+    data-feel="balanced"
+    data-blur="true"
+    data-mblur="true"
+    data-style="ring"
+    data-mstyle="classic"
+    data-fit="true"
+    data-height-mode="original"
+    data-height-vh="100"
+    data-mheight-mode="custom"
+    data-mheight-vh="109"
+    data-reflect="false"
+    data-autoplay="true"
+    data-speed="5000"
+    data-after-add="stay"
+    data-bundle-code=""
+    data-msg-choose="Pick a fit for: [items]"
+    data-msg-error="Couldn’t add to bag. Please try again."
+    data-msg-soldout="Sold out"
+    style="
+      --rw-c-stage:#F1EEF7;
+      --rw-c-panel:#FFFFFF;
+      --rw-c-text:#1B1A1F;
+      --rw-c-muted:#6C6878;
+      --rw-c-accent:#1B1A1F;
+      --rw-c-on-accent:#FFFFFF;
+      --rw-c-line:#D9D3E6;
+      --rw-tick-accent:#A99BD0;
+      --rw-card:#EEEDF2;
+      --rw-hf:var(--font-heading--family,inherit);
+      --rw-hw:400;
+      --rw-h-d:46px;--rw-h-m:24px;
+      --rw-sub-d:12px;--rw-sub-m:12px;
+      --rw-eyebrow-d:11px;--rw-eyebrow-m:10px;
+      --rw-label-d:10px;--rw-label-m:9px;
+      --rw-chip-d:17px;--rw-chip-m:18px;
+      --rw-ph-d:18px;--rw-ph-m:16px;
+      --rw-pt-size-d:13px;--rw-pt-size-m:12px;
+      --rw-price-d:12px;--rw-price-m:12px;
+      --rw-opt-d:11px;--rw-opt-m:11px;
+      --rw-total-d:16px;--rw-total-m:16px;
+      --rw-thumb-d:92px;--rw-thumb-m:62px;
+      --rw-tag-top:18px;--rw-tag-left:0px;
+      --rw-thumb-radius:0px;
+      --rw-morph:900ms;
+      --rw-bar-r:20px;
+      --rw-panel-w:380px;
+      --rw-panel-pad-d:32px;
+      --rw-radius:0px;
+      --rw-max:none;
+      --rw-speed:5s;
+      --rw-ax:40%;
+      --rw-btn-radius:0px;
+      --rw-pill-radius:30px;
+      --rw-add-radius:20px;
+    "
+  >
+    <div class="rw__sticky">
+      <div class="rw__grid">
+        <div class="rw__left">
+          <div class="rw__head">
+            <div class="rw__intro">
+              <h2 class="rw__title">Try the Frames.</h2>
+              <p class="rw__sub">Six frames, styled on six faces. Tap a pin to see the piece.</p>
+            </div>
+            <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
+          </div>
+
+          <div class="rw__stage" data-rw-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="Try the Frames. — use arrow keys or swipe to change look">
+            <div class="rw__actors" data-rw-actors></div>
+            <div class="rw__heroes" data-rw-heroes></div>
+            <span class="rw__sweep" aria-hidden="true"></span>
+            <span class="rw__cursor" data-rw-cursor aria-hidden="true">
+              <span class="rw__cursor-in">
+                <span class="rw__cursor-label rw__cursor-drag">Drag</span>
+                <span class="rw__cursor-label rw__cursor-view">View</span>
+              </span>
+            </span>
+            <span class="rw__walk" aria-hidden="true"><span class="rw__walk-line"></span></span>
+          </div>
+
+          <div class="rw__controls">
+            <button class="rw__icon" type="button" data-rw-prev aria-label="Previous look">
+              <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M25 7H1M7 1L1 7l6 6"/>
+              </svg>
+            </button>
+            <div class="rw__ticks" data-rw-ticks></div>
+            <button class="rw__icon rw__auto" type="button" data-rw-auto aria-pressed="false" aria-label="Autoplay">
+              <svg class="rw__ico-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 4.5v15l12.5-7.5z"/>
+              </svg>
+              <svg class="rw__ico-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/>
+              </svg>
+            </button>
+            <button class="rw__icon" type="button" data-rw-next aria-label="Next look">
+              <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 7h24M19 1l6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="rw__lb" data-rw-lb data-word="Look" role="region" aria-label="View look" aria-hidden="true">
+            <div class="rw__lb-stage" data-rw-lb-stage></div>
+            <div class="rw__lb-top">
+              <p class="rw__lb-cap">
+                <span class="rw__lb-kicker" data-rw-lb-kicker></span>
+                <span class="rw__lb-name" data-rw-lb-name></span>
+              </p>
+              <button class="rw__lb-close" type="button" data-rw-zoom-close aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 5l14 14M19 5L5 19"/>
+                </svg>
+              </button>
+            </div>
+            <p class="rw__lb-hint">Tap a dot to shop the piece</p>
+          </div>
+        </div>
+
+        <aside class="rw__panel has-rule">
+          <div class="rw__panel-inner" data-rw-panel-inner>
+            <div class="rw__panel-head">
+              <h3 class="rw__panel-title">In this look</h3>
+              <span class="rw__label" data-rw-pieces>3 pieces</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </runway-section>
+</main>
+
+<dialog id="bag-dialog" aria-labelledby="bag-title">
+  <div class="bag-heading">
+    <h2 id="bag-title">Your frames bag</h2>
+    <button id="close-bag" type="button" aria-label="Close bag">×</button>
+  </div>
+  <p class="bag-note">A local frames shortlist. No payment or order is collected here.</p>
+  <div id="bag-items"></div>
+  <p id="bag-total"></p>
+  <button id="export-bag" type="button">Download shortlist</button>
+</dialog>
+
+<div id="bag-status" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SHEET_A = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145602_9eebc62c-94e8-4c78-a27e-cf6bac8a7522.png&w=1200&q=85';
+  const SHEET_B = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145902_5d6ea1de-679f-4361-962c-85af284858f6.png&w=1200&q=85';
+
+  const LOOKS_DATA = [
+    {
+      slug: 'lilac-hour',
+      name: 'Lilac Hour',
+      description: 'Lilac knit and tinted squares.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145944_db0bbe9c-f874-496c-bbf4-a141e71a5863.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145944_db0bbe9c-f874-496c-bbf4-a141e71a5863.png&w=1080&q=85',
+      sheet: SHEET_A,
+      row: 0,
+      items: [
+        { id: 'lilac-hour-1', name: 'Haze Square Frame', price: 189, pin: [50, 11], url: '#look-1-1', v: [7100000000000, 7100000000001, 7100000000002] },
+        { id: 'lilac-hour-2', name: 'Tinted Lens Upgrade', price: 59, pin: [50, 40], url: '#look-1-2', v: [7100000000003, 7100000000004, 7100000000005] },
+        { id: 'lilac-hour-3', name: 'Leather Frame Case', price: 45, pin: [48, 72], url: '#look-1-3', v: [7100000000006, 7100000000007, 7100000000008] }
+      ]
+    },
+    {
+      slug: 'noir-gallery',
+      name: 'Noir Gallery',
+      description: 'A crisp white shirt and black cat-eyes.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145947_f55f38c4-1f1c-44a1-8b1e-47f837bb34ed.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145947_f55f38c4-1f1c-44a1-8b1e-47f837bb34ed.png&w=1080&q=85',
+      sheet: SHEET_A,
+      row: 1,
+      items: [
+        { id: 'noir-gallery-1', name: 'Noir Cat-Eye', price: 169, pin: [50, 11], url: '#look-2-1', v: [7100000000009, 7100000000010, 7100000000011] },
+        { id: 'noir-gallery-2', name: 'Polarised Lens', price: 69, pin: [50, 40], url: '#look-2-2', v: [7100000000012, 7100000000013, 7100000000014] },
+        { id: 'noir-gallery-3', name: 'Silk Glasses Chain', price: 39, pin: [48, 72], url: '#look-2-3', v: [7100000000015, 7100000000016, 7100000000017] }
+      ]
+    },
+    {
+      slug: 'soft-grey',
+      name: 'Soft Grey',
+      description: 'Grey layers and thin wire rounds.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145952_e684ba24-75b7-42b7-a025-7f00056b9542.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145952_e684ba24-75b7-42b7-a025-7f00056b9542.png&w=1080&q=85',
+      sheet: SHEET_A,
+      row: 2,
+      items: [
+        { id: 'soft-grey-1', name: 'Wire Round Frame', price: 149, pin: [50, 11], url: '#look-3-1', v: [7100000000018, 7100000000019, 7100000000020] },
+        { id: 'soft-grey-2', name: 'Blue-Light Lens', price: 49, pin: [50, 40], url: '#look-3-2', v: [7100000000021, 7100000000022, 7100000000023] },
+        { id: 'soft-grey-3', name: 'Microfibre Pouch', price: 19, pin: [48, 72], url: '#look-3-3', v: [7100000000024, 7100000000025, 7100000000026] }
+      ]
+    },
+    {
+      slug: 'lavender-desk',
+      name: 'Lavender Desk',
+      description: 'Lilac shirting and gold ovals.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145955_6b4a87f6-7932-4627-bd7b-a5ba70900f3a.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145955_6b4a87f6-7932-4627-bd7b-a5ba70900f3a.png&w=1080&q=85',
+      sheet: SHEET_B,
+      row: 0,
+      items: [
+        { id: 'lavender-desk-1', name: 'Gold Oval Frame', price: 179, pin: [50, 11], url: '#look-4-1', v: [7100000000027, 7100000000028, 7100000000029] },
+        { id: 'lavender-desk-2', name: 'Lens Care Spray', price: 15, pin: [50, 40], url: '#look-4-2', v: [7100000000030, 7100000000031, 7100000000032] },
+        { id: 'lavender-desk-3', name: 'Pearl Glasses Chain', price: 49, pin: [48, 72], url: '#look-4-3', v: [7100000000033, 7100000000034, 7100000000035] }
+      ]
+    },
+    {
+      slug: 'night-shift',
+      name: 'Night Shift',
+      description: 'Charcoal on charcoal, tinted rectangles.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145959_f17e8786-cac6-4c55-bc7a-ac11ed712366.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145959_f17e8786-cac6-4c55-bc7a-ac11ed712366.png&w=1080&q=85',
+      sheet: SHEET_B,
+      row: 1,
+      items: [
+        { id: 'night-shift-1', name: 'Shade Rectangle', price: 159, pin: [50, 11], url: '#look-5-1', v: [7100000000036, 7100000000037, 7100000000038] },
+        { id: 'night-shift-2', name: 'Gradient Lens', price: 59, pin: [50, 40], url: '#look-5-2', v: [7100000000039, 7100000000040, 7100000000041] },
+        { id: 'night-shift-3', name: 'Hard Shell Case', price: 35, pin: [48, 72], url: '#look-5-3', v: [7100000000042, 7100000000043, 7100000000044] }
+      ]
+    },
+    {
+      slug: 'cloud-knit',
+      name: 'Cloud Knit',
+      description: 'Chunky knit and crystal rounds.',
+      img640: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_150002_af9223d3-e3ae-4bbc-bf9e-673cb0275a60.png&w=640&q=85',
+      img1080: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_150002_af9223d3-e3ae-4bbc-bf9e-673cb0275a60.png&w=1080&q=85',
+      sheet: SHEET_B,
+      row: 2,
+      items: [
+        { id: 'cloud-knit-1', name: 'Crystal Round Frame', price: 169, pin: [50, 11], url: '#look-6-1', v: [7100000000045, 7100000000046, 7100000000047] },
+        { id: 'cloud-knit-2', name: 'Clear Lens Kit', price: 49, pin: [50, 40], url: '#look-6-2', v: [7100000000048, 7100000000049, 7100000000050] },
+        { id: 'cloud-knit-3', name: 'Lilac Cleaning Kit', price: 25, pin: [48, 72], url: '#look-6-3', v: [7100000000051, 7100000000052, 7100000000053] }
+      ]
+    }
+  ];
+
+  const FITS = ['Narrow', 'Medium', 'Wide'];
+  const SECTION_KEY = 'template--28035983671601__the_runway_wdM8BG';
+  const moneyFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const fmtMoney = (n) => moneyFmt.format(n);
+
+  const cellStyle45 = (sheet, col, row) => {
+    const x = (((col + 0.1) / 2.2) * 100).toFixed(3);
+    const y = row * 50;
+    return `background-image:url('${sheet}');background-size:auto 300%;background-position:${x}% ${y}%`;
+  };
+  const cellStyleSq = (sheet, col, row) => {
+    const x = col * 50;
+    const y = row * 50;
+    return `background-image:url('${sheet}');background-size:300% 300%;background-position:${x}% ${y}%`;
+  };
+
+  // Build inline catalog object (section 6.3)
+  const CATALOG_OBJECT = {
+    source: './',
+    looks: LOOKS_DATA.map((l) => ({
+      name: l.name,
+      description: l.description,
+      image: l.img1080,
+      products: l.items.map((it) => it.id)
+    })),
+    items: LOOKS_DATA.flatMap((l) =>
+      l.items.map((it, col) => ({
+        id: it.id,
+        name: it.name,
+        type: 'Luma Optics',
+        price: it.price,
+        image: '',
+        bg: cellStyleSq(l.sheet, col, l.row),
+        sizes: [...FITS],
+        variants: FITS.map((f, fi) => ({ id: it.v[fi], a: true, o: [f] })),
+        url: it.url
+      }))
+    )
+  };
+
+  // Populate DOM before custom element connects
+  const sec = document.getElementById('Runway-' + SECTION_KEY);
+  const actorsEl = sec.querySelector('[data-rw-actors]');
+  const heroesEl = sec.querySelector('[data-rw-heroes]');
+  const ticksEl = sec.querySelector('[data-rw-ticks]');
+  const panelInner = sec.querySelector('[data-rw-panel-inner]');
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  LOOKS_DATA.forEach((look, i) => {
+    const num = i + 1;
+    const pad = String(num).padStart(2, '0');
+    const sizesAttr = '(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px';
+    const srcsetAttr = `${look.img640} 640w, ${look.img1080} 1080w`;
+
+    // Queue body
+    const model = document.createElement('div');
+    model.className = 'rw__model';
+    model.setAttribute('data-rw-model', '');
+    model.setAttribute('data-index', String(i));
+    model.setAttribute('aria-hidden', 'true');
+    model.innerHTML = `
+      <span class="rw__shadow" aria-hidden="true"></span>
+      <div class="rw__figure" style="--rw-ar:0.5625">
+        <div class="rw__art">
+          <img src="${look.img640}" srcset="${srcsetAttr}" sizes="${sizesAttr}" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="${esc(look.name)}">
+          <button class="rw__hit" type="button" data-rw-go="${i}" aria-label="Look ${num}: ${esc(look.name)}" tabindex="-1"></button>
+        </div>
+      </div>`;
+    actorsEl.appendChild(model);
+
+    // Hero
+    const hero = document.createElement('div');
+    hero.className = 'rw__hero' + (i === 0 ? ' is-on' : '');
+    hero.setAttribute('data-rw-hero', '');
+    hero.setAttribute('data-index', String(i));
+    hero.setAttribute('data-name', look.name);
+    hero.setAttribute('data-label', `Look ${num}: ${look.name}`);
+    hero.setAttribute('data-probe', look.img640);
+    if (i !== 0) hero.setAttribute('aria-hidden', 'true');
+    const pinsHtml = look.items.map((it, idx) => {
+      const pn = idx + 1;
+      return `<button class="rw__pin" type="button" data-rw-pin="${pn}" data-tip="${esc(it.name)}" style="left:${it.pin[0]}%;top:${it.pin[1]}%;--pi:${pn}" aria-label="${pn}: ${esc(it.name)}" tabindex="-1"><span class="rw__pin-dot">${pn}</span></button>`;
+    }).join('');
+    hero.innerHTML = `
+      <div class="rw__morph">
+        <span class="rw__shadow" aria-hidden="true"></span>
+        <div class="rw__figure" style="--rw-ar:0.5625">
+          <div class="rw__art">
+            <img src="${look.img640}" srcset="${srcsetAttr}" sizes="${sizesAttr}" loading="eager" decoding="async" width="1100" height="1956" draggable="false" data-model-image alt="${esc(look.name)}">
+            <button class="rw__zoom" type="button" data-rw-zoom aria-label="View look: ${esc(look.name)}" tabindex="${i === 0 ? '0' : '-1'}"></button>
+            <div class="rw__pins">${pinsHtml}</div>
+          </div>
+        </div>
+      </div>`;
+    heroesEl.appendChild(hero);
+
+    // Tick
+    const tick = document.createElement('button');
+    tick.className = 'rw__tick';
+    tick.type = 'button';
+    tick.setAttribute('data-rw-tick', String(i));
+    tick.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+    tick.setAttribute('aria-label', `Look ${num}: ${look.name}`);
+    tick.innerHTML = `<span class="rw__tick-bar"></span><span class="rw__tick-label">${pad}<span class="rw__tick-name">&nbsp;&nbsp;${esc(look.name)}</span></span>`;
+    ticksEl.appendChild(tick);
+
+    // Panel
+    const sum = look.items.reduce((a, b) => a + b.price, 0);
+    const bundlePrice = sum * 0.9;
+    const panel = document.createElement('div');
+    panel.className = 'rw__look-panel' + (i === 0 ? ' is-in' : '');
+    panel.setAttribute('data-rw-panel', String(i));
+    if (i !== 0) panel.hidden = true;
+
+    const itemsHtml = look.items.map((it, col) => {
+      const n = col + 1;
+      const pickerId = `Picker-${SECTION_KEY}-look_${look.slug}-${n}`;
+      const radioName = `Opt-${pickerId}-1`;
+      const variantsJson = JSON.stringify(FITS.map((f, fi) => ({ id: it.v[fi], a: true, o: [f] })));
+      const pillsHtml = FITS.map((f, fi) => `
+        <label class="rw__pill">
+          <input type="radio" name="${radioName}" value="${f}" data-rw-option="0"${fi === 0 ? ' checked' : ''}>
+          <span class="rw__pill-label">${f}</span>
+        </label>`).join('');
+
+      return `
+        <li class="rw__item" id="look-${num}-${n}" data-rw-card="${n}" style="--i:${n}" data-title="${esc(it.name)}">
+          <a class="rw__media" href="${it.url}" tabindex="-1" aria-hidden="true">
+            <span class="rw__cell" style="${cellStyle45(look.sheet, col, look.row)}"></span>
+            <span class="rw__num">${n}</span>
+          </a>
+          <div class="rw__info">
+            <span class="rw__type">Luma Optics</span>
+            <a class="rw__name" href="${it.url}">${esc(it.name)}</a>
+            <span class="rw__price"><span>${fmtMoney(it.price)}</span></span>
+          </div>
+          <button class="rw__add" type="button" data-rw-add aria-expanded="false" aria-controls="${pickerId}" aria-label="Add to bag: ${esc(it.name)}" data-added-label="Added to bag: ${esc(it.name)}">
+            <svg class="rw__ico-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 4v16M4 12h16"/>
+            </svg>
+            <svg class="rw__ico-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 12.5l5 5L19.5 7"/>
+            </svg>
+            <svg class="rw__ico-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 1-9 9"/>
+            </svg>
+          </button>
+          <div class="rw__picker" id="${pickerId}" data-rw-picker hidden>
+            <div class="rw__picker-head">
+              <div class="rw__picker-thumb">
+                <span class="rw__cell" style="${cellStyleSq(look.sheet, col, look.row)}"></span>
+              </div>
+              <div class="rw__picker-meta">
+                <span class="rw__picker-title">${esc(it.name)}</span>
+                <span class="rw__picker-price">${fmtMoney(it.price)}</span>
+              </div>
+              <button class="rw__picker-close" type="button" data-rw-pick-close aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 5l14 14M19 5L5 19"/>
+                </svg>
+              </button>
+            </div>
+            <fieldset class="rw__opt">
+              <legend class="rw__opt-name">Fit</legend>
+              <div class="rw__pills">${pillsHtml}</div>
+            </fieldset>
+            <button class="rw__confirm" type="button" data-rw-confirm>
+              <span data-rw-confirm-label data-add="Add to bag">Add to bag</span>
+              <span class="rw__sr"> — ${esc(it.name)}</span>
+            </button>
+            <script type="application/json" data-rw-variants>${variantsJson}<\/script>
+          </div>
+        </li>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="rw__mhead">
+        <span class="rw__mhead-title">${esc(look.name)}</span>
+        <span class="rw__label">3 pieces</span>
+      </div>
+      <ul class="rw__items" role="list">${itemsHtml}</ul>
+      <div class="rw__bundle has-rule">
+        <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
+        <div class="rw__bundle-row">
+          <div class="rw__bundle-copy">
+            <span class="rw__bundle-title">Complete the look</span>
+            <span class="rw__bundle-note">Bundle all 3 and save 10%</span>
+          </div>
+          <div class="rw__bundle-price">
+            <s>${fmtMoney(sum)}</s>
+            <strong>${fmtMoney(bundlePrice)}</strong>
+          </div>
+        </div>
+        <button class="rw__cta" type="button" data-rw-all>
+          <span class="rw__cta-add">Add full look to bag</span>
+          <span class="rw__cta-m">Add full look — ${fmtMoney(bundlePrice)}</span>
+          <span class="rw__cta-done">Full look in your bag</span>
+          <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 7h24M19 1l6 6-6 6"/>
+          </svg>
+          <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 1-9 9"/>
+          </svg>
+        </button>
+      </div>
+      <template data-rw-pieces-text>3 pieces</template>`;
+    panelInner.appendChild(panel);
+  });
+
+  // Bag store (Section 10.3)
+  const BAG_KEY = 'eyewear-bag-v1';
+  const bagDialog = document.getElementById('bag-dialog');
+  const bagItemsEl = document.getElementById('bag-items');
+  const bagTotalEl = document.getElementById('bag-total');
+  const exportBagBtn = document.getElementById('export-bag');
+  const openBagBtn = document.getElementById('open-bag');
+  const closeBagBtn = document.getElementById('close-bag');
+  const bagStatusEl = document.getElementById('bag-status');
+
+  let catalogPromise = null;
+  let variantIndex = null;
+  let toastTimer = null;
+
+  const loadBag = () => {
+    try {
+      const raw = localStorage.getItem(BAG_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((e) => e && Number.isSafeInteger(e.id) && Number.isSafeInteger(e.quantity) && e.quantity >= 1 && e.quantity <= 20)
+        .slice(0, 50);
+    } catch {
+      return [];
+    }
+  };
+
+  const saveBag = (entries) => {
+    try {
+      localStorage.setItem(BAG_KEY, JSON.stringify(entries.slice(0, 50)));
+    } catch {}
+  };
+
+  const showToast = (text) => {
+    bagStatusEl.textContent = text;
+    bagStatusEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      bagStatusEl.classList.remove('is-on');
+    }, 2500);
+  };
+
+  const getCatalog = async () => {
+    if (!catalogPromise) {
+      catalogPromise = Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(CATALOG_OBJECT)
+      })
+        .then((r) => {
+          if (!r || !r.ok) throw new Error('The product list could not load.');
+          return r.json();
+        })
+        .then((data) => {
+          if (!data || !Array.isArray(data.items)) throw new Error('The product list is unavailable.');
+          const map = new Map();
+          for (const item of data.items) {
+            if (typeof item.id !== 'string' || typeof item.name !== 'string' || !Number.isFinite(item.price) || item.price < 0 || !Array.isArray(item.variants)) {
+              throw new Error('The product list is unavailable.');
+            }
+            for (const v of item.variants) {
+              if (!Number.isSafeInteger(v.id) || typeof v.a !== 'boolean' || !Array.isArray(v.o)) {
+                throw new Error('The product list is unavailable.');
+              }
+              map.set(v.id, { item, variant: v });
+            }
+          }
+          variantIndex = map;
+          return data;
+        });
+    }
+    return catalogPromise;
+  };
+
+  const updateCounters = (entries) => {
+    const total = entries.reduce((sum, e) => sum + e.quantity, 0);
+    document.querySelectorAll('[data-cart-count]').forEach((el) => {
+      el.textContent = String(total);
+    });
+  };
+
+  const renderBag = async () => {
+    const entries = loadBag();
+    updateCounters(entries);
+    try {
+      await getCatalog();
+    } catch {
+      bagItemsEl.innerHTML = '<p class="bag-note">The product list could not load.</p>';
+      bagTotalEl.textContent = '';
+      exportBagBtn.disabled = true;
+      return;
+    }
+
+    const valid = entries.filter((e) => variantIndex.has(e.id));
+    if (!valid.length) {
+      bagItemsEl.innerHTML = '<p class="bag-note">Your bag is empty. Choose an option beside a piece to save it.</p>';
+      bagTotalEl.textContent = '';
+      exportBagBtn.disabled = true;
+      return;
+    }
+
+    let subtotal = 0;
+    bagItemsEl.innerHTML = '';
+    for (const entry of valid) {
+      const { item, variant } = variantIndex.get(entry.id);
+      subtotal += item.price * entry.quantity;
+      const row = document.createElement('div');
+      row.className = 'bag-row';
+      row.innerHTML = `
+        <span class="bag-cell" style="${item.bg}" role="img" aria-label="${esc(item.name)}"></span>
+        <div>
+          <h3>${esc(item.name)}</h3>
+          <p>Fit ${esc(variant.o[0] || '')} · Quantity ${entry.quantity} · ${fmtMoney(item.price)}</p>
+        </div>
+        <button class="bag-remove" type="button" data-remove-id="${entry.id}" aria-label="Remove ${esc(item.name)}">×</button>`;
+      bagItemsEl.appendChild(row);
+    }
+    bagTotalEl.textContent = `Reference subtotal ${fmtMoney(subtotal)}`;
+    exportBagBtn.disabled = false;
+  };
+
+  const bag = {
+    async add(items) {
+      await getCatalog();
+      const entries = loadBag();
+      for (const req of items) {
+        const id = Number(req.id);
+        const qty = Math.max(1, Math.min(20, Number(req.quantity) || 1));
+        const rec = variantIndex.get(id);
+        if (!rec || !rec.variant.a) {
+          throw new Error('Please choose an available size.');
+        }
+        const existing = entries.find((e) => e.id === id);
+        if (existing) {
+          existing.quantity = Math.min(20, existing.quantity + qty);
+        } else if (entries.length < 50) {
+          entries.push({ id, quantity: qty });
+        }
+      }
+      saveBag(entries);
+      await renderBag();
+      showToast(items.length > 1 ? 'Look saved to your bag' : 'Piece saved to your bag');
+    }
+  };
+
+  bagItemsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-id]');
+    if (!btn) return;
+    const id = Number(btn.getAttribute('data-remove-id'));
+    const next = loadBag().filter((entry) => entry.id !== id);
+    saveBag(next);
+    renderBag();
+  });
+
+  openBagBtn.addEventListener('click', async () => {
+    await renderBag();
+    if (!bagDialog.open) bagDialog.showModal();
+  });
+
+  closeBagBtn.addEventListener('click', () => bagDialog.close());
+
+  bagDialog.addEventListener('click', (e) => {
+    const rect = bagDialog.getBoundingClientRect();
+    const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    if (!inside) bagDialog.close();
+  });
+
+  exportBagBtn.addEventListener('click', async () => {
+    await getCatalog();
+    const entries = loadBag().filter((e) => variantIndex.has(e.id));
+    if (!entries.length) return;
+    const parts = [
+      'LUMA OPTICS — SHORTLIST',
+      'Reference prices; no order or payment has been placed.',
+      ''
+    ];
+    for (const entry of entries) {
+      const { item, variant } = variantIndex.get(entry.id);
+      parts.push(`${item.name} · Size ${variant.o[0] || ''} · Quantity ${entry.quantity}\n${item.url}`);
+    }
+    const blob = new Blob([parts.join('\n\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'luma-optics-shortlist.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  updateCounters(loadBag());
+
+  // Custom Element <runway-section>
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  class RunwaySection extends HTMLElement {
+    connectedCallback() {
+      this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      this.stage = this.querySelector('[data-rw-stage]');
+      this.actors = this.querySelector('[data-rw-actors]');
+      this.heroes = Array.from(this.querySelectorAll('[data-rw-hero]'));
+      this.ticks = Array.from(this.querySelectorAll('[data-rw-tick]'));
+      this.panels = Array.from(this.querySelectorAll('[data-rw-panel]'));
+      this.panelEl = this.querySelector('.rw__panel');
+      this.piecesEl = this.querySelector('[data-rw-pieces]');
+      this.liveEl = this.querySelector('[data-rw-live]');
+      this.autoBtn = this.querySelector('[data-rw-auto]');
+      this.cursorEl = this.querySelector('[data-rw-cursor]');
+      this.lb = this.querySelector('[data-rw-lb]');
+      this.lbStage = this.querySelector('[data-rw-lb-stage]');
+      this.lbKicker = this.querySelector('[data-rw-lb-kicker]');
+      this.lbName = this.querySelector('[data-rw-lb-name]');
+
+      this.n = this.heroes.length;
+      const copies = Math.ceil(8 / this.n);
+      this.N = this.n * copies;
+
+      // Clone bodies 0..5 -> 6..11
+      const originals = Array.from(this.actors.querySelectorAll('[data-rw-model]'));
+      for (let c = 1; c < copies; c++) {
+        originals.forEach((orig) => {
+          const clone = orig.cloneNode(true);
+          clone.setAttribute('data-rw-clone', '');
+          clone.querySelectorAll('img').forEach((img) => {
+            img.setAttribute('loading', 'lazy');
+          });
+          this.actors.appendChild(clone);
+        });
+      }
+
+      this.bodies = Array.from(this.actors.querySelectorAll('[data-rw-model]')).map((el, a) => ({
+        el,
+        a,
+        lookIdx: a % this.n,
+        hit: el.querySelector('.rw__hit'),
+        w: 300,
+        lastBlur: null,
+        x: a,
+        g: a,
+        v: 0,
+        goal: a,
+        trip: false,
+        from: a
+      }));
+
+      // Decode all figure images
+      this.querySelectorAll('img[data-model-image]').forEach((img) => this.decodeImg(img));
+
+      // State
+      this.K = 95;
+      this.C = 2 * Math.sqrt(this.K);
+      this.lag = 0.04;
+      this.speed = Number(this.dataset.speed) || 5000;
+      this.msgChoose = this.dataset.msgChoose || 'Pick a fit for: [items]';
+      this.msgError = this.dataset.msgError || 'Couldn’t add to bag. Please try again.';
+      this.msgSoldout = this.dataset.msgSoldout || 'Sold out';
+
+      const startOff = this.reduced ? 0 : 1.15;
+      this.index = 0;
+      this.target = 0;
+      this.cur = -startOff;
+      this.vel = 0;
+      this.still = this.reduced;
+      this.visible = true;
+      this.dragging = false;
+      this.panelHover = false;
+      this.zoomed = false;
+      this.engaged = false;
+      this.playing = false;
+      this.rafId = null;
+      this.lastTime = 0;
+      this.autoTimer = null;
+      this.wheelAcc = 0;
+      this.wheelLockUntil = 0;
+      this.suppressClickUntil = 0;
+      this.lbCloseTimer = null;
+      this.activeSheet = null;
+      this.sheetHost = null;
+
+      this.vh = window.innerHeight;
+      this.lastWinW = window.innerWidth;
+      this.W = 800;
+      this.H = 600;
+      this.isMobile = window.innerWidth <= 749;
+      this.mode = this.isMobile ? (this.dataset.mstyle || 'classic') : (this.dataset.style || 'ring');
+
+      // Initialize classic body positions with entrance offset
+      this.resetClassicPositions(startOff);
+
+      // Initialize pickers
+      this.querySelectorAll('[data-rw-card]').forEach((card) => this.syncCardOptions(card, true));
+
+      // Custom cursor setup
+      if (this.finePointer && this.cursorEl) {
+        this.classList.add('rw--cursor');
+        this.curX = 0;
+        this.curY = 0;
+        this.curTX = 0;
+        this.curTY = 0;
+        this.curOn = false;
+        this.curRaf = null;
+      } else if (this.cursorEl) {
+        this.cursorEl.remove();
+        this.cursorEl = null;
+      }
+
+      // Intro reveal
+      this.classList.add('rw--js');
+      const doReveal = () => {
+        if (this.classList.contains('is-revealed')) return;
+        if (this.revealObs) this.revealObs.disconnect();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          this.classList.add('is-revealed');
+          this.kick();
+        }));
+      };
+      if (this.reduced) {
+        this.classList.add('is-revealed');
+      } else {
+        this.revealObs = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) doReveal();
+        }, { threshold: 0, rootMargin: '0px 0px -22% 0px' });
+        this.revealObs.observe(this);
+        this.revealFallbackTimer = setTimeout(doReveal, 300);
+      }
+
+      // Visibility observer
+      this.visObs = new IntersectionObserver((entries) => {
+        this.visible = entries.some((e) => e.isIntersecting);
+        if (this.visible && !document.hidden) this.kick();
+      }, { threshold: 0 });
+      this.visObs.observe(this);
+
+      // Resize observer & window resize
+      this.resizeObs = new ResizeObserver(() => this.measure());
+      this.resizeObs.observe(this.stage);
+
+      this.onWinResize = () => {
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = setTimeout(() => this.measure(), 120);
+      };
+      window.addEventListener('resize', this.onWinResize);
+
+      this.onVisChange = () => {
+        if (!document.hidden && this.visible) this.kick();
+      };
+      document.addEventListener('visibilitychange', this.onVisChange);
+
+      // Bind interactions
+      this.bindEvents();
+
+      // Initial measure & silent index set
+      this.measure();
+      this.setIndex(0, true);
+      this.setStill(this.reduced);
+      this.renderAll();
+      if (!this.reduced) this.kick();
+
+      // Feet detection
+      this.probeFeet();
+
+      // Autoplay
+      const isEditor = !!(window.SiteEditor && window.SiteEditor.designMode);
+      if (this.dataset.autoplay === 'true' && !this.reduced && !isEditor) {
+        this.play(true);
+      }
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+      cancelAnimationFrame(this.curRaf);
+      clearTimeout(this.autoTimer);
+      clearTimeout(this.resizeTimer);
+      clearTimeout(this.lbCloseTimer);
+      if (this.revealObs) this.revealObs.disconnect();
+      if (this.visObs) this.visObs.disconnect();
+      if (this.resizeObs) this.resizeObs.disconnect();
+      window.removeEventListener('resize', this.onWinResize);
+      document.removeEventListener('visibilitychange', this.onVisChange);
+      this.dockSheet();
+      if (this.sheetHost) {
+        this.sheetHost.remove();
+        this.sheetHost = null;
+      }
+    }
+
+    decodeImg(img) {
+      const done = () => img.classList.add('is-decoded');
+      if (img.complete && img.naturalWidth > 0) {
+        done();
+      } else if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(() => {
+          if (img.naturalWidth > 0) done();
+          else img.addEventListener('load', done, { once: true });
+        });
+      } else {
+        img.addEventListener('load', done, { once: true });
+      }
+    }
+
+    probeFeet() {
+      this.heroes.forEach((hero, lookIdx) => {
+        const url = hero.getAttribute('data-probe');
+        if (!url) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const w = 48;
+            const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+            let lastRow = h - 1;
+            outer: for (let y = h - 1; y >= 0; y--) {
+              for (let x = 0; x < w; x++) {
+                if (data[(y * w + x) * 4 + 3] > 40) {
+                  lastRow = y;
+                  break outer;
+                }
+              }
+            }
+            const foot = clamp((h - 1 - lastRow) / h, 0, 0.4);
+            const val = foot.toFixed(4);
+            hero.style.setProperty('--rw-foot', val);
+            this.bodies.forEach((b) => {
+              if (b.lookIdx === lookIdx) b.el.style.setProperty('--rw-foot', val);
+            });
+          } catch {}
+        };
+        img.src = url;
+      });
+    }
+
+    resetClassicPositions(offset = 0) {
+      this.bodies.forEach((b) => {
+        const g = mod(b.a - this.target, this.N);
+        b.goal = g;
+        b.g = g + offset;
+        b.x = g + offset;
+        b.v = 0;
+        b.trip = false;
+        b.from = b.x;
+      });
+    }
+
+    measure() {
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      if (winW !== this.lastWinW || Math.abs(winH - this.vh) >= 160) {
+        this.vh = winH;
+        this.lastWinW = winW;
+      }
+
+      const wasMobile = this.isMobile;
+      this.isMobile = winW <= 749;
+      const nextMode = this.isMobile ? (this.dataset.mstyle || 'classic') : (this.dataset.style || 'ring');
+
+      if (wasMobile && !this.isMobile) {
+        this.dockSheet();
+      }
+
+      let frameH;
+      if (this.isMobile) {
+        const pct = clamp(Number(this.dataset.mheightVh) || 109, 50, 120);
+        frameH = Math.round((this.vh * pct) / 100);
+      } else {
+        let headerH = 0;
+        document.querySelectorAll('.site-header-group, #site-header, #announcement-bar').forEach((el) => {
+          if (!el.contains(this)) {
+            const r = el.getBoundingClientRect();
+            if (r.height > 0) headerH += r.height;
+          }
+        });
+        frameH = Math.max(380, Math.round(winH - headerH));
+      }
+      this.style.setProperty('--rw-frame-h', frameH + 'px');
+
+      const rect = this.stage.getBoundingClientRect();
+      this.W = Math.max(1, rect.width);
+      this.H = Math.max(1, rect.height);
+
+      const modeChanged = nextMode !== this.mode;
+      this.mode = nextMode;
+
+      this.fs = this.mode === 'ring' ? 1.08 : 1;
+      this.style.setProperty('--rw-fs', String(this.fs));
+
+      let modelH;
+      let hx;
+      let hy;
+      if (this.mode === 'ring') {
+        modelH = Math.max(200, Math.round((this.H - 34 - 18) / 1.08));
+        hx = 0.5 * this.W;
+        hy = 34;
+        this.unit = Math.max(this.isMobile ? 90 : 120, 0.3 * this.W);
+      } else {
+        const ay = this.isMobile ? 22 : 36;
+        modelH = Math.max(200, Math.round(this.H - (this.isMobile ? 24 : 36) - 18));
+        hx = (this.isMobile ? 0.3 : 0.4) * this.W;
+        hy = ay;
+        this.unit = Math.max(90, this.W * 0.32 * 1.6);
+      }
+
+      this.stage.style.setProperty('--rw-model-h', modelH + 'px');
+      this.stage.style.setProperty('--rw-hx', hx + 'px');
+      this.stage.style.setProperty('--rw-hy', hy + 'px');
+      this.style.setProperty('--rw-ax', ((hx / this.W) * 100).toFixed(2) + '%');
+
+      this.bodies.forEach((b) => {
+        b.w = b.el.offsetWidth || modelH * 0.5625;
+      });
+
+      if (modeChanged) {
+        if (this.mode === 'classic') {
+          this.resetClassicPositions(0);
+        } else {
+          this.cur = this.target;
+          this.vel = 0;
+        }
+        this.updateBodyA11y();
+      }
+
+      if (this.zoomed) this.sizeLightboxModel();
+      this.renderAll();
+    }
+
+    setStill(val) {
+      if (this.still === val) return;
+      this.still = val;
+      this.classList.toggle('rw--still', val);
+    }
+
+    put(b, x, bottom, scale, opacity, blur, z) {
+      const half = (b.w * scale) / 2;
+      if (x + half < -4 || x - half > this.W + 4) opacity = 0;
+      const el = b.el;
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${(-bottom).toFixed(2)}px, 0) translateX(-50%) scale(${scale.toFixed(4)})`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.zIndex = String(z);
+      el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible';
+      el.style.pointerEvents = opacity < 0.5 ? 'none' : 'auto';
+
+      const useBlur = this.dataset.blur === 'true';
+      const rounded = useBlur ? Math.round(blur * 10) / 10 : 0;
+      if (rounded !== b.lastBlur) {
+        b.lastBlur = rounded;
+        el.style.filter = rounded > 0.05 ? `blur(${rounded}px)` : '';
+      }
+    }
+
+    renderAll() {
+      const W = this.W;
+      const H = this.H;
+
+      if (this.mode === 'ring') {
+        const cx = 0.5 * W;
+        const R = (this.isMobile ? 0.72 : 0.62) * W;
+        const P = (this.isMobile ? 1.9 : 1.65) * W;
+        const floor = H - 34;
+        const horizon = 0.36 * H;
+        const step = (Math.PI * 2) / this.N;
+
+        for (const b of this.bodies) {
+          let phi = ((b.a - this.cur) * step) % (Math.PI * 2);
+          if (phi > Math.PI) phi -= Math.PI * 2;
+          if (phi <= -Math.PI) phi += Math.PI * 2;
+
+          const zDepth = R * (1 - Math.cos(phi));
+          const persp = P / (P + zDepth);
+          const sl = Math.abs(phi) / step;
+          const scale = persp * (1 + (this.fs - 1) * clamp(1 - sl, 0, 1));
+          const x = cx + R * Math.sin(phi) * persp;
+          const feet = horizon + (floor - horizon) * persp;
+          const bottom = H - feet;
+          const blur = sl <= 1 ? 1.8 * sl : Math.min(1.8 + (sl - 1) * 2, 6.5);
+          let opacity = clamp((Math.cos(phi) + 0.55) / 0.3, 0, 1);
+          if (this.still && sl < 0.02) opacity = 0;
+          const z = Math.round(scale * 1000);
+          this.put(b, x, bottom, scale, opacity, blur, z);
+        }
+      } else {
+        // Classic mode
+        const ax = this.isMobile ? 0.3 : 0.4;
+        const ay = this.isMobile ? 22 : 36;
+        const sx = this.isMobile ? 0.32 : 0.125;
+        const sy = this.isMobile ? 22 : 58;
+        const sr = 0.76;
+        const ex = this.isMobile ? 0.55 : 0.38;
+        const d = this.isMobile ? 4 : 5;
+
+        for (const b of this.bodies) {
+          let k = b.x;
+          let e = -1;
+          if (b.trip) {
+            const denom = Math.abs(b.goal - b.from) || 1;
+            const u = clamp(Math.abs(b.x - b.from) / denom, 0, 1);
+            if (b.goal > b.from) {
+              if (u < 0.5) e = 2 * u * 1.4;
+              else k = b.goal + 2 * (1 - u);
+            } else {
+              if (u < 0.5) k = b.from + 2 * u;
+              else e = 2 * (1 - u) * 1.4;
+            }
+          } else if (k < 0) {
+            e = Math.min(-k, 1.4);
+          }
+
+          if (e >= 0) {
+            const x = W * (ax - ex * e);
+            const bottom = ay - 22 * e;
+            const scale = 1 + 0.14 * e;
+            const opacity = Math.max(0, 1 - 1.05 * e);
+            const blur = 4 * Math.min(e, 1);
+            this.put(b, x, bottom, scale, opacity, blur, 1100);
+          } else {
+            const x = W * (ax + sx * k);
+            const bottom = ay + sy * k;
+            const scale = Math.pow(sr, k);
+            let opacity = k <= d - 1 ? 1 - 0.13 * k : Math.max(0, 0.61 * (d - k));
+            if (this.still && Math.abs(k) < 0.02) opacity = 0;
+            const blur = Math.min(0.9 * k, 3.2);
+            const z = 1000 - Math.round(10 * k);
+            this.put(b, x, bottom, scale, opacity, blur, z);
+          }
+        }
+      }
+    }
+
+    kick() {
+      if (this.rafId || !this.visible || document.hidden) return;
+      this.lastTime = 0;
+      this.rafId = requestAnimationFrame((t) => this.tick(t));
+    }
+
+    tick(now) {
+      this.rafId = null;
+      if (!this.visible || document.hidden) return;
+
+      const dt = this.lastTime ? Math.min(0.034, (now - this.lastTime) / 1000) : 1 / 60;
+      this.lastTime = now;
+
+      let settled = true;
+
+      if (this.reduced) {
+        this.cur = this.target;
+        this.vel = 0;
+        this.bodies.forEach((b) => {
+          const goal = mod(b.a - this.target, this.N);
+          b.goal = goal;
+          b.g = goal;
+          b.x = goal;
+          b.v = 0;
+          b.trip = false;
+        });
+      } else if (this.mode === 'ring') {
+        const sub = 3;
+        const h = dt / sub;
+        for (let s = 0; s < sub; s++) {
+          const acc = -this.K * (this.cur - this.target) - this.C * this.vel;
+          this.vel += acc * h;
+          this.cur += this.vel * h;
+        }
+        if (Math.abs(this.cur - this.target) <= 0.0005 && Math.abs(this.vel) <= 0.0005 && !this.dragging) {
+          this.cur = this.target;
+          this.vel = 0;
+        } else {
+          settled = false;
+        }
+      } else {
+        const sub = 3;
+        const h = dt / sub;
+        for (const b of this.bodies) {
+          const newGoal = mod(b.a - this.target, this.N);
+          if (Math.abs(newGoal - b.goal) > this.N / 2) {
+            b.trip = true;
+            b.from = b.x;
+          }
+          b.goal = newGoal;
+          const tau = this.dragging ? 0.016 : b.trip ? 0.1 : 0.03 + this.lag * Math.min(b.goal, 4);
+          b.g += (b.goal - b.g) * (1 - Math.exp(-dt / tau));
+          for (let s = 0; s < sub; s++) {
+            const acc = -this.K * (b.x - b.g) - this.C * b.v;
+            b.v += acc * h;
+            b.x += b.v * h;
+          }
+          if (b.trip && Math.abs(b.x - b.goal) < 0.02) {
+            b.trip = false;
+          }
+          if (Math.abs(b.x - b.goal) <= 0.0006 && Math.abs(b.v) <= 0.0006 && !this.dragging) {
+            b.x = b.goal;
+            b.g = b.goal;
+            b.v = 0;
+            b.trip = false;
+          } else {
+            settled = false;
+          }
+        }
+      }
+
+      if (settled && !this.dragging) {
+        this.setStill(true);
+        this.renderAll();
+      } else {
+        this.setStill(false);
+        this.renderAll();
+        this.rafId = requestAnimationFrame((t) => this.tick(t));
+      }
+    }
+
+    bodyRank(b) {
+      if (this.mode === 'ring') {
+        let r = mod(b.a - Math.round(this.target), this.N);
+        if (r > this.N / 2) r -= this.N;
+        return r;
+      }
+      return mod(b.a - Math.round(this.target), this.N);
+    }
+
+    updateBodyA11y() {
+      for (const b of this.bodies) {
+        const k = this.bodyRank(b);
+        const reachable = this.mode === 'ring' ? k !== 0 && Math.abs(k) <= 2 : k !== 0 && k <= 3;
+        if (reachable) {
+          b.el.removeAttribute('aria-hidden');
+          if (b.hit) {
+            b.hit.tabIndex = 0;
+            b.hit.setAttribute('aria-hidden', 'false');
+          }
+        } else {
+          b.el.setAttribute('aria-hidden', 'true');
+          if (b.hit) {
+            b.hit.tabIndex = -1;
+            b.hit.setAttribute('aria-hidden', 'true');
+          }
+        }
+      }
+    }
+
+    setIndex(i, silent = false) {
+      const prev = this.index;
+      this.index = mod(i, this.n);
+      this.updateBodyA11y();
+      this.kick();
+
+      this.style.setProperty('--rw-progress', ((this.index + 1) / this.n).toFixed(3));
+
+      if (!silent) {
+        if (this.zoomed) this.closeZoom();
+        if (this.isMobile) this.dockSheet();
+
+        this.heroes.forEach((h, idx) => {
+          h.classList.toggle('is-on', idx === this.index);
+          h.classList.toggle('was', idx === prev && prev !== this.index);
+          h.setAttribute('aria-hidden', idx === this.index ? 'false' : 'true');
+          const zBtn = h.querySelector('[data-rw-zoom]');
+          if (zBtn) zBtn.tabIndex = idx === this.index ? 0 : -1;
+        });
+
+        if (!this.reduced) {
+          this.stage.classList.remove('is-sweep');
+          void this.stage.offsetWidth;
+          this.stage.classList.add('is-sweep');
+        }
+
+        const activeHero = this.heroes[this.index];
+        if (this.liveEl && activeHero) {
+          this.liveEl.textContent = activeHero.getAttribute('data-label') || '';
+        }
+
+        this.ticks.forEach((t, idx) => {
+          t.setAttribute('aria-current', idx === this.index ? 'true' : 'false');
+          t.classList.toggle('is-past', idx < this.index);
+        });
+
+        this.panels.forEach((p, idx) => {
+          p.hidden = idx !== this.index;
+          p.classList.remove('is-in');
+        });
+        const nextPanel = this.panels[this.index];
+        if (nextPanel) {
+          void nextPanel.offsetWidth;
+          nextPanel.classList.add('is-in');
+          const tmpl = nextPanel.querySelector('[data-rw-pieces-text]');
+          if (this.piecesEl && tmpl) {
+            this.piecesEl.textContent = tmpl.textContent.trim();
+            this.piecesEl.classList.remove('is-swap');
+            void this.piecesEl.offsetWidth;
+            this.piecesEl.classList.add('is-swap');
+          }
+        }
+
+        this.clearHot();
+        this.restartAutoBar();
+      }
+    }
+
+    moveTo(T) {
+      this.target = T;
+      this.setStill(false);
+      this.setIndex(mod(Math.round(T), this.n), false);
+    }
+
+    next() {
+      this.moveTo(Math.round(this.target) + 1);
+    }
+
+    prev() {
+      this.moveTo(Math.round(this.target) - 1);
+    }
+
+    go(i) {
+      let d = mod(i - this.index, this.n);
+      if (d > this.n / 2) d -= this.n;
+      this.moveTo(Math.round(this.target) + d);
+    }
+
+    play(on) {
+      this.playing = !!on;
+      this.classList.toggle('is-playing', this.playing);
+      if (this.autoBtn) this.autoBtn.setAttribute('aria-pressed', String(this.playing));
+      clearTimeout(this.autoTimer);
+      this.ticks.forEach((t) => t.classList.remove('is-run'));
+      if (this.playing) this.restartAutoBar();
+    }
+
+    restartAutoBar() {
+      clearTimeout(this.autoTimer);
+      this.ticks.forEach((t) => t.classList.remove('is-run'));
+      if (!this.playing) return;
+      const curTick = this.ticks[this.index];
+      if (curTick) {
+        void curTick.offsetWidth;
+        curTick.classList.add('is-run');
+      }
+      this.autoTimer = setTimeout(() => {
+        if (this.playing && this.visible && !this.dragging && !document.hidden && !this.panelHover && !this.zoomed && !this.engaged) {
+          this.next();
+        } else if (this.playing) {
+          this.restartAutoBar();
+        }
+      }, this.speed);
+    }
+
+    engage() {
+      if (!this.engaged) {
+        this.engaged = true;
+        this.play(false);
+      }
+    }
+
+    // Hot linking
+    clearHot() {
+      this.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
+    }
+
+    hot(n, scroll = false) {
+      this.clearHot();
+      const pinRoot = this.zoomed ? this.lbStage : this.heroes[this.index];
+      const pin = pinRoot && pinRoot.querySelector(`[data-rw-pin="${n}"]`);
+      if (pin) pin.classList.add('is-hot');
+      const panel = this.panels[this.index];
+      const card = panel && panel.querySelector(`[data-rw-card="${n}"]`);
+      if (card) {
+        card.classList.add('is-hot');
+        if (scroll) this.revealCard(card);
+      }
+    }
+
+    revealCard(card) {
+      const list = card.closest('.rw__items');
+      const behavior = this.reduced ? 'auto' : 'smooth';
+      if (list && list.scrollWidth > list.clientWidth + 2) {
+        const cr = card.getBoundingClientRect();
+        const lr = list.getBoundingClientRect();
+        list.scrollTo({ left: list.scrollLeft + (cr.left - lr.left) - 20, behavior });
+      } else if (list && list.scrollHeight > list.clientHeight + 2) {
+        list.scrollTo({ top: card.offsetTop - list.offsetTop - 12, behavior });
+      } else {
+        const cr = card.getBoundingClientRect();
+        if (cr.top < 0 || cr.bottom > window.innerHeight - 140) {
+          window.scrollBy({ top: cr.top - 0.3 * window.innerHeight, behavior });
+        }
+      }
+    }
+
+    // Lightbox ("View look")
+    sizeLightboxModel() {
+      const model = this.lbStage.querySelector('.rw__lb-model');
+      if (!model) return;
+      const r = this.lbStage.getBoundingClientRect();
+      const h = Math.max(160, Math.min(r.height, r.width / 0.5625));
+      model.style.setProperty('--rw-model-h', Math.round(h) + 'px');
+      const img = model.querySelector('img');
+      if (img) img.sizes = Math.round(h * 0.5625) + 'px';
+    }
+
+    openZoom() {
+      if (this.zoomed) return;
+      this.engage();
+      this.clearHot();
+      clearTimeout(this.lbCloseTimer);
+
+      const hero = this.heroes[this.index];
+      if (!hero) return;
+      const heroFig = hero.querySelector('.rw__figure');
+      const a = heroFig.getBoundingClientRect();
+
+      this.lbStage.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'rw__lb-model';
+      const foot = hero.style.getPropertyValue('--rw-foot');
+      if (foot) wrap.style.setProperty('--rw-foot', foot);
+
+      const shadowClone = hero.querySelector('.rw__shadow').cloneNode(true);
+      const figClone = heroFig.cloneNode(true);
+      const zBtn = figClone.querySelector('[data-rw-zoom]');
+      if (zBtn) zBtn.remove();
+      figClone.querySelectorAll('[data-rw-pin]').forEach((p) => { p.tabIndex = 0; });
+      figClone.querySelectorAll('img').forEach((img) => {
+        img.loading = 'eager';
+        img.classList.add('is-decoded');
+      });
+
+      wrap.appendChild(shadowClone);
+      wrap.appendChild(figClone);
+      this.lbStage.appendChild(wrap);
+
+      const word = this.lb.getAttribute('data-word') || 'Look';
+      this.lbKicker.textContent = `${word} ${String(this.index + 1).padStart(2, '0')}`;
+      this.lbName.textContent = hero.getAttribute('data-name') || '';
+
+      this.zoomed = true;
+      this.classList.add('rw--zoom');
+      this.lb.setAttribute('aria-hidden', 'false');
+
+      this.sizeLightboxModel();
+
+      if (!this.reduced && a.height > 0) {
+        const b = figClone.getBoundingClientRect();
+        if (b.height > 0) {
+          wrap.style.transformOrigin = '0 100%';
+          wrap.style.transition = 'none';
+          wrap.style.transform = `translate3d(${a.left - b.left}px, ${a.bottom - b.bottom}px, 0) scale(${a.height / b.height})`;
+          void wrap.offsetWidth;
+          wrap.style.transition = '';
+          wrap.style.transform = '';
+        }
+      }
+
+      const closeBtn = this.lb.querySelector('[data-rw-zoom-close]');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+
+    closeZoom() {
+      if (!this.zoomed) return;
+      const wasFocusInside = this.lb.contains(document.activeElement);
+      const wrap = this.lbStage.querySelector('.rw__lb-model');
+      const hero = this.heroes[this.index];
+
+      if (!this.reduced && wrap && hero) {
+        const a = hero.querySelector('.rw__figure').getBoundingClientRect();
+        const b = wrap.querySelector('.rw__figure').getBoundingClientRect();
+        if (a.height > 0 && b.height > 0) {
+          wrap.style.transformOrigin = '0 100%';
+          wrap.style.transform = `translate3d(${a.left - b.left}px, ${a.bottom - b.bottom}px, 0) scale(${a.height / b.height})`;
+        }
+      }
+
+      this.zoomed = false;
+      this.classList.remove('rw--zoom');
+      this.lb.setAttribute('aria-hidden', 'true');
+      this.clearHot();
+
+      clearTimeout(this.lbCloseTimer);
+      this.lbCloseTimer = setTimeout(() => {
+        if (!this.zoomed) this.lbStage.innerHTML = '';
+      }, this.reduced ? 0 : 950);
+
+      if (wasFocusInside) this.stage.focus({ preventScroll: true });
+    }
+
+    // Pickers & Mobile Sheet
+    ensureSheetHost() {
+      if (this.sheetHost) return this.sheetHost;
+      const host = document.createElement('div');
+      host.className = 'rw-sheet-host';
+      host.innerHTML = '<button class="rw__pick-scrim" type="button" data-rw-pick-close tabindex="-1" aria-hidden="true"></button>';
+      document.body.appendChild(host);
+
+      host.addEventListener('click', (e) => this.handleClick(e));
+      host.addEventListener('change', (e) => {
+        this.engage();
+        this.handleOptionChange(e);
+      });
+      host.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          const card = this.activeSheet && this.activeSheet.card;
+          this.dockSheet();
+          if (card) {
+            const addBtn = card.querySelector('[data-rw-add]');
+            if (addBtn) addBtn.focus({ preventScroll: true });
+          }
+        }
+      });
+
+      this.sheetHost = host;
+      return host;
+    }
+
+    copyTokensToHost(host) {
+      const cs = getComputedStyle(this);
+      const props = [
+        '--rw-panel', '--rw-text', '--rw-muted', '--rw-line', '--rw-accent', '--rw-on-accent',
+        '--rw-btn-bg', '--rw-btn-fg', '--rw-btn-radius', '--rw-pill-radius', '--rw-bar-r',
+        '--rw-thumb-radius', '--rw-pt-size', '--rw-price', '--rw-opt', '--rw-ease',
+        '--rw-ease-sheet', '--rw-ease-spring', '--rw-card'
+      ];
+      for (const p of props) {
+        const v = cs.getPropertyValue(p);
+        if (v) host.style.setProperty(p, v.trim());
+      }
+      host.style.fontFamily = cs.fontFamily;
+      host.style.color = cs.color;
+    }
+
+    openPicker(card) {
+      if (card.classList.contains('is-added')) return;
+      const picker = this.getCardPicker(card);
+      const addBtn = card.querySelector('[data-rw-add]');
+      if (!picker || !addBtn) return;
+
+      if (this.isMobile) {
+        this.dockSheet();
+        const host = this.ensureSheetHost();
+        this.copyTokensToHost(host);
+        picker.hidden = false;
+        host.appendChild(picker);
+        void host.offsetWidth;
+        host.classList.add('is-open');
+        this.activeSheet = { card, picker };
+        this.classList.add('rw--picking');
+      } else {
+        picker.hidden = false;
+        this.revealCard(card);
+      }
+
+      card.classList.add('is-picking');
+      addBtn.setAttribute('aria-expanded', 'true');
+      const checked = picker.querySelector('input[type="radio"]:checked');
+      if (checked) checked.focus({ preventScroll: true });
+    }
+
+    closePicker(card) {
+      const picker = this.getCardPicker(card);
+      const addBtn = card.querySelector('[data-rw-add]');
+      if (this.activeSheet && this.activeSheet.card === card) {
+        this.dockSheet();
+        return;
+      }
+      if (picker) picker.hidden = true;
+      card.classList.remove('is-picking');
+      if (addBtn && !card.classList.contains('is-added')) {
+        addBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    dockSheet() {
+      if (!this.activeSheet) return;
+      const { card, picker } = this.activeSheet;
+      picker.hidden = true;
+      card.appendChild(picker);
+      card.classList.remove('is-picking');
+      const addBtn = card.querySelector('[data-rw-add]');
+      if (addBtn && !card.classList.contains('is-added')) {
+        addBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (this.sheetHost) this.sheetHost.classList.remove('is-open');
+      this.classList.remove('rw--picking');
+      this.activeSheet = null;
+    }
+
+    getCardPicker(card) {
+      if (this.activeSheet && this.activeSheet.card === card) return this.activeSheet.picker;
+      return card.querySelector('[data-rw-picker]');
+    }
+
+    getPickerCard(picker) {
+      if (this.activeSheet && this.activeSheet.picker === picker) return this.activeSheet.card;
+      return picker.closest('[data-rw-card]');
+    }
+
+    syncCardOptions(card, initial = false) {
+      const picker = this.getCardPicker(card);
+      if (!picker) return;
+      const jsonEl = picker.querySelector('[data-rw-variants]');
+      if (!jsonEl) return;
+      let variants = [];
+      try { variants = JSON.parse(jsonEl.textContent); } catch { return; }
+
+      const checkedInputs = Array.from(picker.querySelectorAll('input[data-rw-option]:checked'));
+      const selected = [];
+      checkedInputs.forEach((inp) => {
+        selected[Number(inp.dataset.rwOption)] = inp.value;
+      });
+
+      const match = variants.find((v) => v.o.every((val, idx) => val === selected[idx]));
+
+      picker.querySelectorAll('input[data-rw-option]').forEach((inp) => {
+        const optIdx = Number(inp.dataset.rwOption);
+        const avail = variants.some((v) => v.a && v.o[optIdx] === inp.value && v.o.every((val, idx) => idx === optIdx || val === selected[idx]));
+        const pill = inp.closest('.rw__pill');
+        if (pill) pill.classList.toggle('is-unavailable', !avail);
+      });
+
+      const confirmBtn = picker.querySelector('[data-rw-confirm]');
+      const confirmLabel = picker.querySelector('[data-rw-confirm-label]');
+      if (match && match.a) {
+        card.dataset.selected = String(match.id);
+        if (confirmBtn) confirmBtn.disabled = false;
+        if (confirmLabel) confirmLabel.textContent = confirmLabel.dataset.add || 'Add to bag';
+      } else {
+        delete card.dataset.selected;
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (confirmLabel) confirmLabel.textContent = this.msgSoldout;
+      }
+
+      if (!initial) {
+        card.dataset.touched = '1';
+      }
+    }
+
+    handleOptionChange(e) {
+      const inp = e.target.closest('input[data-rw-option]');
+      if (!inp) return;
+      const picker = inp.closest('[data-rw-picker]');
+      const card = picker && this.getPickerCard(picker);
+      if (card) this.syncCardOptions(card, false);
+    }
+
+    markCardAdded(card) {
+      card.classList.remove('is-loading', 'is-picking');
+      card.classList.add('is-added');
+      this.closePicker(card);
+      const addBtn = card.querySelector('[data-rw-add]');
+      if (addBtn) {
+        addBtn.setAttribute('aria-label', addBtn.dataset.addedLabel || 'Added to bag');
+        addBtn.removeAttribute('aria-expanded');
+      }
+      if (this.isMobile && !this.reduced && navigator.vibrate) {
+        try { navigator.vibrate(12); } catch {}
+      }
+      this.checkPanelComplete(card.closest('[data-rw-panel]'));
+    }
+
+    checkPanelComplete(panel) {
+      if (!panel) return;
+      const cards = Array.from(panel.querySelectorAll('[data-rw-card]'));
+      if (cards.length >= 2 && cards.every((c) => c.classList.contains('is-added'))) {
+        panel.classList.add('is-complete');
+        const msg = panel.querySelector('[data-rw-msg]');
+        if (msg) msg.textContent = '';
+      }
+    }
+
+    async confirmSingle(picker) {
+      const card = this.getPickerCard(picker);
+      if (!card || card.classList.contains('is-added') || card.classList.contains('is-loading')) return;
+      card.dataset.touched = '1';
+      const variantId = Number(card.dataset.selected);
+      if (!variantId) return;
+
+      const panel = card.closest('[data-rw-panel]');
+      const msg = panel && panel.querySelector('[data-rw-msg]');
+      if (msg) msg.textContent = '';
+
+      card.classList.add('is-loading');
+      try {
+        await bag.add([{ id: variantId, quantity: 1 }]);
+        this.markCardAdded(card);
+      } catch (err) {
+        card.classList.remove('is-loading');
+        if (msg) msg.textContent = (err && err.message) || this.msgError;
+      }
+    }
+
+    async addFullLook(panel) {
+      if (!panel || panel.classList.contains('is-complete')) return;
+      const cta = panel.querySelector('[data-rw-all]');
+      if (!cta || cta.classList.contains('is-loading')) return;
+
+      const msg = panel.querySelector('[data-rw-msg]');
+      if (msg) msg.textContent = '';
+
+      const cards = Array.from(panel.querySelectorAll('[data-rw-card]')).filter((c) => !c.classList.contains('is-added'));
+      const ready = [];
+      const pending = [];
+
+      for (const c of cards) {
+        const directId = c.dataset.variantId ? Number(c.dataset.variantId) : 0;
+        const selectedId = c.dataset.touched === '1' && c.dataset.selected ? Number(c.dataset.selected) : 0;
+        if (directId || selectedId) {
+          ready.push({ card: c, id: directId || selectedId });
+        } else {
+          pending.push(c);
+        }
+      }
+
+      if (ready.length) {
+        cta.classList.add('is-loading');
+        ready.forEach((r) => r.card.classList.add('is-loading'));
+        try {
+          await bag.add(ready.map((r) => ({ id: r.id, quantity: 1 })));
+          ready.forEach((r) => this.markCardAdded(r.card));
+        } catch (err) {
+          ready.forEach((r) => r.card.classList.remove('is-loading'));
+          if (msg) msg.textContent = (err && err.message) || this.msgError;
+        } finally {
+          cta.classList.remove('is-loading');
+        }
+      }
+
+      if (pending.length) {
+        if (this.isMobile) {
+          this.openPicker(pending[0]);
+        } else {
+          pending.forEach((c) => this.openPicker(c));
+          this.revealCard(pending[0]);
+        }
+        if (msg) {
+          const names = pending.map((c) => c.dataset.title || '').join(', ');
+          msg.textContent = this.msgChoose.replace('[items]', names);
+        }
+      }
+    }
+
+    // Event Router (Section 9.2 priority order)
+    handleClick(e) {
+      if (Date.now() < this.suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const target = e.target;
+
+      // 1. pick-close
+      const pickClose = target.closest('[data-rw-pick-close]');
+      if (pickClose) {
+        const picker = pickClose.closest('[data-rw-picker]');
+        if (this.activeSheet) {
+          const card = this.activeSheet.card;
+          this.dockSheet();
+          const addBtn = card && card.querySelector('[data-rw-add]');
+          if (addBtn) addBtn.focus({ preventScroll: true });
+        } else if (picker) {
+          const card = this.getPickerCard(picker);
+          if (card) this.closePicker(card);
+        }
+        return;
+      }
+
+      // 2. popup close button
+      if (target.closest('[data-rw-zoom-close]')) {
+        this.closeZoom();
+        return;
+      }
+
+      // 3. click on popup backdrop or stage beside model
+      if (this.zoomed && (target === this.lb || target === this.lbStage)) {
+        this.closeZoom();
+        return;
+      }
+
+      // 4. [data-rw-zoom]
+      if (target.closest('[data-rw-zoom]')) {
+        this.openZoom();
+        return;
+      }
+
+      // 5. next
+      if (target.closest('[data-rw-next]')) {
+        this.next();
+        return;
+      }
+
+      // 6. prev
+      if (target.closest('[data-rw-prev]')) {
+        this.prev();
+        return;
+      }
+
+      // 7. tick
+      const tick = target.closest('[data-rw-tick]');
+      if (tick) {
+        this.go(Number(tick.dataset.rwTick));
+        return;
+      }
+
+      // 8. autoplay toggle
+      if (target.closest('[data-rw-auto]')) {
+        if (!this.playing) this.engaged = false;
+        this.play(!this.playing);
+        return;
+      }
+
+      // 9. pin
+      const pin = target.closest('[data-rw-pin]');
+      if (pin) {
+        this.engage();
+        this.hot(Number(pin.dataset.rwPin), true);
+        return;
+      }
+
+      // 10. queue body [data-rw-go]
+      const goBtn = target.closest('[data-rw-go]');
+      if (goBtn) {
+        const modelEl = goBtn.closest('[data-rw-model]');
+        const body = this.bodies.find((b) => b.el === modelEl);
+        if (body) {
+          const k = this.bodyRank(body);
+          if (k === 0) this.openZoom();
+          else if (Math.abs(k) < 6) this.moveTo(Math.round(this.target) + k);
+        }
+        return;
+      }
+
+      // 11. size confirm
+      const confirmBtn = target.closest('[data-rw-confirm]');
+      if (confirmBtn) {
+        this.engage();
+        const picker = confirmBtn.closest('[data-rw-picker]');
+        if (picker) this.confirmSingle(picker);
+        return;
+      }
+
+      // 12. plus button
+      const addBtn = target.closest('[data-rw-add]');
+      if (addBtn) {
+        this.engage();
+        const card = addBtn.closest('[data-rw-card]');
+        if (card && !card.classList.contains('is-added')) {
+          if (card.classList.contains('is-picking')) this.closePicker(card);
+          else this.openPicker(card);
+        }
+        return;
+      }
+
+      // 13. add full look
+      const allBtn = target.closest('[data-rw-all]');
+      if (allBtn) {
+        this.engage();
+        this.addFullLook(allBtn.closest('[data-rw-panel]'));
+      }
+    }
+
+    bindEvents() {
+      // Capture-phase click suppression after drag
+      this.addEventListener('click', (e) => {
+        if (Date.now() < this.suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      this.addEventListener('click', (e) => this.handleClick(e));
+
+      // Engage on panel interaction
+      this.panelEl.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, input, select, label')) this.engage();
+      });
+      this.panelEl.addEventListener('change', (e) => {
+        this.engage();
+        this.handleOptionChange(e);
+      });
+
+      // Panel hover pauses autoplay
+      this.panelEl.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') this.panelHover = true;
+      });
+      this.panelEl.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') {
+          this.panelHover = false;
+          if (this.playing) this.restartAutoBar();
+        }
+      });
+
+      // Panel row hover -> hot link
+      this.panelEl.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const card = e.target.closest('[data-rw-card]');
+        if (card) this.hot(Number(card.dataset.rwCard), false);
+      });
+      this.panelEl.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const card = e.target.closest('[data-rw-card]');
+        if (card && !card.contains(e.relatedTarget)) this.clearHot();
+      });
+
+      // Keyboard navigation
+      this.stage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.next();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.prev();
+        }
+      });
+
+      this.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (this.activeSheet) {
+            e.preventDefault();
+            const card = this.activeSheet.card;
+            this.dockSheet();
+            const addBtn = card && card.querySelector('[data-rw-add]');
+            if (addBtn) addBtn.focus({ preventScroll: true });
+          } else if (this.zoomed) {
+            e.preventDefault();
+            this.closeZoom();
+          }
+        }
+      });
+
+      // Trackpad horizontal wheel
+      this.stage.addEventListener('wheel', (e) => {
+        if (this.zoomed) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          e.preventDefault();
+          const now = Date.now();
+          if (now < this.wheelLockUntil) return;
+          this.wheelAcc += e.deltaX;
+          if (Math.abs(this.wheelAcc) > 45) {
+            if (this.wheelAcc > 0) this.next();
+            else this.prev();
+            this.wheelAcc = 0;
+            this.wheelLockUntil = now + 520;
+          }
+        }
+      }, { passive: false });
+
+      // Pointer drag / swipe
+      let ptrId = null;
+      let startX = 0;
+      let startY = 0;
+      let startTarget = 0;
+      let abandoned = false;
+      let samples = [];
+
+      const endDrag = (e) => {
+        if (ptrId === null || (e && e.pointerId !== ptrId)) return;
+        const wasDragging = this.dragging;
+        const dx = e ? e.clientX - startX : 0;
+        const from = Math.round(startTarget);
+        const sign = -1;
+
+        if (wasDragging) {
+          this.dragging = false;
+          this.classList.remove('is-dragging');
+          this.suppressClickUntil = Date.now() + 60;
+
+          let vx = 0;
+          if (samples.length >= 2) {
+            const first = samples[0];
+            const last = samples[samples.length - 1];
+            const dtMs = last.time - first.time;
+            if (dtMs > 0) vx = (last.x - first.x) / dtMs;
+          }
+
+          if (this.isMobile) {
+            if (Math.abs(dx) > 30 || Math.abs(vx) > 0.3) {
+              this.moveTo(from + sign * (dx > 0 ? 1 : -1));
+            } else {
+              this.moveTo(from);
+            }
+          } else {
+            let nextIdx = Math.round(this.target + (sign * vx * 160) / this.unit);
+            if (nextIdx === from && Math.abs(vx) > 0.3) {
+              nextIdx = from + sign * (vx > 0 ? 1 : -1);
+            }
+            nextIdx = clamp(nextIdx, from - 2, from + 2);
+            this.moveTo(nextIdx);
+          }
+        }
+
+        if (e && this.stage.hasPointerCapture && this.stage.hasPointerCapture(ptrId)) {
+          try { this.stage.releasePointerCapture(ptrId); } catch {}
+        }
+        ptrId = null;
+        samples = [];
+      };
+
+      this.stage.addEventListener('pointerdown', (e) => {
+        if (this.zoomed) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        ptrId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTarget = this.target;
+        abandoned = false;
+        this.dragging = false;
+        samples = [{ x: e.clientX, time: performance.now() }];
+      });
+
+      this.stage.addEventListener('pointermove', (e) => {
+        // Custom cursor tracking
+        if (this.cursorEl && e.pointerType === 'mouse') {
+          this.updateCursor(e);
+        }
+
+        if (ptrId === null || e.pointerId !== ptrId || abandoned) return;
+        if (e.pointerType === 'mouse' && e.buttons === 0) {
+          endDrag(e);
+          return;
+        }
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!this.dragging) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+            abandoned = true;
+            ptrId = null;
+            return;
+          }
+          if (Math.abs(dx) > 8 && Math.abs(dx) > 1.2 * Math.abs(dy)) {
+            this.dragging = true;
+            this.classList.add('is-dragging');
+            try { this.stage.setPointerCapture(ptrId); } catch {}
+          } else {
+            return;
+          }
+        }
+
+        samples.push({ x: e.clientX, time: performance.now() });
+        if (samples.length > 6) samples.shift();
+
+        this.target = startTarget - dx / this.unit;
+        this.setStill(false);
+        this.kick();
+      });
+
+      this.stage.addEventListener('pointerup', endDrag);
+      this.stage.addEventListener('pointercancel', endDrag);
+
+      if (this.cursorEl) {
+        this.stage.addEventListener('pointerleave', () => {
+          this.curOn = false;
+          this.cursorEl.classList.remove('is-on', 'is-link', 'is-view');
+        });
+      }
+    }
+
+    updateCursor(e) {
+      const r = this.stage.getBoundingClientRect();
+      this.curTX = e.clientX - r.left;
+      this.curTY = e.clientY - r.top;
+
+      if (!this.curOn) {
+        this.curOn = true;
+        this.curX = this.curTX;
+        this.curY = this.curTY;
+        this.cursorEl.style.transform = `translate3d(${this.curX}px, ${this.curY}px, 0)`;
+        this.cursorEl.classList.add('is-on');
+      }
+
+      const overZoom = !this.dragging && !!e.target.closest('[data-rw-zoom]');
+      const overLink = !this.dragging && !overZoom && !!e.target.closest('[data-rw-pin], [data-rw-go]');
+      this.cursorEl.classList.toggle('is-view', overZoom);
+      this.cursorEl.classList.toggle('is-link', overLink);
+
+      if (!this.curRaf) {
+        const step = () => {
+          this.curRaf = null;
+          const k = this.reduced ? 1 : 0.18;
+          this.curX += (this.curTX - this.curX) * k;
+          this.curY += (this.curTY - this.curY) * k;
+          this.cursorEl.style.transform = `translate3d(${this.curX.toFixed(2)}px, ${this.curY.toFixed(2)}px, 0)`;
+          if (Math.hypot(this.curTX - this.curX, this.curTY - this.curY) >= 0.2) {
+            this.curRaf = requestAnimationFrame(step);
+          }
+        };
+        this.curRaf = requestAnimationFrame(step);
+      }
+    }
+  }
+
+  customElements.define('runway-section', RunwaySection);
+})();
+</script>
+</body>
+</html>

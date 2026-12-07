@@ -1,358 +1,1002 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowRight,
+  Briefcase,
+  Code2,
+  FileText,
+  Layers,
+  Megaphone,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { PageId } from '../types';
-import { PROJECTS, SERVICES } from '../constants';
-import Hero from '../components/Hero';
-import Mission from '../components/Mission';
-import { DeviceMockup } from '../components/ui/device-mockup';
+import { PROJECTS } from '../constants';
+import AIDemoShowcase from '../components/AIDemoShowcase';
 
 interface HomeProps {
-    onNavigate: (page: PageId) => void;
+  onNavigate: (page: PageId) => void;
 }
 
+/* Deterministic seeded chart generator (Nectarline §8.2) */
+const buildSeries = (n: number, seed: number, base: number, amp: number, trend: number) => {
+  let s = seed;
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    s = (s * 9301 + 49297) % 233280;
+    const r = s / 233280;
+    const v = base + (trend * i) / (n - 1) + Math.sin(i * 0.9 + seed) * amp * 0.5 + (r - 0.5) * amp;
+    out.push(v);
+  }
+  return out;
+};
+
+const smoothPath = (pts: [number, number][]) => {
+  if (!pts.length) return '';
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const mx = ((x0 + x1) / 2).toFixed(1);
+    d += ` C ${mx} ${y0.toFixed(1)}, ${mx} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  }
+  return d;
+};
+
+const BRIEF_CODE = `{
+  "studio": "user-value.inc",
+  "mode": "ai-accelerated-craft",
+  "sprint_days": 14,
+  "deliverables": [{
+    "id": "uv.product.01",
+    "stack": ["React", "TypeScript", "WebGL"],
+    "design": {
+      "system": "glass-minimal",
+      "prototype": "interactive",
+      "quality": { "review": "human-led" }
+    }
+  }]
+}`;
+
 const Home: React.FC<HomeProps> = ({ onNavigate }) => {
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const { scrollYProgress } = useScroll({ target: scrollRef });
-    const xTransform = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
+  const dashRef = useRef<HTMLDivElement>(null);
+  const codeRef = useRef<HTMLDivElement>(null);
+  const stepsRef = useRef<HTMLOListElement>(null);
 
-    return (
-        <div className="w-full bg-[#03070d]">
-            <Hero onNavigate={onNavigate} />
+  const [dashVisible, setDashVisible] = useState(false);
+  const [stepsVisible, setStepsVisible] = useState(false);
+  const [typedCode, setTypedCode] = useState('');
+  const [codeStarted, setCodeStarted] = useState(false);
+  const [activeRange, setActiveRange] = useState<'7D' | '30D' | '90D'>('30D');
 
-            {/* Philosophy Section - Grid Layout */}
-            <section className="border-b border-cyan-500/20 bg-[#03070d]">
-                <div className="container mx-auto border-x border-cyan-500/20">
-                    <div className="grid grid-cols-1 lg:grid-cols-2">
-                        {/* Left Block: Title */}
-                        <div className="p-6 md:p-12 lg:p-24 border-b lg:border-b-0 lg:border-r border-cyan-500/20 flex flex-col justify-between lg:min-h-[60vh] overflow-hidden relative">
-                            <div className="absolute top-1/2 -left-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none" />
-                            <div className="w-full relative z-10">
-                                <h2 className="font-mono text-cyan-400 text-xs mb-4 md:mb-6 tracking-[0.25em] uppercase font-semibold">
-                                    // 01 Philosophy
-                                </h2>
+  const reducedMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                                <h3 className="font-display text-5xl md:text-6xl lg:text-8xl font-bold tracking-tighter text-white leading-none">
-                                    LOGIC <br />
-                                    <span className="text-transparent text-stroke">&</span> EMOTION
-                                </h3>
-                            </div>
-                            <p className="font-mono text-xs text-slate-400 uppercase tracking-widest mt-4 md:mt-6 lg:mt-8 relative z-10">
-                                User Value Inc. <br /> Corporate Manifesto
-                            </p>
-                        </div>
+  /* Intersection observers for dashboard draw-in, steps highlight, and code typing */
+  useEffect(() => {
+    if (reducedMotion) {
+      setDashVisible(true);
+      setStepsVisible(true);
+      setTypedCode(BRIEF_CODE);
+      return;
+    }
 
-                        {/* Right Block: Content */}
-                        <div className="grid grid-rows-2">
-                            <div className="p-6 md:p-12 border-b border-cyan-500/20 flex flex-col justify-center bg-black/20">
-                                <h4 className="font-display text-xl md:text-2xl font-bold text-white mb-4 md:mb-6 leading-snug">
-                                    直感的な操作性と機能美が、<br />意思決定を加速させる。
-                                </h4>
-                                <p className="text-slate-300 text-sm md:text-base leading-relaxed font-sans">
-                                    私たちが追求しているのは、単なる見た目の装飾ではありません。<br />
-                                    膨大なデータや複雑な業務フローを、迷いなく直感的に扱える明快な体験へ。<br />
-                                    堅牢なアーキテクチャと論理的な導線設計を土台に、思考を妨げない洗練されたUIを構築する。<br />
-                                    テクノロジーと機能美の融合で、日々の業務効率と事業の成長を力強く牽引します。
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2">
-                                <div className="p-6 md:p-10 lg:p-12 border-b md:border-b-0 md:border-r border-cyan-500/20 flex flex-col gap-6 hover:bg-cyan-950/20 transition-all duration-500 group cursor-pointer">
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-mono text-cyan-400 text-2xl md:text-3xl font-bold">01</span>
-                                        <div className="w-12 h-12 rounded-full border border-cyan-400/30 flex items-center justify-center group-hover:border-cyan-400 group-hover:shadow-[0_0_15px_rgba(56,189,248,0.4)] group-hover:rotate-45 transition-all duration-500 bg-cyan-950/30">
-                                            <svg className="w-6 h-6 text-cyan-300 group-hover:text-cyan-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h5 className="text-white font-display text-2xl md:text-3xl font-bold mb-3 md:mb-4 uppercase tracking-tight group-hover:text-cyan-300 transition-colors duration-300">Design</h5>
-                                        <p className="text-sm md:text-base text-slate-300 leading-relaxed group-hover:text-cyan-100 transition-colors">
-                                            複雑な情報を明快に整理し、<br className="hidden md:block" />
-                                            直感的に把握できるダッシュボードUI設計。
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="p-6 md:p-10 lg:p-12 flex flex-col gap-6 hover:bg-cyan-950/20 transition-all duration-500 group cursor-pointer">
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-mono text-cyan-400 text-2xl md:text-3xl font-bold">02</span>
-                                        <div className="w-12 h-12 rounded-full border border-cyan-400/30 flex items-center justify-center group-hover:border-cyan-400 group-hover:shadow-[0_0_15px_rgba(56,189,248,0.4)] group-hover:rotate-45 transition-all duration-500 bg-cyan-950/30">
-                                            <svg className="w-6 h-6 text-cyan-300 group-hover:text-cyan-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h5 className="text-white font-display text-2xl md:text-3xl font-bold mb-3 md:mb-4 uppercase tracking-tight group-hover:text-cyan-300 transition-colors duration-300">Experience</h5>
-                                        <p className="text-sm md:text-base text-slate-300 leading-relaxed group-hover:text-cyan-100 transition-colors">
-                                            実際の利用シーンを徹底的に想像し、<br className="hidden md:block" />
-                                            使うたびに心地よさを感じる体験設計。
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Services Section - Climarks-inspired 4 core service capabilities */}
-            <section className="border-b border-cyan-500/20 bg-[#03070d] py-24 md:py-32 relative overflow-hidden">
-                <div className="container mx-auto px-4 sm:px-6 md:px-8 max-w-[1520px]">
-                    <div className="border-b border-cyan-500/20 pb-12 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                        <div>
-                            <div className="font-mono text-xs text-cyan-400 tracking-[0.25em] uppercase mb-4 font-semibold">
-                                // 02 SERVICES ｜ サービス案内
-                            </div>
-                            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight leading-[1.1]">
-                                戦略から運用まで、<br className="hidden sm:inline" />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-sky-400">
-                                    一貫して伴走する4つの領域。
-                                </span>
-                            </h2>
-                        </div>
-                        <p className="font-sans text-sm md:text-base text-slate-400 max-w-md leading-relaxed">
-                            単なる画面制作にとどまらず、ビジネスモデルの理解からユーザー体験の具現化、リリース後の成長まで幅広くサポートします。
-                        </p>
-                    </div>
-
-                    {/* Service Grid Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                        {SERVICES.map((service, idx) => {
-                            const IconComp = service.icon;
-                            return (
-                                <div
-                                    key={service.id}
-                                    onClick={() => onNavigate('services')}
-                                    className="group relative rounded-3xl border border-cyan-500/20 bg-[#040913]/80 p-8 sm:p-10 backdrop-blur-md hover:border-cyan-400/50 hover:bg-[#050e1f]/80 transition-all duration-500 flex flex-col justify-between cursor-pointer"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between mb-8">
-                                            <div className="w-14 h-14 rounded-2xl bg-cyan-950/60 border border-cyan-400/30 flex items-center justify-center text-cyan-300 group-hover:scale-110 group-hover:border-cyan-400 group-hover:shadow-[0_0_20px_rgba(56,189,248,0.3)] transition-all duration-300">
-                                                <IconComp size={26} />
-                                            </div>
-                                            <span className="font-mono text-2xl font-bold text-cyan-400/40 group-hover:text-cyan-400 transition-colors">
-                                                0{idx + 1}
-                                            </span>
-                                        </div>
-
-                                        <div className="mb-4">
-                                            <span className="text-xs font-mono tracking-wider text-cyan-400 uppercase">
-                                                {service.title}
-                                            </span>
-                                            <h3 className="text-2xl sm:text-3xl font-bold text-white mt-1 group-hover:text-cyan-200 transition-colors">
-                                                {service.titleJa}
-                                            </h3>
-                                        </div>
-
-                                        <p className="font-sans text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
-                                            {service.description}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <div className="flex flex-wrap gap-2 mb-6">
-                                            {service.tags.map(t => (
-                                                <span key={t} className="text-xs font-mono px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/20 text-cyan-200/80">
-                                                    {t}
-                                                </span>
-                                            ))}
-                                        </div>
-
-                                        <div className="pt-4 border-t border-cyan-500/20 flex items-center justify-between text-cyan-300 font-sans text-sm font-semibold group-hover:text-cyan-200">
-                                            <span>詳細を見る</span>
-                                            <ArrowRight size={18} className="group-hover:translate-x-1.5 transition-transform" />
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className="mt-12 text-center">
-                        <button
-                            onClick={() => onNavigate('services')}
-                            className="inline-flex items-center gap-3 px-8 py-4 rounded-full border border-cyan-400/40 bg-cyan-950/30 hover:bg-cyan-400 hover:text-black text-cyan-300 font-sans text-sm font-bold tracking-wider uppercase transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.15)] hover:shadow-[0_0_25px_rgba(56,189,248,0.4)]"
-                        >
-                            <span>すべてのサービス・提供フローを見る</span>
-                            <ArrowRight size={16} />
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            {/* Works Section - Structural Horizontal Scroll */}
-            <section ref={scrollRef} className="h-auto md:h-[400vh] relative bg-[#03070d] border-b border-cyan-500/20">
-                <div className="relative md:sticky md:top-0 h-auto md:h-screen overflow-hidden flex flex-col">
-
-                    {/* Header for Works */}
-                    <div className="border-b border-cyan-500/20 bg-[#03070d]/90 backdrop-blur-md z-20">
-                        <div className="container mx-auto border-x border-cyan-500/20 px-6 py-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-2">
-                            <div>
-                                <div className="font-mono text-xs text-cyan-400 tracking-[0.25em] uppercase mb-1 font-semibold">
-                                    // 03 WORKS ｜ 制作・運営実績
-                                </div>
-                                <h2 className="font-display text-3xl md:text-4xl font-bold text-white">
-                                    OUR CRAFT & PROJECTS
-                                </h2>
-                            </div>
-                            <p className="font-mono text-xs text-cyan-300/70 uppercase tracking-widest">User Value 自社プロダクト・プロジェクト</p>
-                        </div>
-                    </div>
-
-                    <div className="flex-grow flex flex-col md:flex-row items-stretch md:items-center relative">
-                        {/* Structural Grid Background in Scroll Area */}
-                        <div
-                            className="absolute inset-0 z-0 pointer-events-none opacity-10"
-                            style={{
-                                backgroundImage: 'linear-gradient(to right, #38bdf8 1px, transparent 1px), linear-gradient(to bottom, #38bdf8 1px, transparent 1px)',
-                                backgroundSize: '100px 100px'
-                            }}
-                        />
-
-                        {/* Mobile Layout (Vertical Stack) */}
-                        <div className="flex flex-col md:hidden w-full">
-                            {PROJECTS.map((project, index) => (
-                                <a
-                                    key={project.id}
-                                    href={project.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="w-full aspect-[4/5] border-b border-cyan-500/20 bg-[#040913] relative group flex flex-col overflow-hidden"
-                                >
-                                    {/* Background Image / Device Mockup */}
-                                    <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#040913]">
-                                        <DeviceMockup
-                                            desktopImage={project.desktopImage}
-                                            mobileImage={project.mobileImage}
-                                            fallbackImage={project.image}
-                                            alt={project.title}
-                                            imageClassName={project.imageClassName}
-                                        />
-                                    </div>
-
-                                    {/* Gradient Overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#03070d]/95 via-[#03070d]/30 to-transparent"></div>
-
-                                    {/* Content Overlay */}
-                                    <div className="absolute inset-0 p-6 flex flex-col justify-end z-10">
-                                        <div className="flex justify-between items-start mb-auto">
-                                            <span className="font-mono text-cyan-400 text-sm font-bold">0{index + 1}</span>
-                                            <div className="flex gap-2">
-                                                {project.tags.slice(0, 2).map(tag => (
-                                                    <span key={tag} className="text-[10px] uppercase border border-cyan-400/20 bg-cyan-950/40 backdrop-blur-sm px-2 py-1 text-cyan-200">
-                                                        {tag}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <h3 className="font-display text-4xl font-bold uppercase mb-2 text-white">{project.title}</h3>
-                                        <p className="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-3">{project.description}</p>
-                                        <p className="font-sans text-sm leading-relaxed text-slate-300 line-clamp-3">
-                                            {project.longDescription}
-                                        </p>
-                                    </div>
-                                </a>
-                            ))}
-                            {/* View All Mobile */}
-                            <div
-                                onClick={() => onNavigate('services')}
-                                className="w-full py-12 border-b border-cyan-500/20 flex items-center justify-center cursor-pointer hover:bg-cyan-950/20 transition-colors"
-                            >
-                                <div className="flex items-center gap-4 group">
-                                    <span className="font-display text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">VIEW ALL SERVICES</span>
-                                    <ArrowRight className="text-cyan-400 group-hover:translate-x-2 transition-transform duration-300" />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Desktop Layout (Horizontal Scroll) */}
-                        <motion.div style={{ x: xTransform }} className="hidden md:flex h-full items-center pl-12 gap-0">
-                            {PROJECTS.map((project, index) => (
-                                <a
-                                    key={project.id}
-                                    href={project.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="shrink-0 w-[45vw] h-full border-r border-cyan-500/20 bg-[#040913] relative group flex flex-col"
-                                >
-                                    {/* Top Info */}
-                                    <div className="p-6 border-b border-cyan-500/20 flex justify-between items-start bg-[#03070d]/80 backdrop-blur-sm z-10">
-                                        <span className="font-mono text-cyan-400 font-bold text-sm">0{index + 1}</span>
-                                        <div className="flex gap-2">
-                                            {project.tags.slice(0, 2).map(tag => (
-                                                <span key={tag} className="text-[10px] uppercase border border-cyan-400/20 bg-cyan-950/30 px-2 py-1 text-cyan-200">
-                                                    {tag}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Image Area with Overlay Description */}
-                                    <div className="flex-grow relative overflow-hidden">
-                                        {/* Background Image / Device Mockup */}
-                                        <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#040913] p-8">
-                                            <DeviceMockup
-                                                desktopImage={project.desktopImage}
-                                                mobileImage={project.mobileImage}
-                                                fallbackImage={project.image}
-                                                alt={project.title}
-                                                imageClassName={project.imageClassName}
-                                            />
-                                        </div>
-
-                                        {/* Gradient Overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-[#03070d]/95 via-[#03070d]/20 to-transparent"></div>
-
-                                        {/* Content Overlay - Positioned slightly above bottom */}
-                                        <div className="absolute inset-0 p-8 flex flex-col items-start justify-end pb-16">
-                                            <h3 className="font-display text-5xl md:text-6xl font-bold uppercase mb-3 text-white group-hover:text-cyan-300 transition-colors">{project.title}</h3>
-                                            <p className="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-4">{project.description}</p>
-                                            <p className="font-sans text-sm md:text-base leading-relaxed text-slate-300 max-w-lg">
-                                                {project.longDescription}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </a>
-                            ))}
-
-                            {/* View All Desktop */}
-                            <div
-                                onClick={() => onNavigate('services')}
-                                className="shrink-0 w-[20vw] h-full border-r border-cyan-500/20 flex items-center justify-center cursor-pointer hover:bg-cyan-950/30 transition-colors"
-                            >
-                                <div className="rotate-90 flex items-center gap-2">
-                                    <span className="font-mono text-base uppercase tracking-[0.5em] text-white hover:text-cyan-300 transition-colors">View All Services →</span>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </div>
-                </div>
-            </section>
-
-            <Mission onNavigate={onNavigate} />
-
-            {/* CTA Section - Minimal & Bold */}
-            <section className="py-40 border-t border-cyan-500/20 bg-[#03070d] relative overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.1),transparent_70%)] pointer-events-none" />
-                <div className="container mx-auto px-6 text-center border-x border-cyan-500/20 py-20 relative z-10">
-                    <h2 className="font-display text-[12vw] md:text-[8vw] leading-none font-bold text-white mb-6 md:mb-8">
-                        BUILD NEXT.
-                    </h2>
-                    <p className="font-mono text-base md:text-lg text-slate-300 mb-10 md:mb-12 max-w-xl mx-auto leading-relaxed">
-                        まだ見ぬ景色を、共に。準備はできています。
-                    </p>
-                    <button
-                        onClick={() => onNavigate('contact')}
-                        className="inline-block border border-cyan-400 bg-gradient-to-r from-cyan-400 to-sky-400 text-black px-10 md:px-12 py-5 md:py-4 font-bold uppercase tracking-widest shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:shadow-[0_0_40px_rgba(56,189,248,0.7)] hover:scale-105 transition-all duration-300 text-sm md:text-base min-h-[56px] rounded-full"
-                    >
-                        Contact Us
-                    </button>
-                </div>
-            </section>
-        </div>
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          if (entry.target === dashRef.current) setDashVisible(true);
+          if (entry.target === stepsRef.current) setStepsVisible(true);
+          if (entry.target === codeRef.current) setCodeStarted(true);
+        });
+      },
+      { threshold: 0.2 }
     );
+
+    if (dashRef.current) obs.observe(dashRef.current);
+    if (stepsRef.current) obs.observe(stepsRef.current);
+    if (codeRef.current) obs.observe(codeRef.current);
+    return () => obs.disconnect();
+  }, [reducedMotion]);
+
+  /* Typewriter loop for project_brief.json */
+  useEffect(() => {
+    if (!codeStarted || reducedMotion) return;
+    let i = 0;
+    let timer: number;
+
+    const tick = () => {
+      if (i <= BRIEF_CODE.length) {
+        setTypedCode(BRIEF_CODE.slice(0, i));
+        const ch = BRIEF_CODE[i - 1];
+        i++;
+        timer = window.setTimeout(tick, ch === '\n' ? 120 : 22);
+      } else {
+        timer = window.setTimeout(() => {
+          i = 0;
+          setTypedCode('');
+          tick();
+        }, 3200);
+      }
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [codeStarted, reducedMotion]);
+
+  /* Deterministic chart paths */
+  const charts = useMemo(() => {
+    const sparks = [
+      { label: '開発スピード', value: '3.2x', delta: '+42%', up: true, color: '#38bdf8', data: buildSeries(14, 3, 20, 7, 10) },
+      { label: 'UI満足度', value: '98.4%', delta: '+4.8pt', up: true, color: '#22d3ee', data: buildSeries(14, 7, 18, 6, 9) },
+      { label: '初期構築期間', value: '14日〜', delta: '−60%', up: false, color: '#60a5fa', data: buildSeries(14, 11, 22, 6, -6) },
+      { label: '稼働プロダクト', value: '24+', delta: '+5', up: true, color: '#34d399', data: buildSeries(14, 5, 12, 4, 14) },
+    ].map((sp) => {
+      const min = Math.min(...sp.data);
+      const max = Math.max(...sp.data);
+      const pts: [number, number][] = sp.data.map((v, idx) => [
+        (idx * 200) / 13,
+        28 - ((v - min) / Math.max(max - min, 1)) * 24,
+      ]);
+      const line = smoothPath(pts);
+      return { ...sp, line, area: `${line} L 200 30 L 0 30 Z` };
+    });
+
+    const spend = buildSeries(30, 2, 90, 26, 60);
+    const win = buildSeries(30, 9, 70, 22, 30);
+    const maxV = Math.max(...spend, ...win) + 10;
+    const toPts = (arr: number[]): [number, number][] =>
+      arr.map((v, i) => [(i * 600) / 29, 190 - 12 - (v / maxV) * 160]);
+    const spendPts = toPts(spend);
+    const winPts = toPts(win);
+    const spendLine = smoothPath(spendPts);
+    const winLine = smoothPath(winPts);
+
+    return {
+      sparks,
+      spendLine,
+      spendArea: `${spendLine} L 600 190 L 0 190 Z`,
+      winLine,
+      winArea: `${winLine} L 600 190 L 0 190 Z`,
+      marker: spendPts[22],
+    };
+  }, []);
+
+  const formatMix = [
+    { name: 'Web Apps / SaaS', val: 38, color: '#38bdf8' },
+    { name: 'UI/UX Design', val: 27, color: '#60a5fa' },
+    { name: 'AI-Driven MVP', val: 19, color: '#22d3ee' },
+    { name: 'Mobile Apps', val: 10, color: '#34d399' },
+    { name: 'Interactive LP', val: 6, color: '#93c5fd' },
+  ];
+
+  const scrollToStudio = () => {
+    document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="relative w-full text-[#f4f2ff]">
+      {/* ============================================================
+          8.1 HERO — Full viewport with masked headline & scroll card
+      ============================================================ */}
+      <section
+        id="hero"
+        className="relative z-10 min-h-[100svh] flex flex-col justify-end px-5 sm:px-8 md:px-14 lg:px-16 pb-8 sm:pb-12 md:pb-14 pt-28"
+      >
+        <div className="max-w-[1360px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
+          {/* Left: Headline, Subline, CTA Buttons */}
+          <div className="max-w-[680px]">
+            <h1 className="font-light text-[46px] sm:text-[58px] md:text-[72px] lg:text-[78px] leading-[0.95] tracking-[-0.028em] text-[#f0f9ff]">
+              <span className="block overflow-hidden pb-1.5">
+                <motion.span
+                  initial={{ opacity: 0, y: '105%' }}
+                  animate={{ opacity: 1, y: '0%' }}
+                  transition={{ duration: 1.05, delay: 0.2, ease: [0.2, 0.75, 0.2, 1] }}
+                  className="block"
+                >
+                  Crafting
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-1.5">
+                <motion.span
+                  initial={{ opacity: 0, y: '105%' }}
+                  animate={{ opacity: 1, y: '0%' }}
+                  transition={{ duration: 1.05, delay: 0.34, ease: [0.2, 0.75, 0.2, 1] }}
+                  className="block"
+                >
+                  User Value
+                </motion.span>
+              </span>
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.58, ease: [0.2, 0.75, 0.2, 1] }}
+              className="mt-4 text-[17px] sm:text-[20px] text-[rgba(224,242,254,0.86)] tracking-[-0.005em]"
+            >
+              Digital Product Studio<sup className="text-[0.55em] ml-0.5">®</sup>
+              <span className="block text-sm sm:text-[15px] text-[rgba(186,230,253,0.74)] mt-1.5 font-normal">
+                Webサイト・LP制作、アプリ開発、UI/UXデザイン、AI駆動型MVPをひとつの静かなスタジオで。
+              </span>
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.7, ease: [0.2, 0.75, 0.2, 1] }}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate('contact')}
+                className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.4)] hover:shadow-[0_10px_34px_rgba(56,189,248,0.55)] hover:-translate-y-0.5 transition-all duration-250 cursor-pointer"
+              >
+                無料相談を始める
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('services')}
+                className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] border border-[rgba(186,230,253,0.42)] bg-white/[0.04] hover:bg-white/[0.12] text-[#f0f9ff] text-[15px] font-medium backdrop-blur-md hover:-translate-y-0.5 transition-all duration-250 cursor-pointer"
+              >
+                サービス一覧を見る
+              </button>
+            </motion.div>
+          </div>
+
+          {/* Right: Floating Scroll Card */}
+          <motion.button
+            type="button"
+            onClick={scrollToStudio}
+            initial={{ opacity: 0, y: 36, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.05, delay: 0.84, ease: [0.2, 0.75, 0.2, 1] }}
+            className="self-end w-[156px] sm:w-[193px] h-[96px] sm:h-[152px] rounded-[12px] p-3.5 sm:p-4 text-left flex flex-col justify-between border border-[rgba(186,230,253,0.38)] backdrop-blur-[16px] hover:-translate-y-1 transition-transform duration-350 cursor-pointer shrink-0"
+            style={{
+              background: 'linear-gradient(160deg, rgba(56,189,248,0.68), rgba(14,165,233,0.58))',
+            }}
+          >
+            <span className="text-[18px] sm:text-[26px] font-normal leading-[1.16] tracking-[-0.015em] text-white">
+              Scroll down
+              <br />
+              &amp; discover
+            </span>
+            <ArrowDown size={20} className="self-end text-white nl-bob" />
+          </motion.button>
+        </div>
+      </section>
+
+      {/* ============================================================
+          8.2 STUDIO — Statement, 4-col Stats, Animated Dashboard
+      ============================================================ */}
+      <section id="studio" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 pt-36 md:pt-56 pb-24 md:pb-36">
+        <div className="max-w-[1260px] mx-auto text-center">
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
+            className="font-light text-[32px] sm:text-[42px] md:text-[52px] leading-[1.12] tracking-[-0.028em] text-[#f0f9ff] max-w-[1100px] mx-auto"
+          >
+            対話から実装、グロースまで{' '}
+            <span className="text-[#38bdf8]">一貫して伴走する</span>
+            <br className="hidden sm:inline" />
+            デジタルプロダクト <span className="nl-serif text-[1.12em]">studio.</span>
+          </motion.h2>
+
+          <p className="mt-5 text-[16px] md:text-[18px] leading-[1.6] text-[rgba(224,242,254,0.74)] max-w-[600px] mx-auto">
+            複雑な業務フローや新しい事業アイデアを、迷いなく心地よく使える体験へ。設計・デザイン・最新技術を一つの体制で届けます。
+          </p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.38)] hover:-translate-y-0.5 transition-all cursor-pointer"
+            >
+              無料で相談する
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing')}
+              className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] border border-[rgba(186,230,253,0.4)] bg-white/[0.03] hover:bg-white/[0.1] text-[#f0f9ff] text-[15px] font-medium hover:-translate-y-0.5 transition-all cursor-pointer"
+            >
+              料金の目安を見る
+            </button>
+          </div>
+
+          {/* 4-column Hairline Stats */}
+          <div className="mt-16 md:mt-20 max-w-[1060px] mx-auto grid grid-cols-2 md:grid-cols-4 border-y border-[rgba(148,210,255,0.18)] text-left">
+            {[
+              { num: '14日〜', cap: 'AI駆動型MVPの\n最短立ち上げ期間' },
+              { num: '100%', cap: 'ヒアリングから実装まで\n自社メンバーが一貫対応' },
+              { num: '5+', cap: '企画・開発・運営する\n自社オリジナルプロダクト' },
+              { num: '0%', cap: '不透明な中間マージン\nダイレクトな伴走体制' },
+            ].map((st, idx) => (
+              <div
+                key={st.num}
+                className={`p-5 md:p-6 ${
+                  idx % 2 === 1 ? 'border-l border-[rgba(148,210,255,0.18)]' : ''
+                } ${idx >= 2 ? 'border-t md:border-t-0 md:border-l border-[rgba(148,210,255,0.18)]' : ''}`}
+              >
+                <div className="font-light text-[30px] md:text-[40px] leading-none tracking-[-0.03em] text-[#f0f9ff]">
+                  {st.num}
+                </div>
+                <p className="mt-2.5 text-[13px] md:text-[14px] leading-[1.45] text-[rgba(186,230,253,0.62)] whitespace-pre-line">
+                  {st.cap}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Interactive Product Dashboard Mockup (Nectarline §8.2) */}
+          <div
+            id="dash"
+            ref={dashRef}
+            className="mt-16 md:mt-20 max-w-[1220px] mx-auto rounded-2xl border border-[rgba(148,210,255,0.2)] overflow-hidden text-left relative shadow-[0_50px_140px_rgba(2,10,28,0.75),0_0_0_7px_rgba(56,189,248,0.05),inset_0_1px_0_rgba(255,255,255,0.1)]"
+            style={{
+              background: 'linear-gradient(180deg, rgba(10,30,62,0.84), rgba(6,18,40,0.92))',
+              backdropFilter: 'blur(22px)',
+            }}
+          >
+            {/* Top 1px highlight */}
+            <div
+              className="absolute top-0 left-[10%] right-[10%] h-px pointer-events-none"
+              style={{ background: 'linear-gradient(90deg, transparent, rgba(125,211,252,0.75), transparent)' }}
+            />
+
+            {/* Dashboard Top Bar */}
+            <div className="h-[54px] px-4 md:px-5 flex items-center gap-4 border-b border-[rgba(148,210,255,0.12)] text-[13px]">
+              <div className="flex items-center gap-2 font-medium text-[#f0f9ff]">
+                <span className="nl-orb w-5 h-5 rounded-full" />
+                <span>User Value</span>
+              </div>
+              <div className="hidden md:flex items-center gap-2 text-[rgba(186,230,253,0.52)]">
+                <span>Projects</span>
+                <span>/</span>
+                <span className="text-[#f0f9ff] font-medium">Product Delivery Studio</span>
+              </div>
+              <div className="flex-1" />
+              <div className="hidden lg:flex items-center justify-between w-[220px] h-8 px-3 rounded-lg bg-[rgba(56,189,248,0.08)] border border-[rgba(148,210,255,0.14)] text-[12px] text-[rgba(186,230,253,0.55)]">
+                <span className="flex items-center gap-2">
+                  <Search size={13} />
+                  <span>Search projects</span>
+                </span>
+                <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06]">⌘K</kbd>
+              </div>
+              <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md font-mono text-[11px] text-[rgba(224,242,254,0.86)] bg-[rgba(56,189,248,0.12)] border border-[rgba(148,210,255,0.18)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399] nl-live-dot" />
+                Live
+              </span>
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold text-white"
+                style={{ background: 'linear-gradient(135deg, #0284c7, #38bdf8)' }}
+              >
+                UV
+              </span>
+            </div>
+
+            {/* Dashboard Body */}
+            <div className="grid grid-cols-1 md:grid-cols-[196px_1fr]">
+              {/* Sidebar */}
+              <aside className="hidden md:flex flex-col gap-0.5 p-3.5 border-r border-[rgba(148,210,255,0.1)] text-[13px]">
+                <div className="font-mono text-[10px] tracking-[0.1em] text-[rgba(186,230,253,0.48)] px-2.5 pb-1.5">
+                  WORKSPACE
+                </div>
+                {[
+                  { name: 'Performance', active: true },
+                  { name: 'Projects', count: '24' },
+                  { name: 'Prototypes', count: '5' },
+                  { name: 'Design Sys' },
+                ].map((item) => (
+                  <div
+                    key={item.name}
+                    className={`flex items-center justify-between px-2.5 py-2 rounded-lg ${
+                      item.active
+                        ? 'bg-[rgba(14,165,233,0.18)] text-white shadow-[inset_2px_0_0_#38bdf8]'
+                        : 'text-[rgba(224,242,254,0.68)]'
+                    }`}
+                  >
+                    <span>{item.name}</span>
+                    {item.count && <span className="font-mono text-[10px] text-[rgba(186,230,253,0.48)]">{item.count}</span>}
+                  </div>
+                ))}
+
+                <div className="font-mono text-[10px] tracking-[0.1em] text-[rgba(186,230,253,0.48)] px-2.5 pt-4 pb-1.5">
+                  CAPABILITIES
+                </div>
+                {[
+                  { name: 'Web Apps', count: 'React' },
+                  { name: 'Mobile', count: 'iOS' },
+                  { name: 'AI MVP', count: 'Fast' },
+                  { name: 'UI Audit', count: 'UX' },
+                ].map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between px-2.5 py-2 rounded-lg text-[rgba(224,242,254,0.68)]"
+                  >
+                    <span>{item.name}</span>
+                    <span className="font-mono text-[10px] text-[rgba(186,230,253,0.48)]">{item.count}</span>
+                  </div>
+                ))}
+              </aside>
+
+              {/* Main Panel */}
+              <div className="p-4 sm:p-5 space-y-3.5">
+                {/* Main Header */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="text-[18px] sm:text-[21px] font-normal tracking-[-0.015em] text-[#f0f9ff]">
+                    Studio performance
+                  </h3>
+                  <span className="hidden sm:inline-flex items-center h-6 px-2.5 rounded-md font-mono text-[11px] text-[#5eead4] bg-[rgba(45,212,191,0.1)] border border-[rgba(45,212,191,0.2)]">
+                    ▲ 18.4% delivery velocity
+                  </span>
+                  <div className="flex-1" />
+                  <div className="flex items-center p-0.5 rounded-lg bg-[rgba(56,189,248,0.08)] border border-[rgba(148,210,255,0.14)]">
+                    {(['7D', '30D', '90D'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setActiveRange(r)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
+                          activeRange === r ? 'bg-[rgba(56,189,248,0.22)] text-white' : 'text-[rgba(186,230,253,0.58)]'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('contact')}
+                    className="hidden sm:inline-flex items-center h-8 px-3.5 rounded-lg bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[12px] font-medium transition-colors cursor-pointer"
+                  >
+                    + 新規相談
+                  </button>
+                </div>
+
+                {/* KPI Tiles */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                  {charts.sparks.map((sp, i) => (
+                    <div
+                      key={sp.label}
+                      className="p-3.5 rounded-[10px] bg-[rgba(12,42,84,0.42)] border border-[rgba(148,210,255,0.13)]"
+                    >
+                      <div className="text-[11px] sm:text-[12px] text-[rgba(186,230,253,0.58)]">{sp.label}</div>
+                      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                        <span className="text-[20px] sm:text-[24px] font-normal tracking-[-0.02em] text-[#f0f9ff]">
+                          {sp.value}
+                        </span>
+                        <span
+                          className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                            sp.up
+                              ? 'text-[#5eead4] bg-[rgba(45,212,191,0.12)]'
+                              : 'text-[#7dd3fc] bg-[rgba(56,189,248,0.14)]'
+                          }`}
+                        >
+                          {sp.delta}
+                        </span>
+                      </div>
+                      <svg viewBox="0 0 200 30" preserveAspectRatio="none" className="w-full h-7 mt-2 overflow-visible">
+                        <defs>
+                          <linearGradient id={`sg-${i}`} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={sp.color} stopOpacity="0.35" />
+                            <stop offset="100%" stopColor={sp.color} stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d={sp.area}
+                          fill={`url(#sg-${i})`}
+                          style={{
+                            opacity: dashVisible ? 1 : 0,
+                            transition: 'opacity 1s ease 0.7s',
+                          }}
+                        />
+                        <path
+                          d={sp.line}
+                          fill="none"
+                          stroke={sp.color}
+                          strokeWidth="1.6"
+                          vectorEffect="non-scaling-stroke"
+                          pathLength={1}
+                          strokeDasharray={1}
+                          strokeDashoffset={dashVisible ? 0 : 1}
+                          style={{
+                            transition: `stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1) ${i * 0.08}s`,
+                          }}
+                        />
+                      </svg>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Chart Row */}
+                <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-3">
+                  <div className="p-4 rounded-[10px] bg-[rgba(12,42,84,0.36)] border border-[rgba(148,210,255,0.13)]">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[13px] font-medium text-[rgba(224,242,254,0.82)]">
+                        Delivery &amp; UX quality
+                      </span>
+                      <div className="flex items-center gap-4 text-[11px] text-[rgba(186,230,253,0.6)]">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-[2px] bg-[#38bdf8]" />
+                          Velocity
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-[2px] bg-[#2dd4bf]" />
+                          UX Score
+                        </span>
+                      </div>
+                    </div>
+                    <svg viewBox="0 0 600 190" preserveAspectRatio="none" className="w-full h-[140px] sm:h-[180px]">
+                      <defs>
+                        <linearGradient id="areaSpend" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
+                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                        </linearGradient>
+                        <linearGradient id="areaWin" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.24" />
+                          <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      {[0, 1, 2, 3, 4].map((g) => (
+                        <line
+                          key={g}
+                          x1="0"
+                          x2="600"
+                          y1={12 + g * 41.5}
+                          y2={12 + g * 41.5}
+                          stroke="rgba(148,210,255,0.1)"
+                          strokeWidth="1"
+                        />
+                      ))}
+                      <path
+                        d={charts.spendArea}
+                        fill="url(#areaSpend)"
+                        style={{ opacity: dashVisible ? 1 : 0, transition: 'opacity 1s ease 0.8s' }}
+                      />
+                      <path
+                        d={charts.winArea}
+                        fill="url(#areaWin)"
+                        style={{ opacity: dashVisible ? 1 : 0, transition: 'opacity 1s ease 0.9s' }}
+                      />
+                      <path
+                        d={charts.spendLine}
+                        fill="none"
+                        stroke="#38bdf8"
+                        strokeWidth="2"
+                        vectorEffect="non-scaling-stroke"
+                        pathLength={1}
+                        strokeDasharray={1}
+                        strokeDashoffset={dashVisible ? 0 : 1}
+                        style={{ transition: 'stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1)' }}
+                      />
+                      <path
+                        d={charts.winLine}
+                        fill="none"
+                        stroke="#2dd4bf"
+                        strokeWidth="1.6"
+                        vectorEffect="non-scaling-stroke"
+                        pathLength={1}
+                        strokeDasharray={1}
+                        strokeDashoffset={dashVisible ? 0 : 1}
+                        style={{ transition: 'stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1) 0.2s' }}
+                      />
+                      <g style={{ opacity: dashVisible ? 1 : 0, transition: 'opacity 0.9s ease 0.9s' }}>
+                        <line
+                          x1={charts.marker[0]}
+                          x2={charts.marker[0]}
+                          y1="12"
+                          y2="178"
+                          stroke="rgba(186,230,253,0.3)"
+                          strokeDasharray="3 3"
+                        />
+                        <circle
+                          cx={charts.marker[0]}
+                          cy={charts.marker[1]}
+                          r="4.5"
+                          fill="#061a36"
+                          stroke="#7dd3fc"
+                          strokeWidth="2"
+                        />
+                      </g>
+                    </svg>
+                  </div>
+
+                  {/* Format Mix Bars */}
+                  <div className="p-4 rounded-[10px] bg-[rgba(12,42,84,0.36)] border border-[rgba(148,210,255,0.13)] flex flex-col justify-between">
+                    <span className="text-[13px] font-medium text-[rgba(224,242,254,0.82)]">
+                      Capability mix
+                    </span>
+                    <div className="space-y-3.5 mt-4">
+                      {formatMix.map((bar) => (
+                        <div key={bar.name}>
+                          <div className="flex justify-between text-[12px] mb-1.5">
+                            <span className="text-[rgba(224,242,254,0.82)]">{bar.name}</span>
+                            <span className="font-mono text-[rgba(186,230,253,0.55)]">{bar.val}%</span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-[rgba(148,210,255,0.12)] overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: dashVisible ? `${(bar.val / 38) * 100}%` : '0%',
+                                background: `linear-gradient(90deg, ${bar.color}, ${bar.color}aa)`,
+                                transition: 'width 1.4s cubic-bezier(.2,.7,.2,1)',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Projects Table */}
+                <div className="rounded-[10px] border border-[rgba(148,210,255,0.13)] overflow-hidden text-[12px]">
+                  <div className="grid grid-cols-[2fr_1fr_1fr] md:grid-cols-[2.2fr_1.2fr_1fr_1fr] px-4 py-2.5 bg-[rgba(12,42,84,0.44)] font-mono text-[10.5px] uppercase tracking-[0.06em] text-[rgba(186,230,253,0.58)]">
+                    <span>Product</span>
+                    <span>Category</span>
+                    <span className="hidden md:block">Stack</span>
+                    <span>Status</span>
+                  </div>
+                  {PROJECTS.slice(0, 4).map((proj) => (
+                    <a
+                      key={proj.id}
+                      href={proj.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="grid grid-cols-[2fr_1fr_1fr] md:grid-cols-[2.2fr_1.2fr_1fr_1fr] items-center px-4 py-3 border-t border-[rgba(148,210,255,0.1)] text-[rgba(224,242,254,0.82)] hover:bg-[rgba(56,189,248,0.06)] transition-colors"
+                    >
+                      <span className="font-medium text-[#f0f9ff] truncate pr-2">{proj.title}</span>
+                      <span className="truncate pr-2 text-[rgba(186,230,253,0.65)]">{proj.tags[0]}</span>
+                      <span className="hidden md:block font-mono text-[11px] text-[rgba(186,230,253,0.58)]">
+                        {proj.tags[1] || 'Web'}
+                      </span>
+                      <span>
+                        <span className="inline-flex items-center gap-1.5 h-5 px-2 rounded font-mono text-[10px] text-[#5eead4] bg-[rgba(45,212,191,0.1)] border border-[rgba(45,212,191,0.2)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] nl-live-dot" />
+                          Live
+                        </span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          8.3 PACKAGES & SERVICES — Typewriter Brief + 3 Cards + Steps
+      ============================================================ */}
+      <section id="packs" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 py-24 md:py-36">
+        <div className="max-w-[1360px] mx-auto">
+          {/* Split Row: Headline + Borderless Typewriter Code */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-10 lg:gap-16 items-end mb-14 md:mb-16">
+            <div className="flex flex-col">
+              <h2 className="font-light text-[32px] sm:text-[42px] md:text-[50px] leading-[1.12] tracking-[-0.028em] text-[#f0f9ff] max-w-[680px]">
+                速く描き、丁寧に組み上げ、
+                <br />
+                長く愛される <span className="text-[#38bdf8]">product <span className="nl-serif text-[1.15em]">value.</span></span>
+              </h2>
+              <p className="mt-5 text-[16px] md:text-[18px] leading-[1.6] text-[rgba(236,232,255,0.72)] max-w-[560px]">
+                目的に合わせて選べる開発パッケージからスタートし、貴社のビジネスモデルに合わせて柔軟にカスタマイズします。
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('services')}
+                  className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-white text-[#14163f] text-[15px] font-medium hover:-translate-y-0.5 transition-transform cursor-pointer"
+                >
+                  すべてのサービスを見る
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-[#11143f] border border-[rgba(160,160,255,0.22)] text-[#f4f2ff] text-[15px] font-medium hover:-translate-y-0.5 transition-transform cursor-pointer"
+                >
+                  無料相談を予約
+                </button>
+              </div>
+            </div>
+
+            {/* Borderless Typewriter Code Block */}
+            <div ref={codeRef} aria-hidden="true" className="w-full">
+              <div className="flex items-center justify-between h-8 font-mono text-[12px] text-[rgba(236,232,255,0.72)]">
+                <span>project_brief.json</span>
+                <span>Studio Spec 2.6</span>
+              </div>
+              <pre className="py-3 font-mono text-[12px] sm:text-[13px] leading-[1.6] text-[rgba(214,204,255,0.78)] h-[230px] overflow-hidden whitespace-pre">
+                {typedCode}
+                {!reducedMotion && (
+                  <span className="inline-block w-[0.55em] h-[1.1em] align-[-0.15em] ml-0.5 bg-[rgba(214,204,255,0.8)] animate-pulse" />
+                )}
+              </pre>
+              <div className="pt-2 flex items-center justify-between font-mono text-[12px] text-[rgba(220,214,255,0.5)]">
+                <span>sprint uv.product.01</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5ee6a8] shadow-[0_0_8px_#5ee6a8] nl-live-dot" />
+                  ready
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Package Cards (Slim, no index/icons) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {[
+              {
+                lead: true,
+                eyebrow: 'WEB SITE / LP / APP',
+                title: 'Webサイト・LP・Webアプリ開発',
+                body: 'コーポレートサイトや高CVRなLP制作から、React / Next.js を軸にした業務システム・SaaS開発まで一貫して構築します。',
+                cap: '制作・開発期間目安',
+                metric: '2週間〜4ヶ月',
+                page: 'service_web' as PageId,
+              },
+              {
+                lead: false,
+                eyebrow: 'MOBILE & UI/UX',
+                title: 'モバイルアプリ・UI/UX設計',
+                body: 'iOS / Android アプリ開発からWeb・プロダクトのUI/UX設計まで。初めて触る人でも迷わない心地よい体験を設計します。',
+                cap: '対応領域',
+                metric: 'iOS / Android / Web',
+                page: 'service_app' as PageId,
+              },
+              {
+                lead: false,
+                eyebrow: 'AI-DRIVEN LP / MVP',
+                title: 'AI駆動・高速LP / MVP開発',
+                body: '最新のAI開発と丁寧な品質監修を掛け合わせ、LP・Webサイトや新規事業MVPを最短数週間で市場投入します。',
+                cap: '最短ローンチ',
+                metric: '14日〜',
+                page: 'ai_services' as PageId,
+              },
+            ].map((card) => (
+              <button
+                type="button"
+                key={card.eyebrow}
+                onClick={() => onNavigate(card.page)}
+                className={`group text-left rounded-xl p-6 flex flex-col justify-between gap-5 transition-all duration-500 hover:-translate-y-1.5 cursor-pointer ${
+                  card.lead
+                    ? 'border border-[rgba(186,230,253,0.42)] shadow-[0_24px_64px_rgba(14,165,233,0.3)]'
+                    : 'nl-glass nl-glass-hover'
+                }`}
+                style={
+                  card.lead
+                    ? { background: 'linear-gradient(155deg, #38bdf8 0%, #0ea5e9 52%, #0284c7 100%)' }
+                    : undefined
+                }
+              >
+                <div>
+                  <span
+                    className={`block font-mono text-[11px] tracking-[0.1em] ${
+                      card.lead ? 'text-white/85' : 'text-[#7dd3fc]'
+                    }`}
+                  >
+                    {card.eyebrow}
+                  </span>
+                  <h3 className="mt-2 text-[22px] sm:text-[24px] font-normal leading-[1.22] tracking-[-0.02em] text-white">
+                    {card.title}
+                  </h3>
+                  <p
+                    className={`mt-2.5 text-[14px] leading-[1.6] ${
+                      card.lead ? 'text-white/90' : 'text-[rgba(224,242,254,0.74)]'
+                    }`}
+                  >
+                    {card.body}
+                  </p>
+                </div>
+
+                <div
+                  className={`pt-4 border-t flex items-end justify-between gap-3 ${
+                    card.lead ? 'border-white/25' : 'border-[rgba(186,230,253,0.16)]'
+                  }`}
+                >
+                  <div>
+                    <span
+                      className={`block text-[11px] ${
+                        card.lead ? 'text-white/80' : 'text-[rgba(186,230,253,0.58)]'
+                      }`}
+                    >
+                      {card.cap}
+                    </span>
+                    <span className="block font-light text-[22px] tracking-[-0.025em] text-white mt-0.5">
+                      {card.metric}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white shrink-0">
+                    <span>詳しく見る</span>
+                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* 3-Step Strip with Animated Highlight Line */}
+          <ol ref={stepsRef} className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { n: '01', title: '課題整理とプロトタイプ', desc: '目的とユーザー像を整理し、動くイメージを早期に共有します。' },
+              { n: '02', title: '透明な設計と高速実装', desc: 'デザインシステムとモダン技術で、品質とスピードを両立します。' },
+              { n: '03', title: 'リリースと継続グロース', desc: '公開後の利用データをもとに、改善と機能拡張へ伴走します。' },
+            ].map((s, i) => (
+              <li
+                key={s.n}
+                className="relative pt-5 border-t border-[rgba(196,178,255,0.15)] flex gap-4 text-[15px] leading-[1.5] text-[rgba(236,232,255,0.72)]"
+              >
+                <span
+                  className="absolute top-[-1px] left-0 h-px pointer-events-none"
+                  style={{
+                    width: stepsVisible ? '60%' : '0%',
+                    background: 'linear-gradient(90deg, #8d94ff, transparent)',
+                    transition: `width 1.4s cubic-bezier(.2,.7,.2,1) ${i * 0.12}s`,
+                  }}
+                />
+                <span className="font-mono text-[12px] text-[#8d94ff] pt-1">{s.n}</span>
+                <div>
+                  <strong className="block font-medium text-[#f4f2ff] mb-1">{s.title}</strong>
+                  <span>{s.desc}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ============================================================
+          8.4 USE CASES — Stepped Diagonal Staircase (Desktop)
+      ============================================================ */}
+      <section id="uses" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 py-20 md:py-32">
+        <div className="max-w-[1360px] mx-auto relative">
+          {/* Heading Block (Top-Right on Desktop, Normal Flow on Mobile) */}
+          <div className="lg:absolute lg:right-0 lg:top-0 lg:w-[520px] lg:text-right mb-10 lg:mb-0 z-20">
+            <h2 className="font-light text-[32px] sm:text-[42px] md:text-[50px] leading-[1.1] tracking-[-0.028em] text-[#f0f9ff]">
+              プロダクトを
+              <br />
+              <span className="nl-serif text-[#38bdf8] text-[1.15em] mr-1.5">craft</span>するすべてのチームへ。
+            </h2>
+            <p className="mt-4 text-[16px] leading-[1.6] text-[rgba(236,232,255,0.72)] lg:ml-auto max-w-[420px]">
+              フェーズや組織規模に合わせて、必要な機能と体制だけを過不足なくご提供します。
+            </p>
+          </div>
+
+          {/* 4 Staircase Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:block lg:relative lg:h-[760px] gap-4">
+            {[
+              {
+                icon: Sparkles,
+                title: 'スタートアップ・新規事業',
+                body: 'アイデアを最速で市場検証できるMVPへ。AI駆動開発とデザイン力で初期立ち上げを加速します。',
+                chips: ['高速MVP', '資金調達デモ'],
+                lgStyle: 'lg:left-0 lg:top-0',
+              },
+              {
+                icon: Briefcase,
+                title: '事業会社・DX推進',
+                body: '複雑な社内業務やレガシー画面を整理し、現場が毎日ストレスなく使えるWebシステムへ刷新します。',
+                chips: ['業務効率化', 'ダッシュボード'],
+                lgStyle: 'lg:left-[25%] lg:top-[115px]',
+              },
+              {
+                icon: Layers,
+                title: 'SaaSプロダクト運営',
+                body: '解約率改善やデザインシステム整備、新機能のUI設計からフロントエンド実装まで継続伴走します。',
+                chips: ['UI/UX監査', 'デザインシステム'],
+                lgStyle: 'lg:left-[50%] lg:top-[230px]',
+              },
+              {
+                icon: Code2,
+                title: '制作・開発パートナー',
+                body: 'フロントエンド設計やインタラクティブ演出、プロトタイプ制作の専門パートナーとして協業します。',
+                chips: ['React / TS', 'WebGL演出'],
+                lgStyle: 'lg:left-[75%] lg:top-[345px]',
+              },
+            ].map((uc) => {
+              const Icon = uc.icon;
+              return (
+                <div
+                  key={uc.title}
+                  className={`nl-glass nl-glass-hover rounded-xl p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2 lg:absolute lg:w-[24%] lg:min-h-[395px] ${uc.lgStyle}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[rgba(220,214,255,0.5)]">
+                        USE CASE
+                      </span>
+                      <Icon size={21} strokeWidth={1.35} className="text-white/80" />
+                    </div>
+                    <h3 className="mt-10 lg:mt-12 text-[24px] font-normal tracking-[-0.02em] leading-[1.2] text-[#f4f2ff]">
+                      {uc.title}
+                    </h3>
+                    <p className="mt-3 text-[14.5px] leading-[1.55] text-[rgba(236,232,255,0.72)]">
+                      {uc.body}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {uc.chips.map((c) => (
+                        <span
+                          key={c}
+                          className="inline-flex items-center h-6 px-2.5 rounded-md font-mono text-[11px] text-[rgba(236,232,255,0.78)] bg-[rgba(170,150,255,0.1)] border border-[rgba(190,170,255,0.14)]"
+                        >
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('contact')}
+                    className="mt-6 pt-4 border-t border-[rgba(210,195,255,0.14)] inline-flex items-center gap-2 text-[14px] font-medium text-[#f4f2ff] hover:text-[#8d94ff] transition-colors cursor-pointer group"
+                  >
+                    <span>この領域を相談する</span>
+                    <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          8.5 AI SHOWCASE — Interactive Demos by Industry
+      ============================================================ */}
+      <AIDemoShowcase
+        onNavigate={onNavigate}
+        sectionLabel="AI SHOWCASE ｜ AIで作れるもの"
+      />
+
+      {/* ============================================================
+          8.6 CALL TO ACTION — Centered Frosted Glass Panel
+      ============================================================ */}
+      <section id="end" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 pt-28 md:pt-40 pb-10">
+        <div
+          className="max-w-[880px] mx-auto rounded-[18px] p-9 sm:p-12 md:p-14 text-center relative overflow-hidden border border-[rgba(186,230,253,0.24)] backdrop-blur-[22px] shadow-[0_30px_80px_rgba(2,10,28,0.48)]"
+          style={{
+            background: 'linear-gradient(180deg, rgba(14,116,184,0.34), rgba(6,36,78,0.36))',
+          }}
+        >
+          {/* Top 1px highlight */}
+          <div
+            className="absolute top-0 left-[15%] right-[15%] h-px pointer-events-none"
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(186,230,253,0.85), transparent)' }}
+          />
+
+          <h2 className="font-light text-[38px] sm:text-[54px] md:text-[68px] leading-[1.04] tracking-[-0.032em] text-[#f0f9ff]">
+            Start Building
+            <br />
+            <span className="nl-serif text-[#7dd3fc] text-[1.12em]">Your Vision</span> Now.
+          </h2>
+          <p className="mt-5 text-[15px] sm:text-[17px] leading-[1.6] text-[rgba(224,242,254,0.78)] max-w-[520px] mx-auto">
+            まだ頭の中にあるアイデアの段階でも大丈夫です。まずはオンラインで気軽にお話をお聞かせください。
+          </p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="inline-flex items-center justify-center h-[49px] px-6 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.42)] hover:-translate-y-0.5 transition-all cursor-pointer"
+            >
+              無料相談・お問い合わせ
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing')}
+              className="inline-flex items-center justify-center h-[49px] px-6 rounded-[11px] border border-[rgba(186,230,253,0.42)] bg-white/[0.04] hover:bg-white/[0.12] text-[#f0f9ff] text-[15px] font-medium hover:-translate-y-0.5 transition-all cursor-pointer"
+            >
+              料金プランを見る
+            </button>
+          </div>
+
+          <p className="mt-6 font-mono text-[12px] tracking-[0.02em] text-[rgba(220,214,255,0.55)]">
+            初回相談無料 · 最短当日返信 · 全国オンライン対応
+          </p>
+        </div>
+      </section>
+    </div>
+  );
 };
 
 export default Home;

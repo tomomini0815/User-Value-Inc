@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VELL — Create a Character</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" />
+<style>
+:root{
+  --glass:rgba(38,36,40,.30);
+  --glass-2:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.30);
+  --line-strong:rgba(255,255,255,.75);
+  --ink:#fff;
+  --ink-2:rgba(255,255,255,.72);
+  --ink-3:rgba(255,255,255,.5);
+  --glow:0 0 0 1px rgba(255,255,255,.85), 0 0 18px rgba(255,255,255,.35);
+  --s:1;
+  --bx:0px;
+  --by:0px;
+  --mx:0px;
+  --build:1;
+  --height:1;
+  --real:none;
+  --bg-real:none;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;
+  background:#cfd2d4;color:var(--ink);
+  font-family:Figtree,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+}
+button{
+  background:none;border:0;padding:0;margin:0;
+  font:inherit;color:inherit;cursor:pointer;
+}
+svg{display:block;flex-shrink:0}
+
+/* Glass & shared active pill */
+.glass{
+  position:absolute;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:22px;
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 18px 40px -18px rgba(0,0,0,.35);
+}
+.pill-on{
+  box-shadow:var(--glow);
+  background:rgba(255,255,255,.14);
+}
+
+/* §4 Scene layers */
+#scene{position:fixed;inset:0;overflow:hidden;z-index:0}
+#grade{position:absolute;inset:-3%;transition:filter .9s ease}
+#bg{
+  position:absolute;inset:0;
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+  transform:translate3d(var(--bx),var(--by),0) scale(1.04);
+  filter:var(--bg-real);
+  transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .45s ease;
+}
+#tint{
+  position:absolute;inset:0;
+  mix-blend-mode:soft-light;
+  background:transparent;
+  transition:background .9s ease;
+  pointer-events:none;
+}
+#vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(20,18,22,.38) 100%),
+    linear-gradient(180deg, rgba(20,20,24,.22), transparent 18%, transparent 70%, rgba(20,20,24,.35));
+}
+
+/* §5 1600x900 Stage */
+#stage{
+  position:fixed;left:50%;top:50%;
+  width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(var(--s));
+  transform-origin:center;
+  z-index:2;
+}
+
+/* §6 Model */
+#modelWrap{
+  position:absolute;
+  left:800px;top:72px;width:440px;height:663px;margin-left:-220px;
+  transform-origin:50% 100%;
+  transition:transform 1s cubic-bezier(.65,0,.2,1);
+  z-index:3;
+}
+#modelWrap.full{transform:none}
+#modelWrap.mid{transform:translateY(345px) scale(1.5)}
+#modelWrap.portrait{transform:translateY(940px) scale(2.4)}
+
+#shadow{
+  position:absolute;left:50%;bottom:-6px;width:300px;height:34px;margin-left:-150px;
+  background:radial-gradient(closest-side, rgba(30,28,26,.55), rgba(30,28,26,0));
+  filter:blur(4px);pointer-events:none;
+}
+#modelInner{
+  position:absolute;inset:0;
+  transform:translate3d(var(--mx),0,0) scaleX(var(--build)) scaleY(var(--height));
+  transform-origin:50% 100%;
+  transition:transform .7s cubic-bezier(.2,.7,.2,1);
+}
+#breath{
+  position:absolute;inset:0;
+  transform-origin:50% 100%;
+  animation:breath 5.5s ease-in-out infinite;
+}
+@keyframes breath{
+  0%,100%{transform:scaleY(1)}
+  50%{transform:scaleY(1.006)}
+}
+#figs{position:absolute;inset:0;pointer-events:none}
+.fig{
+  position:absolute;inset:0;
+  background-position:center bottom;background-size:contain;background-repeat:no-repeat;
+  filter:var(--real);
+  transition:filter .45s ease;
+}
+.fig.in{
+  clip-path:inset(0 0 100% 0);
+  animation:wipe 1.05s cubic-bezier(.7,0,.25,1) forwards;
+}
+@keyframes wipe{
+  from{clip-path:inset(0 0 100% 0)}
+  to{clip-path:inset(0 0 0 0)}
+}
+#scan{
+  position:absolute;left:-10%;right:-10%;top:0;height:2px;
+  background:linear-gradient(90deg, transparent, #fff 25%, #fff 75%, transparent);
+  box-shadow:0 0 22px 6px rgba(255,255,255,.55), 0 0 60px 18px rgba(214,226,255,.35);
+  opacity:0;pointer-events:none;z-index:8;
+}
+#scan.go{animation:scan 1.05s cubic-bezier(.7,0,.25,1) forwards}
+@keyframes scan{
+  0%{top:0%;opacity:1}
+  92%{top:92%;opacity:1}
+  100%{top:100%;opacity:0}
+}
+
+/* §6.2 Hotspots */
+#hotspots{
+  position:absolute;inset:0;z-index:9;
+  transition:opacity .35s ease;
+}
+#modelWrap:not(.full) #hotspots{opacity:0;pointer-events:none}
+.hs{
+  position:absolute;width:26px;height:26px;
+  margin:-13px 0 0 -13px;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  border:1px solid #fff;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:grid;place-items:center;
+  transition:transform .25s ease;
+}
+.hs::before{
+  content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.85);
+  animation:ping 2.4s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes ping{
+  0%{transform:scale(.6);opacity:1}
+  100%{transform:scale(1.6);opacity:0}
+}
+.hs::after{
+  content:"";width:6px;height:6px;border-radius:50%;background:#fff;
+}
+.hs:hover{transform:scale(1.18);z-index:20}
+.hs-tip{
+  position:absolute;left:34px;top:50%;
+  transform:translate(-6px,-50%);
+  white-space:nowrap;padding:7px 12px;border-radius:10px;
+  background:rgba(30,30,34,.55);
+  border:1px solid rgba(255,255,255,.25);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  font-size:12px;color:var(--ink-2);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.hs-tip strong{color:#fff;font-weight:600}
+.hs:hover .hs-tip{opacity:1;transform:translate(0,-50%)}
+
+/* §7 Top bar */
+#logo{
+  position:absolute;left:30px;top:22px;
+  display:flex;align-items:baseline;gap:18px;z-index:12;
+}
+#logo .mark{
+  font-family:Syne,sans-serif;font-weight:800;font-size:46px;
+  line-height:1;letter-spacing:-.02em;
+}
+#logo .sub{font-size:15px;font-weight:400;letter-spacing:.06em;color:var(--ink-2)}
+
+#tabs{
+  left:410px;top:22px;width:720px;height:54px;
+  border-radius:30px;padding:4px;
+  display:flex;align-items:center;z-index:12;
+}
+#tabInd{
+  position:absolute;top:5px;left:4px;height:44px;width:140px;
+  border-radius:24px;pointer-events:none;
+  transition:left .55s cubic-bezier(.7,0,.2,1), width .55s cubic-bezier(.7,0,.2,1);
+}
+#tabs button{
+  position:relative;z-index:1;flex:1;height:44px;border-radius:24px;
+  font-size:16px;font-weight:500;letter-spacing:.05em;color:var(--ink-2);
+  transition:color .3s ease;
+}
+#tabs button:hover,#tabs button.on{color:#fff}
+
+#topIcons{
+  position:absolute;right:28px;top:24px;
+  display:flex;align-items:center;gap:12px;z-index:15;
+}
+.icoBtn{
+  position:relative;width:50px;height:50px;border-radius:50%;
+  display:grid;place-items:center;
+  transition:transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.icoBtn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.icoBtn.on{box-shadow:var(--glow)}
+.icoBtn svg{width:22px;height:22px}
+.icoBtn.liked svg path{fill:#fff}
+.badge{
+  position:absolute;top:-2px;right:-2px;
+  min-width:20px;height:20px;padding:0 5px;border-radius:10px;
+  background:#fff;color:#1b1a1d;
+  font-size:12px;font-weight:600;line-height:20px;text-align:center;
+  transform:scale(0);
+  transition:transform .35s cubic-bezier(.3,1.8,.5,1);
+}
+.badge.show{transform:scale(1)}
+.badge.bump{animation:bump .35s ease}
+@keyframes bump{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.45)}
+  100%{transform:scale(1)}
+}
+
+#moreMenu{
+  right:28px;top:84px;width:210px;padding:8px;border-radius:18px;
+  transform-origin:top right;z-index:30;
+  opacity:0;transform:scale(.9);pointer-events:none;
+  transition:opacity .25s ease, transform .25s cubic-bezier(.2,.8,.2,1);
+}
+#moreMenu.open{opacity:1;transform:scale(1);pointer-events:auto}
+#moreMenu button{
+  width:100%;padding:11px 14px;border-radius:12px;text-align:left;
+  font-size:14px;color:var(--ink-2);
+  transition:background .2s ease, color .2s ease;
+}
+#moreMenu button:hover{background:var(--glass-2);color:#fff}
+
+/* §8 Profile card */
+#profile{
+  left:24px;top:96px;width:476px;height:124px;
+  display:flex;align-items:center;gap:20px;padding:0 16px;z-index:12;
+}
+#avatar{
+  width:98px;height:98px;border-radius:18px;flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,.85);
+  box-shadow:0 0 18px rgba(255,255,255,.32);
+  background-color:rgba(255,255,255,.12);
+  background-repeat:no-repeat;
+}
+.prof-info{flex:1;min-width:0}
+.prof-top{display:flex;align-items:center;gap:8px}
+#charName{
+  font-size:28px;font-weight:400;line-height:1.15;
+  padding:2px 6px;margin-left:-6px;border-radius:8px;
+  outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:240px;
+}
+#charName.editing{
+  box-shadow:0 0 0 1px #fff;
+  background:rgba(255,255,255,.14);
+  user-select:text;-webkit-user-select:text;
+}
+.miniBtn{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;color:var(--ink-2);
+  transition:background .2s ease, color .2s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.miniBtn:hover{background:var(--glass-2);color:#fff}
+.miniBtn.shuf{
+  background:var(--glass-2);border:1px solid var(--line);
+}
+.prof-meta{
+  display:flex;align-items:center;gap:12px;margin-top:8px;
+  font-size:16px;color:var(--ink-2);
+}
+.prof-meta .sep{width:1px;height:16px;background:var(--line)}
+.weather{
+  position:relative;display:inline-flex;align-items:center;gap:6px;cursor:default;
+}
+.weather .w-tip{
+  position:absolute;left:50%;top:calc(100% + 10px);
+  transform:translate(-50%,-4px);white-space:nowrap;
+  padding:6px 10px;border-radius:9px;
+  background:rgba(30,30,34,.68);border:1px solid rgba(255,255,255,.25);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-size:12px;color:#fff;opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.weather:hover .w-tip{opacity:1;transform:translate(-50%,0)}
+
+/* §9 Style menu & Randomize */
+#side{
+  left:24px;top:236px;width:172px;height:470px;
+  padding:10px;display:flex;flex-direction:column;gap:2px;z-index:12;
+  transition:transform .6s cubic-bezier(.7,0,.2,1), opacity .45s ease;
+}
+#side.away{transform:translateX(-240px);opacity:0;pointer-events:none}
+#sideInd{
+  position:absolute;left:10px;top:10px;width:152px;height:54px;
+  border-radius:16px;pointer-events:none;
+  transition:top .45s cubic-bezier(.7,0,.2,1);
+}
+#side button{
+  position:relative;z-index:1;height:54px;width:100%;border-radius:16px;
+  padding:0 14px;display:flex;align-items:center;gap:14px;
+  font-size:16px;color:var(--ink-2);
+  transition:color .25s ease;
+}
+#side button:hover,#side button.on{color:#fff}
+#side button svg{width:22px;height:22px}
+
+#rand{
+  left:24px;top:722px;width:220px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:16px;font-weight:500;z-index:12;
+  transition:transform .6s cubic-bezier(.7,0,.2,1), opacity .45s ease, background .25s ease, box-shadow .25s ease;
+}
+#rand:hover{background:rgba(255,255,255,.16);box-shadow:var(--glow)}
+#rand.away{transform:translateX(-280px);opacity:0;pointer-events:none}
+#rand svg{width:20px;height:20px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+
+/* §10 Right panel */
+#panel{
+  left:1112px;top:96px;width:464px;height:680px;
+  padding:22px 18px 18px;overflow:hidden;z-index:12;
+}
+.view{
+  position:absolute;inset:22px 18px 18px;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateX(30px);pointer-events:none;
+  transition:transform .55s cubic-bezier(.7,0,.2,1), opacity .4s ease;
+}
+.view.on{opacity:1;transform:translateX(0);pointer-events:auto}
+.vh{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin:0 0 14px;flex-shrink:0;
+}
+.vh h3{
+  margin:0;font-size:17px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;
+}
+.vh span{font-size:12px;color:var(--ink-3);text-transform:none;letter-spacing:0}
+
+/* §10.1 Outfits */
+#cats{display:flex;justify-content:space-between;flex-shrink:0}
+.cat{
+  width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--ink-2);transition:color .2s ease;
+}
+.cat:hover,.cat.on{color:#fff}
+.cat .tile{
+  width:48px;height:48px;border-radius:14px;
+  background:var(--glass-2);border:1px solid var(--line);
+  display:grid;place-items:center;
+  transition:box-shadow .25s ease, background .25s ease;
+}
+.cat.on .tile{box-shadow:var(--glow);background:rgba(255,255,255,.18)}
+.cat .tile svg{width:24px;height:24px}
+.cat span{font-size:12px;line-height:1}
+
+#grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  height:296px;margin-top:16px;align-content:start;flex-shrink:0;
+}
+.card{
+  position:relative;height:142px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
+  transition:transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease, box-shadow .3s ease;
+}
+.card .im{
+  position:absolute;top:0;bottom:0;left:-20%;right:-20%;
+  background-position:center top;background-size:auto 104%;background-repeat:no-repeat;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover{transform:translateY(-3px)}
+.card:hover .im{transform:scale(1.06)}
+.card.on{
+  box-shadow:var(--glow), 0 0 0 3px rgba(255,255,255,.25);
+}
+.card.out{opacity:0;transform:scale(.85);pointer-events:none}
+.card.roulette{box-shadow:0 0 0 2px #fff, 0 0 24px rgba(255,255,255,.7)}
+.card.enter{animation:cardIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.card .tag{
+  position:absolute;left:6px;right:6px;bottom:6px;
+  padding:4px 7px;border-radius:8px;text-align:center;
+  font-size:11px;font-weight:500;color:#fff;
+  background:rgba(28,26,30,.62);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transform:translateY(calc(100% + 10px));opacity:0;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), opacity .22s ease;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.card:hover .tag{transform:translateY(0);opacity:1}
+.card .fav{
+  position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
+  background:rgba(28,26,30,.55);border:1px solid rgba(255,255,255,.5);
+  display:grid;place-items:center;
+  transform:scale(0);
+  transition:transform .35s cubic-bezier(.3,1.8,.5,1);
+}
+.card.liked .fav{transform:scale(1)}
+.card .fav svg{width:13px;height:13px}
+
+/* Accordion */
+#acc{
+  margin-top:auto;display:flex;flex-direction:column;gap:7px;
+  overflow-y:auto;padding-right:2px;max-height:245px;
+}
+#acc::-webkit-scrollbar{width:3px}
+#acc::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:3px}
+.acc-row{
+  border-radius:12px;background:var(--glass-2);border:1px solid var(--line);
+  flex-shrink:0;
+}
+.acc-hd{
+  width:100%;height:42px;padding:0 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:15px;letter-spacing:.04em;text-transform:uppercase;
+}
+.acc-hd .ttl{display:flex;align-items:center;gap:6px}
+.acc-hd .cnt{font-size:12px;color:var(--ink-3);text-transform:none;letter-spacing:0}
+.acc-hd .chev{width:16px;height:16px;transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.acc-row.open .acc-hd .chev{transform:rotate(180deg)}
+.acc-body{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .4s cubic-bezier(.7,0,.2,1);
+}
+.acc-row.open .acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden}
+.acc-list{padding:0 12px 10px;display:flex;flex-direction:column;gap:8px}
+.acc-empty{font-size:13px;color:var(--ink-3);padding:2px 2px 4px}
+.piece{
+  display:flex;align-items:center;gap:8px;font-size:13px;
+}
+.piece .p-meta{flex:1;min-width:0}
+.piece .p-name{display:block;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piece .p-col{display:block;font-size:11px;color:var(--ink-3)}
+.piece .p-price{font-size:13px;font-weight:600;color:#fff}
+.piece .p-add{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  border:1px solid var(--line-strong);
+  display:grid;place-items:center;font-size:15px;line-height:1;
+  transition:background .2s ease, color .2s ease, transform .2s ease;
+}
+.piece .p-add:hover{background:rgba(255,255,255,.16)}
+.piece .p-add.in{background:#fff;color:#1b1a1d;border-color:#fff}
+
+/* Shared sliders, presets, swatches */
+.swatches{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sw{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.sw:hover{transform:scale(1.08)}
+.sw.on{box-shadow:0 0 0 3px #fff, 0 0 14px rgba(255,255,255,.45)}
+
+.sec-lbl{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.opt{
+  padding:9px 14px;border-radius:12px;font-size:14px;color:var(--ink-2);
+  background:var(--glass-2);border:1px solid var(--line);
+  transition:box-shadow .25s ease, background .25s ease, color .25s ease;
+}
+.opt:hover{color:#fff;background:rgba(255,255,255,.15)}
+.opt.on{color:#fff;box-shadow:var(--glow);background:rgba(255,255,255,.18)}
+
+.sl-group{display:flex;flex-direction:column;gap:18px}
+.sl-row{display:flex;flex-direction:column;gap:10px}
+.sl-hd{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-2)}
+.sl-hd strong{color:#fff;font-weight:600}
+input[type=range].sl{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;outline:none;
+  background:linear-gradient(90deg, #fff var(--p,50%), rgba(255,255,255,.28) var(--p,50%));
+  cursor:pointer;
+}
+input[type=range].sl::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;background:#fff;
+  border:5px solid rgba(255,255,255,.35);
+  box-shadow:0 0 14px rgba(255,255,255,.55);
+  background-clip:padding-box;
+}
+input[type=range].sl::-moz-range-thumb{
+  width:12px;height:12px;border-radius:50%;background:#fff;
+  border:5px solid rgba(255,255,255,.35);
+  box-shadow:0 0 14px rgba(255,255,255,.55);
+}
+
+.outline-btn{
+  width:100%;height:46px;border-radius:14px;
+  border:1.5px solid #fff;font-size:15px;font-weight:500;
+  margin-top:auto;
+  transition:background .25s ease, color .25s ease, box-shadow .25s ease;
+}
+.outline-btn:hover{background:#fff;color:#1b1a1d;box-shadow:0 0 18px rgba(255,255,255,.4)}
+
+/* §10.3 DNA */
+#helixWrap{
+  display:flex;justify-content:center;align-items:center;
+  padding:8px 0 16px;
+}
+.dna-rows{display:flex;flex-direction:column;margin-top:6px}
+.dna-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 2px;font-size:15px;border-bottom:1px solid rgba(255,255,255,.16);
+}
+.dna-row:first-child{border-top:1px solid rgba(255,255,255,.16)}
+.dna-row span:first-child{color:var(--ink-2)}
+.dna-row span:last-child{font-weight:500;color:#fff}
+
+/* §10.5 Personality */
+#radarWrap{display:flex;justify-content:center;margin:4px 0 10px}
+
+/* §10.6 Story */
+.story-box{
+  border-radius:16px;background:var(--glass-2);border:1px solid var(--line);
+  padding:20px;font-size:16px;line-height:1.6;color:#fff;min-height:240px;
+}
+.caret{
+  display:inline-block;width:2px;height:1em;background:#fff;
+  vertical-align:-2px;margin-left:2px;
+  animation:blink .9s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* §11.1 Control bar */
+#ctrl{
+  left:504px;top:742px;width:592px;height:54px;border-radius:18px;
+  padding:5px;display:flex;align-items:center;gap:6px;z-index:12;
+}
+#ctrl button{
+  flex:1;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:17px;color:#fff;
+  transition:background .2s ease, opacity .25s ease, box-shadow .25s ease;
+}
+#ctrl button:hover:not(:disabled){background:var(--glass-2)}
+#ctrl button:disabled{opacity:.4;cursor:default}
+#ctrl button#poseBtn{box-shadow:var(--glow);background:rgba(255,255,255,.14)}
+#ctrl button svg{width:19px;height:19px}
+
+/* §11.2 Realism */
+#real{
+  left:24px;top:796px;width:452px;height:88px;padding:16px 20px;
+  display:flex;flex-direction:column;justify-content:space-between;z-index:12;
+}
+.real-hd{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}
+.real-hd strong{font-weight:600}
+.real-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2)}
+
+/* §11.3 Filter */
+#filt{
+  left:494px;top:796px;width:640px;height:88px;padding:0 16px;
+  display:flex;align-items:center;gap:16px;z-index:14;
+}
+.filt-col{display:flex;flex-direction:column;gap:4px;position:relative;flex-shrink:0}
+.filt-col .fl{font-size:13px;color:var(--ink-2)}
+#filtBtn{
+  width:156px;height:38px;padding:0 12px;border-radius:12px;
+  background:var(--glass-2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:500;
+}
+#filtBtn svg{width:16px;height:16px;transition:transform .25s ease}
+#filtBtn.open svg{transform:rotate(180deg)}
+#filtList{
+  position:absolute;left:0;bottom:46px;width:176px;padding:6px;border-radius:16px;
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;z-index:30;
+}
+#filtList.open{opacity:1;transform:translateY(0);pointer-events:auto}
+#filtList button{
+  width:100%;padding:9px 12px;border-radius:10px;text-align:left;
+  font-size:14px;color:var(--ink-2);
+  transition:background .2s ease, color .2s ease;
+}
+#filtList button:hover,#filtList button.on{background:var(--glass-2);color:#fff}
+#filtList button.on{font-weight:600}
+
+#thumbsWrap{overflow:hidden;padding:4px 2px;flex:1}
+#thumbs{display:flex;align-items:center;gap:10px}
+#thumbs.nudge{animation:nudge .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes nudge{
+  from{transform:translateX(-14px)}
+  to{transform:translateX(0)}
+}
+.th{
+  position:relative;width:64px;height:64px;border-radius:12px;flex-shrink:0;
+  overflow:hidden;border:1px solid var(--line);
+  background-color:rgba(255,255,255,.12);background-repeat:no-repeat;
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.th i{
+  position:absolute;inset:0;mix-blend-mode:soft-light;pointer-events:none;
+}
+.th:hover{transform:translateY(-3px)}
+.th.on{box-shadow:var(--glow)}
+#filtNext{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:var(--glass-2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:20px;line-height:1;
+  transition:background .2s ease, transform .2s ease;
+}
+#filtNext:hover{background:rgba(255,255,255,.2);transform:translateX(2px)}
+
+/* §11.4 Save */
+#save{
+  left:1302px;top:796px;width:274px;height:88px;padding:14px;
+  display:flex;z-index:12;
+}
+#saveBtn{
+  position:relative;flex:1;border-radius:16px;overflow:hidden;
+  border:1.5px solid #fff;
+  font-size:17px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 0 18px rgba(255,255,255,.35), inset 0 0 14px rgba(255,255,255,.15);
+  transition:background .25s ease, color .25s ease;
+}
+#saveBtn:hover{background:#fff;color:#1b1a1d}
+#saveBtn .shine{
+  position:absolute;top:-20%;bottom:-20%;left:-40%;width:35%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+  transform:skewX(-24deg);pointer-events:none;opacity:0;
+}
+#saveBtn.flash .shine{animation:shine .9s cubic-bezier(.2,.7,.2,1)}
+@keyframes shine{
+  0%{left:-40%;opacity:1}
+  100%{left:125%;opacity:0}
+}
+
+/* §11.5 Library drawer */
+#lib{
+  left:504px;top:560px;width:592px;height:170px;padding:14px 18px;
+  display:flex;flex-direction:column;gap:10px;z-index:20;
+  opacity:0;transform:translateY(20px) scale(.97);pointer-events:none;
+  transition:opacity .4s ease, transform .4s cubic-bezier(.2,.8,.2,1);
+}
+#lib.open{opacity:1;transform:none;pointer-events:auto}
+#lib .vh{margin:0}
+#libRow{
+  display:flex;align-items:center;gap:10px;overflow-x:auto;flex:1;
+}
+#libRow::-webkit-scrollbar{height:3px}
+#libRow::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:3px}
+.lib-empty{font-size:14px;color:var(--ink-3)}
+.lib-card{
+  position:relative;width:72px;height:104px;border-radius:12px;flex-shrink:0;
+  overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.lib-card:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.lib-card .im{
+  position:absolute;inset:0 -18%;
+  background-position:center top;background-size:auto 104%;background-repeat:no-repeat;
+}
+.lib-card.pop{animation:popIn .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popIn{
+  from{transform:scale(.4);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.lib-slot{
+  width:72px;height:104px;border-radius:12px;flex-shrink:0;
+  border:1px dashed rgba(255,255,255,.35);
+}
+
+/* Flyer clone */
+.flyer{
+  position:absolute;z-index:50;pointer-events:none;border-radius:12px;overflow:hidden;
+  background-position:center bottom;background-size:contain;background-repeat:no-repeat;
+  transition:left .8s cubic-bezier(.7,0,.2,1), top .8s cubic-bezier(.7,0,.2,1),
+             width .8s cubic-bezier(.7,0,.2,1), height .8s cubic-bezier(.7,0,.2,1),
+             opacity .3s ease;
+}
+
+/* §13 Toast */
+#toast{
+  position:absolute;left:50%;top:96px;z-index:60;
+  padding:10px 18px;border-radius:99px;
+  display:flex;align-items:center;gap:10px;font-size:15px;
+  transform:translate(-50%,-20px);opacity:0;pointer-events:none;
+  transition:transform .35s cubic-bezier(.3,1.4,.5,1), opacity .28s ease;
+}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast svg{width:17px;height:17px}
+
+/* Mobile / SP responsive optimization (keeps desktop 1600x900 untouched) */
+@media (max-width: 900px){
+  html,body{
+    overflow-y:auto;
+    overflow-x:hidden;
+    height:auto;
+    min-height:100%;
+  }
+  #stage{
+    position:relative;
+    left:auto;top:auto;
+    width:100%;
+    height:auto;
+    min-height:100svh;
+    transform:none !important;
+    padding:12px 12px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .glass{
+    position:relative;
+    left:auto !important;
+    top:auto !important;
+    right:auto !important;
+    bottom:auto !important;
+  }
+
+  /* Header */
+  #logo{
+    position:relative;left:auto;top:auto;
+    padding:4px 168px 2px 2px;
+    gap:10px;
+    align-items:baseline;
+    order:1;
+  }
+  #logo .mark{font-size:28px}
+  #logo .sub{font-size:11px;letter-spacing:.04em}
+
+  #topIcons{
+    position:absolute;right:12px;top:12px;
+    gap:6px;z-index:25;
+  }
+  .icoBtn{
+    position:relative !important;
+    width:38px;height:38px;
+  }
+  .icoBtn svg{width:18px;height:18px}
+  .badge{min-width:17px;height:17px;line-height:17px;font-size:10px}
+
+  #moreMenu{
+    position:fixed !important;
+    right:12px !important;
+    top:58px !important;
+    width:196px;
+    z-index:50;
+  }
+
+  /* Tabs */
+  #tabs{
+    width:100%;height:44px;border-radius:22px;padding:3px;
+    order:2;
+  }
+  #tabInd{height:36px;top:3px;border-radius:18px}
+  #tabs button{height:36px;font-size:11px;letter-spacing:.03em;border-radius:18px}
+
+  /* Profile */
+  #profile{
+    width:100%;height:auto;padding:10px 12px;gap:12px;border-radius:18px;
+    order:3;
+  }
+  #avatar{width:56px;height:56px;border-radius:13px}
+  #charName{font-size:19px;max-width:175px}
+  .miniBtn{width:32px;height:32px}
+  .prof-meta{font-size:12px;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .prof-meta .sep{height:12px}
+
+  /* Model */
+  #modelWrap{
+    position:relative;left:auto;top:auto;margin:0 auto;
+    width:min(300px, 76vw);
+    height:min(420px, 48svh);
+    order:4;
+    overflow:visible;
+  }
+  #modelWrap.mid{transform:translateY(165px) scale(1.45)}
+  #modelWrap.portrait{transform:translateY(410px) scale(2.2)}
+  #shadow{width:200px;margin-left:-100px;height:24px}
+
+  /* Control bar */
+  #ctrl{
+    width:100%;height:46px;border-radius:16px;padding:4px;gap:4px;
+    order:5;
+  }
+  #ctrl button{height:38px;font-size:13px;gap:6px;border-radius:12px}
+  #ctrl button svg{width:15px;height:15px}
+
+  /* Horizontal style menu */
+  #side{
+    width:100%;height:auto;padding:6px;border-radius:16px;
+    flex-direction:row;overflow-x:auto;gap:4px;
+    order:6;
+    scrollbar-width:none;
+  }
+  #side::-webkit-scrollbar{display:none}
+  #side.away{display:none}
+  #sideInd{display:none}
+  #side button{
+    height:38px;width:auto;flex-shrink:0;padding:0 12px;gap:6px;
+    font-size:13px;border-radius:12px;
+  }
+  #side button svg{width:16px;height:16px}
+  #side button.on{
+    box-shadow:var(--glow);
+    background:rgba(255,255,255,.16);
+  }
+
+  /* Inspector panel */
+  #panel{
+    width:100%;height:auto;padding:16px 14px;border-radius:20px;
+    overflow:visible;
+    order:7;
+  }
+  .view{
+    position:relative;inset:auto;
+    display:none;
+    opacity:1;transform:none;pointer-events:auto;
+    transition:none;
+  }
+  .view.on{display:flex}
+  .vh{margin-bottom:12px}
+  .vh h3{font-size:15px}
+
+  #cats{
+    justify-content:flex-start;gap:6px;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  #cats::-webkit-scrollbar{display:none}
+  .cat{width:52px;flex-shrink:0;gap:5px}
+  .cat .tile{width:42px;height:42px;border-radius:12px}
+  .cat .tile svg{width:20px;height:20px}
+  .cat span{font-size:11px}
+
+  #grid{
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;height:auto;margin-top:12px;
+  }
+  .card{height:108px;border-radius:12px}
+  .card .tag{font-size:10px;padding:3px 5px}
+  .card .fav{width:20px;height:20px;top:4px;right:4px}
+
+  #acc{margin-top:14px;max-height:none;overflow:visible}
+  .acc-hd{height:40px;font-size:13px}
+  .story-box{min-height:160px;font-size:14px;padding:16px}
+  .outline-btn{margin-top:16px;height:44px;font-size:14px}
+
+  /* Filter */
+  #filt{
+    width:100%;height:auto;padding:14px;border-radius:18px;
+    flex-wrap:wrap;gap:12px;
+    order:8;
+  }
+  .filt-col{width:100%;flex-direction:row;align-items:center;justify-content:space-between}
+  #filtBtn{width:170px;height:36px;font-size:13px}
+  #filtList{
+    position:absolute !important;
+    left:auto !important;
+    right:0 !important;
+    bottom:42px !important;
+    top:auto !important;
+  }
+  #thumbsWrap{flex:1;min-width:0}
+  #thumbs{gap:8px;overflow-x:auto;scrollbar-width:none}
+  #thumbs::-webkit-scrollbar{display:none}
+  .th{width:52px;height:52px;border-radius:10px}
+  #filtNext{width:32px;height:32px;font-size:18px}
+
+  /* Realism */
+  #real{
+    width:100%;height:auto;padding:14px 16px;gap:10px;border-radius:18px;
+    order:9;
+  }
+  .real-hd{font-size:14px}
+  .real-ends{font-size:12px}
+
+  /* Randomize & Save */
+  #rand{
+    width:100%;height:46px;border-radius:16px;font-size:14px;
+    order:10;
+  }
+  #rand.away{display:none}
+
+  #save{
+    width:100%;height:66px;padding:8px;border-radius:18px;
+    order:11;
+  }
+  #saveBtn{font-size:15px;border-radius:14px}
+
+  /* Library drawer as bottom sheet */
+  #lib{
+    position:fixed !important;
+    left:12px !important;right:12px !important;
+    bottom:12px !important;top:auto !important;
+    width:auto;height:166px;z-index:45;
+  }
+
+  /* Toast */
+  #toast{
+    position:fixed !important;
+    top:14px !important;left:50% !important;
+    font-size:13px;padding:8px 14px;white-space:nowrap;
+    z-index:70;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div id="grade">
+    <div id="bg"></div>
+    <div id="tint"></div>
+  </div>
+  <div id="vignette"></div>
+</div>
+
+<div id="stage">
+  <!-- §7 Top bar -->
+  <div id="logo">
+    <span class="mark">VELL</span>
+    <span class="sub">CREATE A VELL</span>
+  </div>
+
+  <nav id="tabs" class="glass" aria-label="Character steps">
+    <div id="tabInd" class="pill-on"></div>
+    <button type="button" data-tab="dna">DNA</button>
+    <button type="button" data-tab="body">BODY</button>
+    <button type="button" data-tab="style" class="on">STYLE</button>
+    <button type="button" data-tab="personality">PERSONALITY</button>
+    <button type="button" data-tab="story">STORY</button>
+  </nav>
+
+  <div id="topIcons">
+    <button type="button" id="cartBtn" class="glass icoBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.5l2-8H6.3"/></svg>
+      <span class="badge" id="cartBadge">0</span>
+    </button>
+    <button type="button" id="heartBtn" class="glass icoBtn" aria-label="Favourite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.8-9.2-9.2C1.6 8.2 3.8 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.2 0 5.4 3.2 4.2 6.3-1.7 4.4-9.2 9.2-9.2 9.2z"/></svg>
+      <span class="badge" id="favBadge">0</span>
+    </button>
+    <button type="button" id="bagBtn" class="glass icoBtn" aria-label="Library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.2 1.2 0 0 1-1.2 1.3H6a1.2 1.2 0 0 1-1.2-1.3z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="badge" id="libBadge">0</span>
+    </button>
+    <button type="button" id="moreBtn" class="glass icoBtn" aria-label="More">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
+    </button>
+  </div>
+
+  <div id="moreMenu" class="glass" role="menu">
+    <button type="button" data-toast="Share link copied">Share look</button>
+    <button type="button" data-toast="Exported 4K render">Export render</button>
+    <button type="button" data-toast="Duplicated as new VELL">Duplicate</button>
+    <button type="button" data-toast="Settings saved">Settings</button>
+  </div>
+
+  <!-- §8 Profile card -->
+  <section id="profile" class="glass" aria-label="Profile">
+    <div id="avatar"></div>
+    <div class="prof-info">
+      <div class="prof-top">
+        <div id="charName" spellcheck="false">Han Seo-yeon</div>
+        <button type="button" id="editBtn" class="miniBtn" aria-label="Edit name">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button type="button" id="shufBtn" class="miniBtn shuf" aria-label="Shuffle identity">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+      </div>
+      <div class="prof-meta">
+        <span id="charAge">23</span>
+        <span class="sep"></span>
+        <span id="charCity">Seoul, KR</span>
+        <span class="sep"></span>
+        <span class="weather">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.2 11a3.8 3.8 0 0 1-.7 8z"/></svg>
+          <span id="charTemp">14°C</span>
+          <span class="w-tip">Overcast · soft daylight</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- §9 Style menu & Randomize -->
+  <aside id="side" class="glass" aria-label="Style menu">
+    <div id="sideInd" class="pill-on"></div>
+    <button type="button" data-menu="face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="14.5" cy="10.5" r=".7" fill="currentColor"/><path d="M9.5 14.8c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2"/></svg><span>Face</span></button>
+    <button type="button" data-menu="hair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 15c0-6 2.5-10 6-10s6 4 6 10"/><path d="M8 10c1.5 1 3 1.3 4 1.3s2.5-.3 4-1.3"/><path d="M5 17c1-1.5 2-2.5 3-3M19 17c-1-1.5-2-2.5-3-3"/></svg><span>Hair</span></button>
+    <button type="button" data-menu="makeup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6v8H9z"/><path d="M10 12V7l4-3v8"/></svg><span>Makeup</span></button>
+    <button type="button" data-menu="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M8 10h8l-1 11M9 10l1 11M12 10v5"/></svg><span>Body</span></button>
+    <button type="button" data-menu="outfits" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 0-2-2"/><path d="M12 6l7 4.5a1.5 1.5 0 0 1-.8 2.8H5.8A1.5 1.5 0 0 1 5 10.5z"/><path d="M7 13.3V19h10v-5.7"/></svg><span>Outfits</span></button>
+    <button type="button" data-menu="accessories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="5.5"/><path d="M9.5 8.8L12 5l2.5 3.8"/></svg><span>Accessories</span></button>
+    <button type="button" data-menu="tattoos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg><span>Tattoos</span></button>
+    <button type="button" data-menu="details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#262428"/><circle cx="15" cy="12" r="2" fill="#262428"/><circle cx="11" cy="17" r="2" fill="#262428"/></svg><span>Details</span></button>
+  </aside>
+
+  <button type="button" id="rand" class="glass">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M21 21v-5h-5"/></svg>
+    <span>Randomize VELL</span>
+  </button>
+
+  <!-- §6 Model -->
+  <div id="modelWrap" class="full">
+    <div id="shadow"></div>
+    <div id="modelInner">
+      <div id="breath">
+        <div id="figs"></div>
+        <div id="scan"></div>
+        <div id="hotspots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- §10 Right panel -->
+  <section id="panel" class="glass" aria-label="Inspector">
+    <!-- 10.1 Outfits -->
+    <div class="view on" id="v-outfits">
+      <div class="vh"><h3>OUTFITS</h3><span id="lookCount">8 looks</span></div>
+      <div id="cats"></div>
+      <div id="grid"></div>
+      <div id="acc"></div>
+    </div>
+
+    <!-- 10.2 Tune -->
+    <div class="view" id="v-tune">
+      <div class="vh"><h3 id="tuneTitle">FACE</h3><span>changes re-render the model</span></div>
+      <div id="tuneBody" style="display:flex;flex-direction:column;flex:1;overflow-y:auto"></div>
+    </div>
+
+    <!-- 10.3 DNA -->
+    <div class="view" id="v-dna">
+      <div class="vh"><h3>DNA</h3><span>identity seed</span></div>
+      <div id="helixWrap">
+        <svg id="helix" width="300" height="120" viewBox="0 0 300 120"></svg>
+      </div>
+      <div class="dna-rows">
+        <div class="dna-row"><span>Seed</span><span id="dnaSeed">VL-0423-KR</span></div>
+        <div class="dna-row"><span>Heritage</span><span>Korean</span></div>
+        <div class="dna-row"><span>Age</span><span id="dnaAge">23</span></div>
+        <div class="dna-row"><span>Eye colour</span><span>Dark brown</span></div>
+        <div class="dna-row"><span>Hair</span><span>Black · high bun</span></div>
+      </div>
+      <button type="button" class="outline-btn" id="reseedBtn">Re-seed identity</button>
+    </div>
+
+    <!-- 10.4 Body -->
+    <div class="view" id="v-body">
+      <div class="vh"><h3>BODY</h3><span>proportions & framing</span></div>
+      <div class="sl-group" style="margin-bottom:22px">
+        <div class="sl-row">
+          <div class="sl-hd"><span>Height</span><strong id="heightVal">168 cm</strong></div>
+          <input type="range" class="sl" id="heightSl" min="150" max="185" value="168" />
+        </div>
+        <div class="sl-row">
+          <div class="sl-hd"><span>Build</span><strong id="buildVal">50</strong></div>
+          <input type="range" class="sl" id="buildSl" min="0" max="100" value="50" />
+        </div>
+      </div>
+      <div class="sec-lbl">Posture</div>
+      <div class="opts" id="postureOpts">
+        <button type="button" class="opt on" data-v="Relaxed">Relaxed</button>
+        <button type="button" class="opt" data-v="Confident">Confident</button>
+        <button type="button" class="opt" data-v="Editorial">Editorial</button>
+      </div>
+      <div class="sec-lbl">Framing</div>
+      <div class="opts" id="frameOpts">
+        <button type="button" class="opt on" data-f="full">Full body</button>
+        <button type="button" class="opt" data-f="mid">Mid shot</button>
+        <button type="button" class="opt" data-f="portrait">Portrait</button>
+      </div>
+    </div>
+
+    <!-- 10.5 Personality -->
+    <div class="view" id="v-personality">
+      <div class="vh"><h3>PERSONALITY</h3><span>pick up to 3</span></div>
+      <div class="opts" id="traitOpts" style="margin-bottom:10px"></div>
+      <div id="radarWrap">
+        <svg id="radar" width="250" height="210" viewBox="0 0 250 210"></svg>
+      </div>
+      <div class="sl-group" style="margin-top:auto">
+        <div class="sl-row">
+          <div class="sl-hd"><span>Openness</span><strong id="openVal">72</strong></div>
+          <input type="range" class="sl" id="openSl" min="30" max="94" value="72" />
+        </div>
+        <div class="sl-row">
+          <div class="sl-hd"><span>Energy</span><strong id="energyVal">64</strong></div>
+          <input type="range" class="sl" id="energySl" min="30" max="94" value="64" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 10.6 Story -->
+    <div class="view" id="v-story">
+      <div class="vh"><h3>STORY</h3><span>auto-written from your choices</span></div>
+      <div class="story-box"><span id="storyText"></span><span class="caret"></span></div>
+      <button type="button" class="outline-btn" id="rewriteBtn">Rewrite story</button>
+    </div>
+  </section>
+
+  <!-- §11.5 Library drawer -->
+  <section id="lib" class="glass" aria-label="Library">
+    <div class="vh"><h3>LIBRARY</h3><span id="libCount">0 saved</span></div>
+    <div id="libRow"><span class="lib-empty">Save a look to start your library.</span></div>
+  </section>
+
+  <!-- §11.1 Control bar -->
+  <div id="ctrl" class="glass">
+    <button type="button" id="undoBtn" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <span>Undo</span>
+    </button>
+    <button type="button" id="redoBtn" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      <span>Redo</span>
+    </button>
+    <button type="button" id="poseBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      <span id="poseLbl">Full</span>
+    </button>
+    <button type="button" id="resetBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>Reset</span>
+    </button>
+  </div>
+
+  <!-- §11.2 Realism -->
+  <div id="real" class="glass">
+    <div class="real-hd"><span>Realism</span><strong id="realVal">75%</strong></div>
+    <input type="range" class="sl" id="realSl" min="0" max="100" value="75" />
+    <div class="real-ends"><span>Stylized</span><span>Hyper Realistic</span></div>
+  </div>
+
+  <!-- §11.3 Filter -->
+  <div id="filt" class="glass">
+    <div class="filt-col">
+      <span class="fl">Filter</span>
+      <button type="button" id="filtBtn">
+        <span id="filtName">Daylight</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="filtList" class="glass"></div>
+    </div>
+    <div id="thumbsWrap"><div id="thumbs"></div></div>
+    <button type="button" id="filtNext" aria-label="Next filter">›</button>
+  </div>
+
+  <!-- §11.4 Save -->
+  <div id="save" class="glass">
+    <button type="button" id="saveBtn">
+      <span>SAVE TO LIBRARY</span>
+      <span class="shine"></span>
+    </button>
+  </div>
+
+  <!-- §13 Toast -->
+  <div id="toast" class="glass" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastTxt"></span>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* §1 Assets */
+  const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+  const H = (file, w) =>
+    'https://images.higgs.ai/?default=1&output=webp&url=' +
+    encodeURIComponent(CDN + file) +
+    '&w=' + w + '&q=85';
+
+  const BG_FILE = 'hf_20261112_034551_6394b127-5366-40a8-9c82-3c416f1161f1.png';
+
+  const LOOKS = [
+    {
+      name: 'Denim Maxi', cat: 'everyday',
+      file: 'hf_20261112_034542_a6430ecf-9862-412c-8ef6-5745115bd78c.png',
+      pieces: {
+        tops: [['Ribbed crop tank', 'Charcoal', 38]],
+        bottoms: [['Washed denim maxi skirt', 'Light wash', 96]],
+        full: [],
+        shoes: [['Knee-high leather boots', 'Black', 210]],
+        acc: [['Leather belt', 'Black', 42], ['Gold hoops', '14k', 64]],
+      },
+    },
+    {
+      name: 'Cloud Set', cat: 'everyday',
+      file: 'hf_20261112_034738_73282737-acc8-41e9-a822-96c663e27b6c.png',
+      pieces: {
+        tops: [['Half-zip sweatshirt', 'Oat', 74]],
+        bottoms: [['Wide sweatpants', 'Oat', 68]],
+        full: [],
+        shoes: [['Chunky sneakers', 'White', 120]],
+        acc: [['Gold hoops', '14k', 64]],
+      },
+    },
+    {
+      name: 'Library Knit', cat: 'everyday',
+      file: 'hf_20261112_034742_9a8a92fd-79ae-4163-9ffa-14ae2a68717f.png',
+      pieces: {
+        tops: [['Cable-knit cardigan', 'Cream', 112], ['Cotton tee', 'White', 24]],
+        bottoms: [['Pleated wide trousers', 'Heather grey', 98]],
+        full: [],
+        shoes: [['Penny loafers', 'Brown', 150]],
+        acc: [],
+      },
+    },
+    {
+      name: 'Lilac Run', cat: 'athletic',
+      file: 'hf_20261112_034735_4e352e03-ad2b-44d1-9fcf-4b5b9454dc55.png',
+      pieces: {
+        tops: [['Zip training jacket', 'Lilac', 88], ['Sports crop top', 'Lilac', 44]],
+        bottoms: [['High-rise leggings', 'Lilac', 72]],
+        full: [],
+        shoes: [['Running sneakers', 'White', 140]],
+        acc: [],
+      },
+    },
+    {
+      name: 'Satin Night', cat: 'sleep',
+      file: 'hf_20261112_034738_aeb8ea57-6399-4f3c-b54a-4a57d0bd971e.png',
+      pieces: {
+        tops: [['Satin pyjama shirt', 'Powder blue', 66]],
+        bottoms: [['Satin pyjama trousers', 'Powder blue', 58]],
+        full: [],
+        shoes: [['Fluffy slippers', 'Ivory', 34]],
+        acc: [],
+      },
+    },
+    {
+      name: 'Night Suit', cat: 'formal',
+      file: 'hf_20261112_034736_aace5c5f-8c14-4b00-83ba-744dbad2e337.png',
+      pieces: {
+        tops: [['Oversized blazer', 'Black', 240], ['Silk camisole', 'Ivory', 82]],
+        bottoms: [['Straight suit trousers', 'Black', 160]],
+        full: [],
+        shoes: [['Pointed heels', 'Black', 190]],
+        acc: [],
+      },
+    },
+    {
+      name: 'Sage Slip', cat: 'party',
+      file: 'hf_20261112_034735_3d9fb69e-b4e0-49f7-a2d4-e592bd616c27.png',
+      pieces: {
+        tops: [],
+        bottoms: [],
+        full: [['Satin slip midi dress', 'Sage', 180]],
+        shoes: [['Strappy sandals', 'Silver', 130]],
+        acc: [['Fine chain necklace', 'Silver', 56]],
+      },
+    },
+    {
+      name: 'Bomber Cargo', cat: 'street',
+      file: 'hf_20261112_034740_3e3c5ad7-689b-46a2-8e09-c7d36a569b9c.png',
+      pieces: {
+        tops: [['Leather bomber', 'Black', 260], ['Crop tee', 'White', 22]],
+        bottoms: [['Parachute cargo pants', 'Khaki', 94]],
+        full: [],
+        shoes: [['Platform sneakers', 'Black', 150]],
+        acc: [],
+      },
+    },
+  ];
+
+  const FILTERS = [
+    { name: 'Daylight', filter: 'none', tint: 'transparent' },
+    { name: 'Soft Film', filter: 'contrast(.92) saturate(.85) brightness(1.06)', tint: 'linear-gradient(180deg, rgba(255,226,214,.35), rgba(180,200,220,.35))' },
+    { name: 'Cool Studio', filter: 'saturate(.9) brightness(1.06) contrast(1.04)', tint: 'linear-gradient(180deg, rgba(150,190,255,.55), rgba(200,220,255,.3))' },
+    { name: 'Blue Hour', filter: 'brightness(.82) contrast(1.1) saturate(1.1)', tint: 'linear-gradient(180deg, rgba(70,60,170,.75), rgba(150,90,170,.55))' },
+    { name: 'Mono', filter: 'grayscale(1) contrast(1.12) brightness(1.03)', tint: 'transparent' },
+    { name: 'Golden Hour', filter: 'saturate(1.1) brightness(1.02)', tint: 'linear-gradient(180deg, rgba(255,180,90,.6), rgba(255,140,80,.4))' },
+  ];
+
+  const IDENTITIES = [
+    { name: 'Han Seo-yeon', age: 23, city: 'Seoul, KR', temp: '14°C' },
+    { name: 'Kim Ha-eun', age: 22, city: 'Busan, KR', temp: '17°C' },
+    { name: 'Yoon Ji-woo', age: 25, city: 'Seoul, KR', temp: '12°C' },
+    { name: 'Park Min-ji', age: 24, city: 'Incheon, KR', temp: '13°C' },
+    { name: 'Lee Soo-ah', age: 21, city: 'Daegu, KR', temp: '15°C' },
+  ];
+
+  const CATS = [
+    { id: 'all', label: 'All', svg: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>' },
+    { id: 'everyday', label: 'Everyday', svg: '<path d="M8 5l-4 3 2 3 2-1v9h8v-9l2 1 2-3-4-3a4 4 0 0 1-8 0z"/>' },
+    { id: 'athletic', label: 'Athletic', svg: '<path d="M13 4l-7 9h5l-1 7 8-10h-5z"/>' },
+    { id: 'sleep', label: 'Sleep', svg: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>' },
+    { id: 'formal', label: 'Formal', svg: '<path d="M7 4h10l2 5-3 2v9H8v-9l-3-2z"/><path d="M10 4l2 6 2-6"/>' },
+    { id: 'party', label: 'Party', svg: '<path d="M9 4h6l-1 5 4 11H6l4-11z"/>' },
+    { id: 'street', label: 'Street', svg: '<path d="M8 6a4 4 0 0 1 8 0l4 4-2 3-2-1v8H8v-8l-2 1-2-3z"/><path d="M10 10v3M14 10v3"/>' },
+  ];
+
+  const ACC_GROUPS = [
+    { key: 'tops', label: 'TOPS', pos: [60, 24] },
+    { key: 'bottoms', label: 'BOTTOMS', pos: [38, 47] },
+    { key: 'full', label: 'FULL BODY', pos: [60, 38] },
+    { key: 'shoes', label: 'SHOES', pos: [40, 95] },
+    { key: 'acc', label: 'ACCESSORIES', pos: [56, 14] },
+  ];
+
+  const TUNE_CONFIG = {
+    face: {
+      title: 'Face',
+      presets: ['Soft', 'Defined', 'Natural', 'Sculpted'],
+      sliders: [['Smile', 35], ['Jawline', 50], ['Freckles', 10]],
+    },
+    hair: {
+      title: 'Hair',
+      swatches: ['#14110f', '#3b2a20', '#6b4a35', '#a07c5a', '#d9c3a1'],
+      presets: ['High bun', 'Low bun', 'Long straight', 'Bob', 'Ponytail'],
+      sliders: [['Volume', 60], ['Shine', 70]],
+    },
+    makeup: {
+      title: 'Makeup',
+      swatches: ['#e8b4a8', '#d98c8c', '#b5525e', '#8e3c4a'],
+      presets: ['No-makeup', 'Glass skin', 'Soft glam', 'Editorial'],
+      sliders: [['Blush', 30], ['Lip tint', 45], ['Glow', 55]],
+    },
+    accessories: {
+      title: 'Accessories',
+      multi: true,
+      presetLabel: 'Add items',
+      presets: ['Gold hoops', 'Silver chain', 'Shoulder bag', 'Sunglasses', 'Watch', 'Hair clip'],
+    },
+    tattoos: {
+      title: 'Tattoos',
+      presets: ['None', 'Fine line', 'Floral', 'Script', 'Minimal dots'],
+      sliders: [['Opacity', 40]],
+    },
+    details: {
+      title: 'Details',
+      presets: ['Studio', 'Natural', 'Cinematic'],
+      sliders: [['Skin texture', 70], ['Fabric detail', 80], ['Lighting softness', 60]],
+    },
+  };
+
+  const TRAITS = ['Curious', 'Bold', 'Calm', 'Witty', 'Romantic', 'Driven', 'Playful', 'Gentle', 'Creative', 'Loyal'];
+  const AXES = ['Openness', 'Energy', 'Warmth', 'Focus', 'Humour'];
+
+  /* Preload all 8 w=1000 images */
+  const IMGS = LOOKS.map((l) => {
+    const img = new Image();
+    img.src = H(l.file, 1000);
+    return img;
+  });
+
+  /* DOM refs */
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+  const root = document.documentElement;
+  const bgEl = $('#bg');
+  const gradeEl = $('#grade');
+  const tintEl = $('#tint');
+  const modelWrap = $('#modelWrap');
+  const figsEl = $('#figs');
+  const scanEl = $('#scan');
+  const hotspotsEl = $('#hotspots');
+  const avatarEl = $('#avatar');
+  const tabsEl = $('#tabs');
+  const tabInd = $('#tabInd');
+  const sideEl = $('#side');
+  const sideInd = $('#sideInd');
+  const randBtn = $('#rand');
+  const gridEl = $('#grid');
+  const accEl = $('#acc');
+  const libEl = $('#lib');
+  const libRow = $('#libRow');
+  const toastEl = $('#toast');
+  const toastTxt = $('#toastTxt');
+
+  /* State */
+  const DEFAULT_S = { look: 0, grade: 0, real: 75, height: 168, build: 50 };
+  let S = { ...DEFAULT_S };
+  let hist = [{ ...S }];
+  let hi = 0;
+
+  let activeTab = 'style';
+  let activeMenu = 'outfits';
+  let activeCat = 'all';
+  let openAcc = null;
+  let framing = 'full';
+  let identityIdx = 0;
+  let shufRot = 0;
+  let randRot = 0;
+  let filtOffset = 0;
+  let swapToken = 0;
+  let storyTimer = null;
+  let toastTimer = null;
+  let rouletteRunning = false;
+
+  const cart = new Set();
+  const favs = new Set();
+  const savedLooks = [];
+
+  const tuneState = {};
+  for (const [k, cfg] of Object.entries(TUNE_CONFIG)) {
+    tuneState[k] = {
+      swatch: 0,
+      preset: cfg.multi ? new Set(['Gold hoops']) : cfg.presets[0],
+      sliders: Object.fromEntries((cfg.sliders || []).map(([n, v]) => [n, v])),
+    };
+  }
+
+  let selectedTraits = ['Curious', 'Creative', 'Gentle'];
+  let radarVals = [72, 64, 78, 60, 68];
+
+  /* Helpers */
+  const toast = (msg) => {
+    toastTxt.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
+  };
+
+  const setSliderFill = (el) => {
+    const min = +el.min || 0;
+    const max = +el.max || 100;
+    const pct = ((+el.value - min) / (max - min)) * 100;
+    el.style.setProperty('--p', pct + '%');
+  };
+
+  const updateBadge = (el, n) => {
+    el.textContent = n;
+    el.classList.toggle('show', n > 0);
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    if (n > 0) el.classList.add('bump');
+  };
+
+  const applyFaceCrop = (el, size, url) => {
+    const k = size / 360;
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = `${(1360 * k).toFixed(2)}px ${(2048 * k).toFixed(2)}px`;
+    el.style.backgroundPosition = `${(-500 * k).toFixed(2)}px ${(-46 * k).toFixed(2)}px`;
+  };
+
+  const isMobile = () => window.innerWidth <= 900;
+
+  /* §5 Scale stage */
+  const resize = () => {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    root.style.setProperty('--s', s);
+    positionTabInd();
+    positionSideInd();
+    updateLookThumbnails(S.look);
+  };
+  window.addEventListener('resize', resize);
+
+  /* §4 Background & parallax */
+  bgEl.style.backgroundImage = `url("${H(BG_FILE, 2400)}")`;
+  window.addEventListener('pointermove', (e) => {
+    const x = e.clientX / window.innerWidth - 0.5;
+    const y = e.clientY / window.innerHeight - 0.5;
+    root.style.setProperty('--bx', `${(-x * 22).toFixed(2)}px`);
+    root.style.setProperty('--by', `${(-y * 12).toFixed(2)}px`);
+    root.style.setProperty('--mx', `${(x * 10).toFixed(2)}px`);
+  });
+
+  /* §6 Scan & Look Swap */
+  const rescan = () => {
+    scanEl.classList.remove('go');
+    void scanEl.offsetWidth;
+    scanEl.classList.add('go');
+  };
+
+  const updateFavIcon = () => {
+    $('#heartBtn').classList.toggle('liked', favs.has(S.look));
+    $$('.card', gridEl).forEach((c) => {
+      c.classList.toggle('liked', favs.has(+c.dataset.i));
+    });
+  };
+
+  const renderHotspots = () => {
+    hotspotsEl.innerHTML = '';
+    const pieces = LOOKS[S.look].pieces;
+    for (const g of ACC_GROUPS) {
+      const list = pieces[g.key];
+      if (!list || !list.length) continue;
+      const [name, col, price] = list[0];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hs';
+      b.style.left = g.pos[0] + '%';
+      b.style.top = g.pos[1] + '%';
+      b.setAttribute('aria-label', name);
+      b.innerHTML = `<span class="hs-tip"><strong>${name}</strong> · ${col} · $${price}</span>`;
+      b.addEventListener('click', () => {
+        if (activeTab !== 'style') setTab('style');
+        if (activeMenu !== 'outfits') setMenu('outfits');
+        openAcc = g.key;
+        renderAccordion();
+      });
+      hotspotsEl.appendChild(b);
+    }
+  };
+
+  const renderAccordion = () => {
+    const pieces = LOOKS[S.look].pieces;
+    accEl.innerHTML = '';
+    for (const g of ACC_GROUPS) {
+      const list = pieces[g.key] || [];
+      const row = document.createElement('div');
+      row.className = 'acc-row' + (openAcc === g.key ? ' open' : '');
+      row.innerHTML = `
+        <button type="button" class="acc-hd">
+          <span class="ttl">${g.label}${list.length ? `<span class="cnt">· ${list.length}</span>` : ''}</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-inner"><div class="acc-list"></div></div></div>
+      `;
+      row.querySelector('.acc-hd').addEventListener('click', () => {
+        openAcc = openAcc === g.key ? null : g.key;
+        renderAccordion();
+      });
+      const listEl = row.querySelector('.acc-list');
+      if (!list.length) {
+        listEl.innerHTML = '<div class="acc-empty">Nothing in this look</div>';
+      } else {
+        list.forEach(([name, col, price]) => {
+          const id = `${S.look}:${g.key}:${name}`;
+          const inCart = cart.has(id);
+          const item = document.createElement('div');
+          item.className = 'piece';
+          item.innerHTML = `
+            <div class="p-meta">
+              <span class="p-name">${name}</span>
+              <span class="p-col">${col}</span>
+            </div>
+            <span class="p-price">$${price}</span>
+            <button type="button" class="p-add${inCart ? ' in' : ''}" aria-label="${inCart ? 'Remove from cart' : 'Add to cart'}">${inCart ? '✓' : '+'}</button>
+          `;
+          item.querySelector('.p-add').addEventListener('click', () => {
+            if (cart.has(id)) {
+              cart.delete(id);
+            } else {
+              cart.add(id);
+              toast('Added to cart');
+            }
+            updateBadge($('#cartBadge'), cart.size);
+            renderAccordion();
+          });
+          listEl.appendChild(item);
+        });
+      }
+      accEl.appendChild(row);
+    }
+  };
+
+  const updateLookThumbnails = (i) => {
+    const url = H(LOOKS[i].file, 1000);
+    const avSize = isMobile() ? 56 : 98;
+    const thSize = isMobile() ? 52 : 64;
+    applyFaceCrop(avatarEl, avSize, url);
+    $$('.th', $('#thumbs')).forEach((th) => applyFaceCrop(th, thSize, url));
+  };
+
+  const showLook = async (i, instant = false) => {
+    $$('.card', gridEl).forEach((c) => c.classList.toggle('on', +c.dataset.i === i));
+    const tok = ++swapToken;
+    if (!instant) {
+      try { await IMGS[i].decode(); } catch (_) {}
+      if (tok !== swapToken) return;
+    }
+
+    const url = H(LOOKS[i].file, 1000);
+    const fig = document.createElement('div');
+    fig.className = 'fig' + (instant ? '' : ' in');
+    fig.style.backgroundImage = `url("${url}")`;
+
+    if (instant) {
+      figsEl.innerHTML = '';
+      figsEl.appendChild(fig);
+    } else {
+      figsEl.appendChild(fig);
+      rescan();
+      fig.addEventListener('animationend', () => {
+        if (tok !== swapToken) return;
+        [...figsEl.children].forEach((el) => {
+          if (el !== fig) el.remove();
+        });
+        fig.classList.remove('in');
+      }, { once: true });
+    }
+
+    S.look = i;
+    updateLookThumbnails(i);
+    renderAccordion();
+    renderHotspots();
+    updateFavIcon();
+  };
+
+  /* Apply non-look state */
+  const applyFilter = (idx) => {
+    S.grade = idx;
+    const f = FILTERS[idx];
+    gradeEl.style.filter = f.filter;
+    tintEl.style.background = f.tint;
+    $('#filtName').textContent = f.name;
+    $$('#filtList button').forEach((b, j) => b.classList.toggle('on', j === idx));
+    $$('.th', $('#thumbs')).forEach((t) => t.classList.toggle('on', +t.dataset.g === idx));
+  };
+
+  const applyRealism = (v) => {
+    S.real = v;
+    const k = Math.max(0, (80 - v) / 80);
+    root.style.setProperty(
+      '--real',
+      k === 0
+        ? 'none'
+        : `saturate(${(1 + k * 0.9).toFixed(3)}) contrast(${(1 + k * 0.25).toFixed(3)}) blur(${(k * 1.4).toFixed(2)}px) brightness(${(1 + k * 0.05).toFixed(3)})`
+    );
+    root.style.setProperty(
+      '--bg-real',
+      k === 0 ? 'none' : `blur(${(k * 5).toFixed(2)}px) saturate(${(1 + k * 0.5).toFixed(3)})`
+    );
+    $('#realSl').value = v;
+    setSliderFill($('#realSl'));
+    $('#realVal').textContent = `${v}%`;
+  };
+
+  const applyBody = (h, b) => {
+    S.height = h;
+    S.build = b;
+    root.style.setProperty('--height', (1 + ((h - 168) / 168) * 0.9).toFixed(4));
+    root.style.setProperty('--build', (1 + ((b - 50) / 50) * 0.07).toFixed(4));
+    $('#heightSl').value = h;
+    setSliderFill($('#heightSl'));
+    $('#heightVal').textContent = `${h} cm`;
+    $('#buildSl').value = b;
+    setSliderFill($('#buildSl'));
+    $('#buildVal').textContent = `${b}`;
+  };
+
+  const setFraming = (f) => {
+    framing = f;
+    modelWrap.className = f;
+    const map = { full: 'Full', mid: 'Mid', portrait: 'Portrait' };
+    $('#poseLbl').textContent = map[f];
+    $$('#frameOpts button').forEach((b) => b.classList.toggle('on', b.dataset.f === f));
+  };
+
+  /* History */
+  const syncUndoRedo = () => {
+    $('#undoBtn').disabled = hi <= 0;
+    $('#redoBtn').disabled = hi >= hist.length - 1;
+  };
+
+  const commit = () => {
+    const prev = hist[hi];
+    if (
+      prev &&
+      prev.look === S.look &&
+      prev.grade === S.grade &&
+      prev.real === S.real &&
+      prev.height === S.height &&
+      prev.build === S.build
+    ) return;
+    hist = hist.slice(0, hi + 1);
+    hist.push({ ...S });
+    hi = hist.length - 1;
+    syncUndoRedo();
+  };
+
+  const applySnapshot = (snap) => {
+    if (snap.look !== S.look) showLook(snap.look, false);
+    if (snap.grade !== S.grade) applyFilter(snap.grade);
+    if (snap.real !== S.real) applyRealism(snap.real);
+    if (snap.height !== S.height || snap.build !== S.build) applyBody(snap.height, snap.build);
+    syncUndoRedo();
+  };
+
+  const pickLook = (i) => {
+    if (i === S.look) return;
+    showLook(i, false);
+    S.look = i;
+    commit();
+  };
+
+  /* §7 Tabs & §9 Style Menu indicators */
+  const positionTabInd = () => {
+    const btn = $(`#tabs button[data-tab="${activeTab}"]`);
+    if (!btn) return;
+    tabInd.style.left = btn.offsetLeft + 'px';
+    tabInd.style.width = btn.offsetWidth + 'px';
+  };
+
+  const positionSideInd = () => {
+    const btn = $(`#side button[data-menu="${activeMenu}"]`);
+    if (!btn) return;
+    sideInd.style.top = btn.offsetTop + 'px';
+  };
+
+  const showView = (id) => {
+    $$('#panel .view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + id));
+    if (id === 'story') typeStory();
+  };
+
+  const setTab = (tab) => {
+    activeTab = tab;
+    $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    positionTabInd();
+    const isStyle = tab === 'style';
+    sideEl.classList.toggle('away', !isStyle);
+    randBtn.classList.toggle('away', !isStyle);
+    if (tab === 'style') {
+      if (activeMenu === 'outfits') showView('outfits');
+      else if (activeMenu === 'body') showView('body');
+      else { renderTune(activeMenu); showView('tune'); }
+    } else {
+      showView(tab);
+    }
+  };
+
+  const setMenu = (menu) => {
+    activeMenu = menu;
+    $$('#side button').forEach((b) => b.classList.toggle('on', b.dataset.menu === menu));
+    positionSideInd();
+    if (menu === 'outfits') showView('outfits');
+    else if (menu === 'body') showView('body');
+    else { renderTune(menu); showView('tune'); }
+  };
+
+  $$('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $$('#side button').forEach((b) => b.addEventListener('click', () => setMenu(b.dataset.menu)));
+
+  /* §10.1 Build categories & outfit grid */
+  const catsEl = $('#cats');
+  CATS.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat' + (c.id === 'all' ? ' on' : '');
+    b.dataset.cat = c.id;
+    b.innerHTML = `<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg></div><span>${c.label}</span>`;
+    b.addEventListener('click', () => filterCategory(c.id));
+    catsEl.appendChild(b);
+  });
+
+  LOOKS.forEach((l, i) => {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'card' + (i === 0 ? ' on' : '');
+    c.dataset.i = i;
+    c.dataset.cat = l.cat;
+    c.innerHTML = `
+      <div class="im" style="background-image:url('${H(l.file, 360)}')"></div>
+      <span class="fav"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 20.5s-7.5-4.8-9.2-9.2C1.6 8.2 3.8 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.2 0 5.4 3.2 4.2 6.3-1.7 4.4-9.2 9.2-9.2 9.2z"/></svg></span>
+      <span class="tag">${l.name}</span>
+    `;
+    c.addEventListener('click', () => pickLook(i));
+    c.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      toggleFav(i);
+    });
+    gridEl.appendChild(c);
+  });
+
+  let catTimer = null;
+  const filterCategory = (cat) => {
+    if (cat === activeCat) return;
+    activeCat = cat;
+    $$('.cat', catsEl).forEach((b) => b.classList.toggle('on', b.dataset.cat === cat));
+    clearTimeout(catTimer);
+
+    const cards = $$('.card', gridEl);
+    let shown = 0;
+    cards.forEach((c) => {
+      const match = cat === 'all' || c.dataset.cat === cat;
+      if (match) shown++;
+      else {
+        c.classList.remove('enter');
+        c.classList.add('out');
+      }
+    });
+    $('#lookCount').textContent = `${shown} ${shown === 1 ? 'look' : 'looks'}`;
+
+    catTimer = setTimeout(() => {
+      let delay = 0;
+      cards.forEach((c) => {
+        const match = cat === 'all' || c.dataset.cat === cat;
+        if (!match) {
+          c.style.display = 'none';
+        } else {
+          c.style.display = '';
+          c.classList.remove('out', 'enter');
+          void c.offsetWidth;
+          c.style.animationDelay = `${delay}ms`;
+          c.classList.add('enter');
+          delay += 45;
+        }
+      });
+    }, 300);
+  };
+
+  /* Favourites */
+  const toggleFav = (i = S.look) => {
+    if (favs.has(i)) favs.delete(i);
+    else favs.add(i);
+    updateBadge($('#favBadge'), favs.size);
+    updateFavIcon();
+  };
+  $('#heartBtn').addEventListener('click', () => toggleFav(S.look));
+
+  /* §10.2 Tune view */
+  const renderTune = (key) => {
+    const cfg = TUNE_CONFIG[key];
+    const st = tuneState[key];
+    $('#tuneTitle').textContent = cfg.title.toUpperCase();
+    const body = $('#tuneBody');
+    body.innerHTML = '';
+
+    if (cfg.swatches) {
+      const row = document.createElement('div');
+      row.className = 'swatches';
+      cfg.swatches.forEach((hex, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sw' + (st.swatch === idx ? ' on' : '');
+        b.style.background = hex;
+        b.addEventListener('click', () => {
+          st.swatch = idx;
+          $$('.sw', row).forEach((x, j) => x.classList.toggle('on', j === idx));
+          rescan();
+        });
+        row.appendChild(b);
+      });
+      body.appendChild(row);
+    }
+
+    if (cfg.presetLabel) {
+      const lbl = document.createElement('div');
+      lbl.className = 'sec-lbl';
+      lbl.textContent = cfg.presetLabel;
+      body.appendChild(lbl);
+    }
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    cfg.presets.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const active = cfg.multi ? st.preset.has(p) : st.preset === p;
+      b.className = 'opt' + (active ? ' on' : '');
+      b.textContent = p;
+      b.addEventListener('click', () => {
+        if (cfg.multi) {
+          if (st.preset.has(p)) st.preset.delete(p);
+          else st.preset.add(p);
+          b.classList.toggle('on', st.preset.has(p));
+        } else {
+          st.preset = p;
+          $$('.opt', opts).forEach((x) => x.classList.toggle('on', x === b));
+        }
+        rescan();
+        toast(`${cfg.title}: ${p}`);
+      });
+      opts.appendChild(b);
+    });
+    body.appendChild(opts);
+
+    if (cfg.sliders) {
+      const grp = document.createElement('div');
+      grp.className = 'sl-group';
+      cfg.sliders.forEach(([label]) => {
+        const val = st.sliders[label];
+        const row = document.createElement('div');
+        row.className = 'sl-row';
+        row.innerHTML = `
+          <div class="sl-hd"><span>${label}</span><strong>${val}</strong></div>
+          <input type="range" class="sl" min="0" max="100" value="${val}" />
+        `;
+        const sl = row.querySelector('input');
+        const out = row.querySelector('strong');
+        setSliderFill(sl);
+        sl.addEventListener('input', () => {
+          st.sliders[label] = +sl.value;
+          out.textContent = sl.value;
+          setSliderFill(sl);
+        });
+        sl.addEventListener('change', () => rescan());
+        grp.appendChild(row);
+      });
+      body.appendChild(grp);
+    }
+  };
+
+  /* §10.3 DNA animated double helix */
+  const helixSvg = $('#helix');
+  let helixT = 0;
+  const drawHelix = () => {
+    helixT += 0.03;
+    let html = '';
+    for (let i = 0; i < 26; i++) {
+      const x = 12 + i * 11;
+      const a = i * 0.42 + helixT;
+      const s = Math.sin(a);
+      const c = Math.cos(a);
+      const y1 = 60 + s * 38;
+      const y2 = 60 - s * 38;
+      const d1 = (c + 1) / 2;
+      const d2 = 1 - d1;
+      const rungA = (0.15 + Math.abs(c) * 0.25).toFixed(2);
+      html += `<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,${rungA})" stroke-width="1.2"/>`;
+      html += `<circle cx="${x}" cy="${y1.toFixed(1)}" r="${(2 + d1 * 2.4).toFixed(2)}" fill="rgba(255,255,255,${(0.4 + d1 * 0.6).toFixed(2)})"/>`;
+      html += `<circle cx="${x}" cy="${y2.toFixed(1)}" r="${(2 + d2 * 2.4).toFixed(2)}" fill="rgba(255,255,255,${(0.4 + d2 * 0.6).toFixed(2)})"/>`;
+    }
+    helixSvg.innerHTML = html;
+    requestAnimationFrame(drawHelix);
+  };
+  requestAnimationFrame(drawHelix);
+
+  /* §8 Identity shuffle & edit */
+  const charNameEl = $('#charName');
+  const editBtn = $('#editBtn');
+  const shufBtn = $('#shufBtn');
+
+  const toggleEdit = () => {
+    const editing = charNameEl.isContentEditable;
+    if (!editing) {
+      charNameEl.contentEditable = 'true';
+      charNameEl.classList.add('editing');
+      charNameEl.focus();
+      const range = document.createRange();
+      range.selectNodeContents(charNameEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      charNameEl.contentEditable = 'false';
+      charNameEl.classList.remove('editing');
+      charNameEl.textContent = charNameEl.textContent.trim() || IDENTITIES[identityIdx].name;
+      toast('Name updated');
+    }
+  };
+
+  editBtn.addEventListener('click', toggleEdit);
+  charNameEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (charNameEl.isContentEditable) toggleEdit();
+    }
+  });
+
+  const shuffleIdentity = (withScan = false) => {
+    identityIdx = (identityIdx + 1) % IDENTITIES.length;
+    const id = IDENTITIES[identityIdx];
+    shufRot += 180;
+    shufBtn.style.transform = `rotate(${shufRot}deg)`;
+
+    const target = id.name;
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    let frame = 0;
+    const total = 14;
+    const tick = () => {
+      frame++;
+      if (frame >= total) {
+        charNameEl.textContent = target;
+      } else {
+        const keep = Math.floor((frame / total) * target.length);
+        let out = '';
+        for (let i = 0; i < target.length; i++) {
+          if (i < keep || target[i] === ' ' || target[i] === '-') out += target[i];
+          else out += alpha[Math.floor(Math.random() * alpha.length)];
+        }
+        charNameEl.textContent = out;
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
+
+    $('#charAge').textContent = id.age;
+    $('#charCity').textContent = id.city;
+    $('#charTemp').textContent = id.temp;
+    $('#dnaAge').textContent = id.age;
+    $('#dnaSeed').textContent = `VL-0${400 + identityIdx * 37}-KR`;
+    if (withScan) rescan();
+  };
+
+  shufBtn.addEventListener('click', () => shuffleIdentity(false));
+  $('#reseedBtn').addEventListener('click', () => shuffleIdentity(true));
+
+  /* §10.4 Body controls */
+  $('#heightSl').addEventListener('input', (e) => applyBody(+e.target.value, S.build));
+  $('#heightSl').addEventListener('change', commit);
+  $('#buildSl').addEventListener('input', (e) => applyBody(S.height, +e.target.value));
+  $('#buildSl').addEventListener('change', commit);
+
+  $$('#postureOpts button').forEach((b) => {
+    b.addEventListener('click', () => {
+      $$('#postureOpts button').forEach((x) => x.classList.toggle('on', x === b));
+      rescan();
+    });
+  });
+
+  $$('#frameOpts button').forEach((b) => {
+    b.addEventListener('click', () => setFraming(b.dataset.f));
+  });
+
+  /* §10.5 Personality & Radar */
+  const computeRadar = () => {
+    const seed = selectedTraits.join('|');
+    radarVals = AXES.map((_, idx) => {
+      let h = 17 + idx * 31;
+      for (let i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) % 997;
+      return 30 + (h % 65);
+    });
+    $('#openSl').value = radarVals[0];
+    setSliderFill($('#openSl'));
+    $('#openVal').textContent = radarVals[0];
+    $('#energySl').value = radarVals[1];
+    setSliderFill($('#energySl'));
+    $('#energyVal').textContent = radarVals[1];
+    drawRadar();
+  };
+
+  const drawRadar = () => {
+    const cx = 125, cy = 108, R = 78;
+    const pt = (i, r) => {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    };
+    let html = '';
+    for (let g = 1; g <= 4; g++) {
+      const pts = AXES.map((_, i) => pt(i, (R * g) / 4).map((n) => n.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>`;
+    }
+    AXES.forEach((lbl, i) => {
+      const [x, y] = pt(i, R);
+      html += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.16)" stroke-width="1"/>`;
+      const [lx, ly] = pt(i, R + 17);
+      html += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="rgba(255,255,255,.78)" font-size="11" font-family="Figtree,sans-serif">${lbl}</text>`;
+    });
+    const valPts = radarVals
+      .map((v, i) => pt(i, (R * v) / 100).map((n) => n.toFixed(1)).join(','))
+      .join(' ');
+    html += `<polygon points="${valPts}" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="1.5"/>`;
+    $('#radar').innerHTML = html;
+  };
+
+  const traitOptsEl = $('#traitOpts');
+  const renderTraits = () => {
+    traitOptsEl.innerHTML = '';
+    TRAITS.forEach((tr) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (selectedTraits.includes(tr) ? ' on' : '');
+      b.textContent = tr;
+      b.addEventListener('click', () => {
+        if (selectedTraits.includes(tr)) {
+          if (selectedTraits.length > 1) selectedTraits = selectedTraits.filter((x) => x !== tr);
+        } else {
+          if (selectedTraits.length >= 3) selectedTraits.shift();
+          selectedTraits.push(tr);
+        }
+        renderTraits();
+        computeRadar();
+      });
+      traitOptsEl.appendChild(b);
+    });
+  };
+
+  $('#openSl').addEventListener('input', (e) => {
+    radarVals[0] = +e.target.value;
+    $('#openVal').textContent = e.target.value;
+    setSliderFill(e.target);
+    drawRadar();
+  });
+  $('#energySl').addEventListener('input', (e) => {
+    radarVals[1] = +e.target.value;
+    $('#energyVal').textContent = e.target.value;
+    setSliderFill(e.target);
+    drawRadar();
+  });
+
+  /* §10.6 Story */
+  const typeStory = () => {
+    clearInterval(storyTimer);
+    const name = charNameEl.textContent.trim();
+    const city = $('#charCity').textContent.trim();
+    const lookName = LOOKS[S.look].name.toLowerCase();
+    const [t1, t2, t3] = [
+      (selectedTraits[0] || 'curious').toLowerCase(),
+      (selectedTraits[1] || 'creative').toLowerCase(),
+      (selectedTraits[2] || 'gentle').toLowerCase(),
+    ];
+    const full = `${name} is ${S.height} cm of ${t1} energy from ${city}. Mornings start with a long walk along the river in her ${lookName} look; friends call her ${t2} and a little ${t3}. She collects film cameras, keeps a sketchbook of strangers' outfits, and is saving for a studio of her own.`;
+    const out = $('#storyText');
+    out.textContent = '';
+    let idx = 0;
+    storyTimer = setInterval(() => {
+      idx += 2;
+      out.textContent = full.slice(0, idx);
+      if (idx >= full.length) clearInterval(storyTimer);
+    }, 22);
+  };
+
+  $('#rewriteBtn').addEventListener('click', () => {
+    const pool = [...TRAITS].sort(() => Math.random() - 0.5);
+    selectedTraits = pool.slice(0, 3);
+    renderTraits();
+    computeRadar();
+    typeStory();
+  });
+
+  /* §11.1 Control bar & keyboard */
+  $('#undoBtn').addEventListener('click', () => {
+    if (hi > 0) { hi--; applySnapshot(hist[hi]); }
+  });
+  $('#redoBtn').addEventListener('click', () => {
+    if (hi < hist.length - 1) { hi++; applySnapshot(hist[hi]); }
+  });
+  $('#poseBtn').addEventListener('click', () => {
+    const order = ['full', 'mid', 'portrait'];
+    setFraming(order[(order.indexOf(framing) + 1) % order.length]);
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    setFraming('full');
+    applyFilter(DEFAULT_S.grade);
+    applyRealism(DEFAULT_S.real);
+    applyBody(DEFAULT_S.height, DEFAULT_S.build);
+    if (S.look !== DEFAULT_S.look) showLook(DEFAULT_S.look, false);
+    S = { ...DEFAULT_S };
+    commit();
+    toast('Reset to default');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (charNameEl.isContentEditable) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) { if (hi < hist.length - 1) { hi++; applySnapshot(hist[hi]); } }
+      else { if (hi > 0) { hi--; applySnapshot(hist[hi]); } }
+    } else if (e.key === 'ArrowRight') {
+      pickLook((S.look + 1) % LOOKS.length);
+    } else if (e.key === 'ArrowLeft') {
+      pickLook((S.look - 1 + LOOKS.length) % LOOKS.length);
+    }
+  });
+
+  /* §11.2 Realism */
+  $('#realSl').addEventListener('input', (e) => applyRealism(+e.target.value));
+  $('#realSl').addEventListener('change', commit);
+
+  /* §11.3 Filter dropdown & 5-thumb window */
+  const filtBtn = $('#filtBtn');
+  const filtList = $('#filtList');
+  const thumbsEl = $('#thumbs');
+
+  FILTERS.forEach((f, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = f.name;
+    b.className = idx === 0 ? 'on' : '';
+    b.addEventListener('click', () => {
+      applyFilter(idx);
+      commit();
+      filtList.classList.remove('open');
+      filtBtn.classList.remove('open');
+    });
+    filtList.appendChild(b);
+  });
+
+  filtBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !filtList.classList.contains('open');
+    filtList.classList.toggle('open', open);
+    filtBtn.classList.toggle('open', open);
+  });
+
+  const renderThumbs = (nudge = false) => {
+    thumbsEl.innerHTML = '';
+    const url = H(LOOKS[S.look].file, 1000);
+    for (let k = 0; k < 5; k++) {
+      const idx = (filtOffset + k) % FILTERS.length;
+      const f = FILTERS[idx];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'th' + (idx === S.grade ? ' on' : '');
+      b.dataset.g = idx;
+      b.title = f.name;
+      b.style.filter = f.filter;
+      applyFaceCrop(b, isMobile() ? 52 : 64, url);
+      const ov = document.createElement('i');
+      ov.style.background = f.tint;
+      b.appendChild(ov);
+      b.addEventListener('click', () => {
+        applyFilter(idx);
+        commit();
+      });
+      thumbsEl.appendChild(b);
+    }
+    if (nudge) {
+      thumbsEl.classList.remove('nudge');
+      void thumbsEl.offsetWidth;
+      thumbsEl.classList.add('nudge');
+    }
+  };
+
+  $('#filtNext').addEventListener('click', () => {
+    filtOffset = (filtOffset + 1) % FILTERS.length;
+    renderThumbs(true);
+  });
+
+  /* §7 More menu */
+  const moreBtn = $('#moreBtn');
+  const moreMenu = $('#moreMenu');
+  moreBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    moreMenu.classList.toggle('open');
+  });
+  $$('#moreMenu button').forEach((b) => {
+    b.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      toast(b.dataset.toast);
+    });
+  });
+
+  /* §11.4 Save & §11.5 Library drawer */
+  const renderLibrary = (popLast = false) => {
+    $('#libCount').textContent = `${savedLooks.length} saved`;
+    libRow.innerHTML = '';
+    if (!savedLooks.length) {
+      libRow.innerHTML = '<span class="lib-empty">Save a look to start your library.</span>';
+      return;
+    }
+    savedLooks.forEach((entry, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lib-card' + (popLast && idx === savedLooks.length - 1 ? ' pop' : '');
+      b.title = LOOKS[entry.look].name;
+      b.innerHTML = `<div class="im" style="background-image:url('${H(LOOKS[entry.look].file, 360)}');filter:${FILTERS[entry.grade].filter}"></div>`;
+      b.addEventListener('click', () => {
+        if (entry.look !== S.look) showLook(entry.look, false);
+        if (entry.grade !== S.grade) applyFilter(entry.grade);
+        S.look = entry.look;
+        S.grade = entry.grade;
+        commit();
+      });
+      libRow.appendChild(b);
+    });
+  };
+
+  $('#bagBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    libEl.classList.toggle('open');
+  });
+
+  $('#saveBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = $('#saveBtn');
+    btn.classList.remove('flash');
+    void btn.offsetWidth;
+    btn.classList.add('flash');
+
+    libEl.classList.add('open');
+    const emptyMsg = libRow.querySelector('.lib-empty');
+    if (emptyMsg) emptyMsg.remove();
+
+    const slot = document.createElement('div');
+    slot.className = 'lib-slot';
+    libRow.appendChild(slot);
+    libRow.scrollLeft = libRow.scrollWidth;
+
+    const snapshot = { look: S.look, grade: S.grade };
+    const flyer = document.createElement('div');
+    flyer.className = 'flyer';
+    flyer.style.backgroundImage = `url("${H(LOOKS[snapshot.look].file, 1000)}")`;
+    flyer.style.filter = FILTERS[snapshot.grade].filter;
+
+    if (isMobile()) {
+      const mRect = modelWrap.getBoundingClientRect();
+      const sRect = slot.getBoundingClientRect();
+      flyer.style.position = 'fixed';
+      flyer.style.left = `${mRect.left + mRect.width * 0.25}px`;
+      flyer.style.top = `${mRect.top}px`;
+      flyer.style.width = `${mRect.width * 0.5}px`;
+      flyer.style.height = `${mRect.height}px`;
+      document.body.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyer.style.left = `${sRect.left}px`;
+          flyer.style.top = `${sRect.top}px`;
+          flyer.style.width = `${sRect.width}px`;
+          flyer.style.height = `${sRect.height}px`;
+        });
+      });
+    } else {
+      const stageRect = $('#stage').getBoundingClientRect();
+      const scale = stageRect.width / 1600;
+      const slotRect = slot.getBoundingClientRect();
+      const dstLeft = (slotRect.left - stageRect.left) / scale;
+      const dstTop = (slotRect.top - stageRect.top) / scale;
+
+      flyer.style.left = '690px';
+      flyer.style.top = '72px';
+      flyer.style.width = '220px';
+      flyer.style.height = '663px';
+      $('#stage').appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyer.style.left = `${dstLeft}px`;
+          flyer.style.top = `${dstTop}px`;
+          flyer.style.width = '72px';
+          flyer.style.height = '104px';
+        });
+      });
+    }
+
+    setTimeout(() => {
+      flyer.remove();
+      slot.remove();
+      savedLooks.push(snapshot);
+      renderLibrary(true);
+      updateBadge($('#libBadge'), savedLooks.length);
+      toast('Saved to library');
+    }, 860);
+  });
+
+  /* Outside click closes menus & library */
+  window.addEventListener('click', (e) => {
+    if (!e.target.closest('#moreMenu, #moreBtn')) moreMenu.classList.remove('open');
+    if (!e.target.closest('#filtList, #filtBtn')) {
+      filtList.classList.remove('open');
+      filtBtn.classList.remove('open');
+    }
+    if (!e.target.closest('#lib, #bagBtn, #saveBtn')) libEl.classList.remove('open');
+  });
+
+  /* §12 Randomize */
+  randBtn.addEventListener('click', () => {
+    if (rouletteRunning) return;
+    rouletteRunning = true;
+    randRot += 360;
+    randBtn.querySelector('svg').style.transform = `rotate(${randRot}deg)`;
+
+    const visible = $$('.card', gridEl).filter((c) => c.style.display !== 'none');
+    const pool = visible.length ? visible : $$('.card', gridEl);
+    let step = 0;
+    let delay = 50;
+    let cursor = Math.floor(Math.random() * pool.length);
+
+    const next = () => {
+      pool.forEach((c) => c.classList.remove('roulette'));
+      if (step < 12) {
+        pool[cursor % pool.length].classList.add('roulette');
+        cursor++;
+        step++;
+        setTimeout(next, delay);
+        delay += 8;
+      } else {
+        const candidates = LOOKS.map((_, i) => i).filter((i) => i !== S.look);
+        const nextLook = candidates[Math.floor(Math.random() * candidates.length)];
+        const nextGrade = Math.floor(Math.random() * 4);
+        const nextReal = 55 + Math.floor(Math.random() * 45);
+        showLook(nextLook, false);
+        applyFilter(nextGrade);
+        applyRealism(nextReal);
+        S.look = nextLook;
+        commit();
+        rouletteRunning = false;
+      }
+    };
+    next();
+  });
+
+  /* §14 Initial state */
+  renderThumbs(false);
+  renderTraits();
+  computeRadar();
+  applyFilter(0);
+  applyRealism(75);
+  applyBody(168, 50);
+  setFraming('full');
+  showLook(0, true);
+  syncUndoRedo();
+  resize();
+
+  requestAnimationFrame(() => {
+    positionTabInd();
+    positionSideInd();
+  });
+  window.addEventListener('load', () => {
+    positionTabInd();
+    positionSideInd();
+  });
+
+  /* Auto-showcase look wipe before first user interaction */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let userInteracted = false;
+  let autoTimer = null;
+  const stopAutoShowcase = () => {
+    userInteracted = true;
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  };
+  window.addEventListener('pointerdown', stopAutoShowcase, { once: true, capture: true });
+  window.addEventListener('keydown', stopAutoShowcase, { once: true, capture: true });
+  window.addEventListener('wheel', stopAutoShowcase, { once: true, capture: true });
+
+  if (!reducedMotion) {
+    setTimeout(() => {
+      if (userInteracted) return;
+      const stepShowcase = () => {
+        if (userInteracted || document.hidden) return;
+        const nextIdx = (S.look + 1) % LOOKS.length;
+        showLook(nextIdx, false);
+        S.look = nextIdx;
+        renderThumbs(false);
+      };
+      stepShowcase();
+      autoTimer = setInterval(stepShowcase, 3800);
+    }, 1800);
+  }
+})();
+</script>
+</body>
+</html>

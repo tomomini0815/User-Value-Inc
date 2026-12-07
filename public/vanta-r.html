@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VANTA R — Configurator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" />
+<style>
+:root{
+  --stage:#070505;
+  --bar:#2a2525;
+  --card:#342c2c;
+  --text:#fff;
+  --muted:#a89c9c;
+  --accent:#c42a2a;
+  --light:#f0ece9;
+  --ltext:#342c2c;
+  --lbar:#e4dfdc;
+  --lcard:#f6f3f1;
+  --lline:#dcd5d1;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;
+  background:var(--stage);color:var(--text);
+  font-family:Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+}
+button{
+  background:none;border:0;padding:0;margin:0;
+  font:inherit;color:inherit;cursor:pointer;
+}
+img{display:block;pointer-events:none}
+
+#app{
+  position:fixed;inset:0;overflow:clip;
+  opacity:0;transition:opacity .7s ease;
+  background:var(--stage);
+}
+#app.ready{opacity:1}
+
+/* Dark scene */
+#dark{
+  position:absolute;inset:0;overflow:clip;
+  background:var(--stage);
+}
+#dark.stage-ptr{cursor:pointer}
+
+/* Shared header */
+header.cfg-hd{
+  position:absolute;top:0;left:0;right:0;height:100px;
+  display:flex;align-items:center;
+  padding:0 42px 0 52px;gap:28px;
+  z-index:20;
+}
+header.dark{color:var(--text)}
+header.light{color:var(--ltext)}
+
+.brand{
+  font-size:20px;font-weight:300;letter-spacing:.2em;
+  width:150px;flex-shrink:0;white-space:nowrap;
+}
+.tabbar{
+  position:relative;height:44px;flex:0 1 724px;
+  display:flex;align-items:stretch;
+  background:var(--bar);
+}
+header.light .tabbar{background:var(--lbar)}
+.tabbar .pill{
+  position:absolute;top:0;bottom:0;left:0;width:0;
+  background:var(--light);z-index:0;pointer-events:none;
+}
+header.light .tabbar .pill{background:#121010}
+.tabbar button{
+  position:relative;z-index:1;flex:1;
+  font-size:11px;font-weight:400;letter-spacing:.02em;
+  color:#e8e2e0;
+  transition:color .45s ease;
+}
+.tabbar button.dec{cursor:default;opacity:.75}
+.tabbar button.on{color:#1c1717}
+header.light .tabbar button{color:#6e6461}
+header.light .tabbar button.on{color:#fff}
+
+.price{
+  font-size:24px;font-weight:300;letter-spacing:-.01em;
+  margin-left:auto;white-space:nowrap;
+}
+.next-btn{
+  height:44px;padding:0 30px;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;gap:10px;
+  white-space:nowrap;flex-shrink:0;
+  transition:opacity .25s ease;
+}
+.next-btn:hover{opacity:.55}
+.next-btn svg{width:12px;height:12px}
+header.light .next-btn{
+  background:var(--accent);color:#fff;
+}
+
+/* World & Paint Layers */
+#world{
+  position:absolute;inset:0;
+  transform-origin:0 0;
+  z-index:2;pointer-events:none;
+}
+#layers{position:absolute;inset:0}
+.paint-layer{
+  position:absolute;inset:0;
+  isolation:isolate;
+  display:none;
+}
+.paint-layer.show{display:block}
+.carbox{
+  position:absolute;
+}
+.paint-layer .carbox img{
+  width:100%;height:100%;object-fit:fill;
+  mix-blend-mode:screen;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
+  mask-composite:intersect;
+}
+
+/* Rim slots */
+#rimbox{position:absolute;z-index:5;pointer-events:none}
+.slot{
+  position:absolute;border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.slot .dip{
+  position:absolute;inset:2%;border-radius:50%;
+  background:#050404;opacity:0;z-index:1;
+}
+.slot .rs{
+  position:absolute;inset:0;opacity:0;z-index:2;
+}
+.slot .rs.on{opacity:1}
+.slot .rs img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;
+}
+.slot .rs .rim{z-index:1;will-change:transform,filter}
+.slot .rs .cal{z-index:2;will-change:filter}
+
+/* Colour ticker */
+#ticker{
+  position:absolute;left:0;right:0;height:110px;
+  z-index:5;overflow:visible;
+}
+#track{
+  position:relative;height:100%;
+  will-change:transform;
+}
+.tk{
+  position:absolute;top:0;width:200px;margin-left:-100px;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;transform-origin:center top;
+}
+.tk .num{font-size:16px;font-weight:300;color:var(--muted);line-height:1}
+.tk .lbl{
+  font-size:22px;font-weight:400;color:var(--muted);
+  margin-top:6px;line-height:1.1;transition:color .25s ease;
+}
+.tk.active .lbl{color:var(--text)}
+.tk .dot{
+  width:24px;height:24px;border-radius:50%;
+  margin-top:14px;
+}
+.tk .sep{
+  position:absolute;top:14px;right:-21px;
+  width:1px;height:58px;background:#2a2424;
+  pointer-events:none;
+}
+
+/* Floating arrow cursor */
+#arrow{
+  position:fixed;left:0;top:0;width:28px;height:28px;
+  color:var(--accent);pointer-events:none;z-index:25;
+  opacity:0;will-change:transform,opacity;
+}
+
+/* Wheel cards */
+#wheelCards{
+  position:absolute;display:flex;flex-direction:column;gap:16px;
+  pointer-events:none;z-index:6;
+}
+.wc{
+  width:365px;height:137px;padding:0 24px;
+  background:var(--card);color:var(--text);
+  display:flex;align-items:center;justify-content:space-between;
+  text-align:left;opacity:0;pointer-events:none;
+  transition:background .4s ease-out, color .4s ease-out, filter .2s ease;
+}
+.wc.live{pointer-events:auto}
+.wc:hover{filter:brightness(.9)}
+.wc .w-meta{display:flex;flex-direction:column;gap:6px}
+.wc .w-title{font-size:17px;font-weight:400;display:flex;align-items:baseline;gap:8px}
+.wc .w-num{font-weight:300;color:var(--muted);transition:color .4s ease-out}
+.wc .w-sub{font-size:13px;font-weight:300;color:var(--muted);padding-left:30px;transition:color .4s ease-out}
+.wc .w-thumb{width:96px;height:96px;object-fit:contain;flex-shrink:0}
+.wc.on{background:var(--light);color:var(--accent)}
+.wc.on .w-num{color:var(--accent)}
+.wc.on .w-sub{color:#b8aca8}
+
+/* Interior */
+#interior{
+  position:absolute;inset:0;z-index:4;
+  background:#0b0a0a;
+  clip-path:circle(0px at 50% 50%);
+  pointer-events:none;
+  display:none;
+}
+#interior.show{display:block}
+#frame{
+  position:absolute;inset:0;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+.shot{
+  position:absolute;inset:0;display:none;
+}
+.shot.show{display:block}
+.shot img{
+  width:100%;height:100%;object-fit:cover;
+  transform-origin:50% 50%;
+}
+
+/* Material cards */
+#matCards{
+  position:absolute;right:56px;bottom:28px;
+  display:flex;gap:20px;z-index:6;
+  pointer-events:none;
+}
+.mc{
+  width:210px;height:160px;padding:18px 20px;
+  background:var(--card);color:var(--text);
+  display:flex;flex-direction:column;justify-content:space-between;
+  text-align:left;opacity:0;pointer-events:none;flex-shrink:0;
+  transition:background .35s ease, color .35s ease, filter .2s ease;
+}
+.mc.live{pointer-events:auto}
+.mc:hover{filter:brightness(.92)}
+.mc .m-title{font-size:14px;line-height:1.3;font-weight:400}
+.mc .m-num{font-weight:300;color:var(--muted);margin-right:5px;transition:color .35s ease}
+.mc .m-sub{display:block;padding-left:21px}
+.mc .swatch{
+  width:100%;height:70px;display:flex;overflow:hidden;
+}
+.mc .swatch span{flex:1;background-repeat:no-repeat}
+.mc .swatch span:first-child{background-size:200%;background-position:0 0}
+.mc .swatch span:last-child{background-size:320%;background-position:100% 60%;filter:brightness(.75)}
+.mc.on{background:var(--light);color:var(--accent)}
+.mc.on .m-num{color:var(--accent)}
+
+/* Finish light panel */
+#light{
+  position:absolute;inset:0;z-index:30;
+  background:var(--light);color:var(--ltext);
+  clip-path:inset(0 0 0 100%);
+  pointer-events:none;
+}
+#light.live{pointer-events:auto}
+#summaryInner{position:relative;width:100%;height:100%}
+#topbox{position:absolute;pointer-events:none}
+#topbox img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  opacity:0;
+  -webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 100%);
+  mask-image:radial-gradient(closest-side,#000 88%,transparent 100%);
+}
+#topbox img.on{opacity:1}
+
+#specs{
+  position:absolute;
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+}
+.spec{
+  border:1px solid var(--lline);background:var(--lcard);
+  padding:20px 20px 18px;min-height:100px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.spec.wide{grid-column:1 / -1}
+.spec .s-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec .s-lbl{
+  font-size:9px;font-weight:500;text-transform:uppercase;
+  letter-spacing:.12em;color:#8c827f;
+}
+.spec .s-val{font-size:16px;font-weight:400;color:var(--ltext);line-height:1.25}
+.spec .s-note{font-size:12px;font-weight:300;color:#a89e9b;margin-left:4px}
+.spec .s-sub{display:block;font-size:12px;font-weight:300;color:#8c827f;margin-top:3px}
+.spec .s-dot{width:22px;height:22px;border-radius:50%;flex-shrink:0;opacity:0}
+.spec .s-wthumb{width:66px;height:66px;object-fit:contain;flex-shrink:0;opacity:0}
+.spec .s-swatch{width:70px;height:50px;display:flex;flex-shrink:0;overflow:hidden;opacity:0}
+.spec .s-swatch span{flex:1;background-repeat:no-repeat}
+.spec .s-swatch span:first-child{background-size:200%;background-position:0 0}
+.spec .s-swatch span:last-child{background-size:320%;background-position:100% 60%;filter:brightness(.75)}
+
+/* §7 Tablet (<= 1100px) */
+@media (max-width:1100px){
+  header.cfg-hd{
+    height:auto;flex-wrap:wrap;
+    padding:22px 28px 0;gap:14px 20px;
+  }
+  .brand{width:auto;flex:1}
+  .tabbar{order:4;flex:0 0 100%;height:40px}
+  .price{font-size:20px;margin-left:0}
+  .next-btn{height:40px;padding:0 20px}
+
+  #wheelCards{
+    flex-direction:row;left:28px;right:28px;bottom:28px;top:auto !important;gap:14px;
+  }
+  .wc{
+    flex:1;width:auto;height:auto;padding:14px;
+    flex-direction:column-reverse;align-items:center;text-align:center;gap:10px;
+  }
+  .wc .w-meta{align-items:center;gap:3px}
+  .wc .w-sub{padding-left:0}
+  .wc .w-thumb{width:72px;height:72px}
+
+  #matCards{
+    left:28px;right:28px;bottom:24px;
+    overflow-x:auto;gap:14px;
+    scrollbar-width:none;
+  }
+  #matCards::-webkit-scrollbar{display:none}
+  .mc{width:190px;height:150px}
+
+  #light{overflow-y:auto}
+  #summaryInner{min-height:100%;height:auto;padding-bottom:36px}
+}
+
+/* §7 Mobile (<= 600px) */
+@media (max-width:600px){
+  header.cfg-hd{padding:16px 16px 0;gap:10px 12px}
+  .brand{font-size:16px}
+  .price{font-size:17px}
+  .next-btn{height:36px;padding:0 14px;font-size:11px;gap:6px}
+  .tabbar{height:36px}
+  .tabbar button{font-size:10px}
+
+  #arrow{display:none !important}
+  .tk{width:130px;margin-left:-65px}
+  .tk .num{font-size:13px}
+  .tk .lbl{font-size:18px}
+  .tk .dot{width:20px;height:20px}
+  .tk .sep{right:-1px;height:46px}
+
+  #wheelCards{left:16px;right:16px;bottom:18px;gap:8px}
+  .wc{padding:10px;gap:6px}
+  .wc .w-thumb{width:58px;height:58px}
+  .wc .w-title{font-size:13px;gap:4px}
+  .wc .w-sub{font-size:10px}
+
+  #matCards{left:16px;right:16px;bottom:18px;gap:10px}
+  .mc{width:150px;height:130px;padding:12px 14px}
+  .mc .m-title{font-size:12px}
+  .mc .m-sub{padding-left:0}
+  .mc .swatch{height:54px}
+
+  #specs{gap:10px}
+  .spec{padding:14px;min-height:86px}
+  .spec .s-val{font-size:14px}
+  .spec .s-wthumb{width:50px;height:50px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="dark" class="stage-ptr">
+    <header class="cfg-hd dark" id="darkHd">
+      <div class="brand">VANTA R</div>
+      <div class="tabbar" id="darkTabs">
+        <div class="pill" id="darkPill"></div>
+        <button type="button" class="dec" tabindex="-1">Power</button>
+        <button type="button" class="dec" tabindex="-1">Aero</button>
+        <button type="button" data-step="0" class="on">Colours</button>
+        <button type="button" data-step="1">Wheels</button>
+        <button type="button" data-step="2">Interior</button>
+        <button type="button" data-step="3">Finish</button>
+      </div>
+      <div class="price">$ 189,000</div>
+      <button type="button" class="next-btn" id="nextBtn">
+        <span>Next step</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+      </button>
+    </header>
+
+    <div id="world">
+      <div id="layers"></div>
+      <div id="rimbox" class="carbox"></div>
+    </div>
+
+    <div id="ticker"><div id="track"></div></div>
+
+    <div id="arrow" aria-hidden="true">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20M16 6l8 8-8 8"/></svg>
+    </div>
+
+    <div id="wheelCards"></div>
+
+    <div id="interior"><div id="frame"></div></div>
+
+    <div id="matCards"></div>
+  </div>
+
+  <div id="light">
+    <header class="cfg-hd light" id="lightHd">
+      <div class="brand">VANTA R</div>
+      <div class="tabbar" id="lightTabs">
+        <div class="pill" id="lightPill"></div>
+        <button type="button" class="dec" tabindex="-1">Power</button>
+        <button type="button" class="dec" tabindex="-1">Aero</button>
+        <button type="button" data-step="0">Colours</button>
+        <button type="button" data-step="1">Wheels</button>
+        <button type="button" data-step="2">Interior</button>
+        <button type="button" data-step="3" class="on">Finish</button>
+      </div>
+      <div class="price">$ 189,000</div>
+      <button type="button" class="next-btn" id="checkoutBtn">
+        <span>Checkout</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+      </button>
+    </header>
+
+    <div id="summaryInner">
+      <div id="topbox"></div>
+      <div id="specs">
+        <div class="spec">
+          <div class="s-col">
+            <span class="s-lbl">Range</span>
+            <span class="s-val">620 km<span class="s-note">(est.)</span></span>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="s-col">
+            <span class="s-lbl">Upgrades</span>
+            <span class="s-val">Track Handling Package<span class="s-sub">+15 hp / −20 kg</span></span>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="s-col">
+            <span class="s-lbl">Colour</span>
+            <span class="s-val" id="sumColName">Crimson</span>
+          </div>
+          <span class="s-dot" id="sumColDot"></span>
+        </div>
+        <div class="spec">
+          <div class="s-col">
+            <span class="s-lbl">Wheels</span>
+            <span class="s-val" id="sumWheelName">Aero Spoke</span>
+          </div>
+          <img class="s-wthumb" id="sumWheelImg" alt="" />
+        </div>
+        <div class="spec wide">
+          <div class="s-col">
+            <span class="s-lbl">Interior</span>
+            <span class="s-val" id="sumMatName">Carbon Fibre · Racing Buckets</span>
+          </div>
+          <div class="s-swatch" id="sumMatSwatch"><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* §2 Assets */
+  const H = (url, w) =>
+    'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(url) + '&w=' + w + '&q=85';
+
+  const PAINTS = [
+    {
+      name: 'Crimson', dot: '#b3171d', tone: '#1a0809',
+      side: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062437_2a8444f8-f6f6-4207-8a98-89a8abfe8f20.png',
+      top: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062439_5628c6a1-be6d-4042-9ca3-4f1740da7b18.png',
+    },
+    {
+      name: 'Ember', dot: '#5a2a1e', tone: '#1c0e08',
+      side: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062536_f2ef62ae-678c-4bbe-8709-72a2b92d65c3.png',
+      top: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062540_a7c18593-44fc-4826-bdd9-86bdebb7ad04.png',
+    },
+    {
+      name: 'Carbon', dot: '#3a3838', tone: '#111214',
+      side: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062537_5960ed82-0103-42e9-b21f-70447b19c036.png',
+      top: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062541_875bfe39-024f-403d-82c6-c86fe4100f11.png',
+    },
+    {
+      name: 'Bone', dot: '#b2aba3', tone: '#27231f',
+      side: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062538_dc38f3f7-adb0-4614-844f-1db89777eb04.png',
+      top: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062543_baee512f-6629-4405-a392-60c2748f8b08.png',
+    },
+  ];
+
+  const WHEELS = [
+    { num: '01', name: 'Aero Spoke', sub: 'Forged Aluminium', hub: [477, 545] },
+    { num: '02', name: 'Track Mesh', sub: 'Forged Aluminium', hub: [1343, 535] },
+    { num: '03', name: 'Turbine', sub: 'Forged Aluminium', hub: [2200, 525] },
+  ];
+  const WHEEL_SHEET = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062442_a369c22f-07bd-424c-9224-afc99d191f94.png';
+
+  const MATS = [
+    {
+      num: '01', l1: 'Carbon Fibre', l2: 'Racing Buckets',
+      url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062440_a0501d36-5f4e-4989-a442-0e135e3a190c.png',
+    },
+    {
+      num: '02', l1: 'Leather', l2: 'Sport Seats',
+      url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062544_3b1ec3d5-5f77-4a44-b066-60c164b2b966.png',
+    },
+    {
+      num: '03', l1: 'Alcantara', l2: 'Track Package',
+      url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062546_1bcd073a-21dc-4136-8987-3b376b5aa645.png',
+    },
+    {
+      num: '04', l1: 'Nappa Leather', l2: 'Luxury Seats',
+      url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062625_5d775aee-fd95-44ed-9bb3-0bcf480e6b33.png',
+    },
+    {
+      num: '05', l1: 'Leather + Alcantara', l2: 'Performance Trim',
+      url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261205_062627_143b26f2-346a-4e17-8b67-9cfb8f01bcd0.png',
+    },
+  ];
+
+  /* Eases & math */
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const outCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const inOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const inOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+
+  // cubic-bezier(.6,0,.2,1) solver
+  const cubicBezier = (x1, y1, x2, y2) => (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const mt = 1 - t;
+      const cx = 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t;
+      const dx = 3 * mt * mt * x1 + 6 * mt * t * (x2 - x1) + 3 * t * t * (1 - x2);
+      if (Math.abs(dx) < 1e-6) break;
+      t = clamp(t - (cx - x) / dx, 0, 1);
+    }
+    const mt = 1 - t;
+    return 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t;
+  };
+  const tickerEase = cubicBezier(0.6, 0, 0.2, 1);
+
+  const WIPE_PTS = [
+    [0, 0], [0.03, 0.03], [0.086, 0.26], [0.157, 0.53], [0.229, 0.68],
+    [0.3, 0.77], [0.371, 0.85], [0.443, 0.895], [0.57, 0.945], [0.72, 0.975], [1, 1],
+  ];
+  const wipeEase = (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    for (let i = 1; i < WIPE_PTS.length; i++) {
+      if (t <= WIPE_PTS[i][0]) {
+        const [t0, v0] = WIPE_PTS[i - 1];
+        const [t1, v1] = WIPE_PTS[i];
+        return v0 + ((t - t0) / (t1 - t0)) * (v1 - v0);
+      }
+    }
+    return 1;
+  };
+
+  const logInterp = (pts, sec) => {
+    if (sec <= pts[0][0]) return pts[0][1];
+    const last = pts[pts.length - 1];
+    if (sec >= last[0]) return last[1];
+    for (let i = 1; i < pts.length; i++) {
+      if (sec <= pts[i][0]) {
+        const [t0, r0] = pts[i - 1];
+        const [t1, r1] = pts[i];
+        const u = (sec - t0) / (t1 - t0);
+        return Math.exp(Math.log(r0) + u * (Math.log(r1) - Math.log(r0)));
+      }
+    }
+    return last[1];
+  };
+
+  /* rAF tween helper */
+  const tween = (durMs, onUpdate, ease = (t) => t, delayMs = 0) =>
+    new Promise((resolve) => {
+      const start = performance.now() + delayMs;
+      const step = (now) => {
+        if (now < start) {
+          requestAnimationFrame(step);
+          return;
+        }
+        const raw = durMs <= 0 ? 1 : clamp((now - start) / durMs, 0, 1);
+        onUpdate(ease(raw), raw);
+        if (raw < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+
+  const wait = (ms) => tween(ms, () => {});
+
+  /* Canvas asset processing (§2) */
+  const loadImg = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  const toBlobUrl = (canvas, type, q) =>
+    new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL(type, q));
+      }, type, q);
+    });
+
+  const processSide = async (url) => {
+    const src = H(url, 3840);
+    try {
+      const img = await loadImg(src);
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const id = ctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      const lut = new Uint8Array(256);
+      for (let v = 0; v < 256; v++) lut[v] = clamp(Math.round(((v - 10) * 255) / 245), 0, 255);
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = lut[d[i]];
+        d[i + 1] = lut[d[i + 1]];
+        d[i + 2] = lut[d[i + 2]];
+      }
+      ctx.putImageData(id, 0, 0);
+      return await toBlobUrl(c, 'image/jpeg', 0.92);
+    } catch (_) {
+      return src;
+    }
+  };
+
+  const processWheels = async () => {
+    const src = H(WHEEL_SHEET, 2688);
+    const img = await loadImg(src);
+    const sc = img.naturalWidth / 2688;
+    const out = [];
+
+    for (const wh of WHEELS) {
+      const hx = wh.hub[0] * sc;
+      const hy = wh.hub[1] * sc;
+      const size = 680;
+      const half = 340;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, hx - half * sc, hy - half * sc, size * sc, size * sc, 0, 0, size, size);
+      const raw = ctx.getImageData(0, 0, size, size);
+      const d = raw.data;
+
+      // Redness map
+      const red = new Float32Array(size * size);
+      for (let i = 0, p = 0; p < red.length; p++, i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        red[p] = clamp((r - 1.5 * Math.max(g, b) - 25) / 40, 0, 1);
+      }
+
+      // 7x7 weighted max filter
+      const grown = new Float32Array(size * size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          let m = 0;
+          const y0 = Math.max(0, y - 3), y1 = Math.min(size - 1, y + 3);
+          const x0 = Math.max(0, x - 3), x1 = Math.min(size - 1, x + 3);
+          for (let yy = y0; yy <= y1; yy++) {
+            const dy = Math.abs(yy - y);
+            const row = yy * size;
+            for (let xx = x0; xx <= x1; xx++) {
+              const v = red[row + xx];
+              if (v > 0) {
+                const w = 1 - 0.12 * Math.max(Math.abs(xx - x), dy);
+                const val = v * w;
+                if (val > m) m = val;
+              }
+            }
+          }
+          grown[y * size + x] = m;
+        }
+      }
+
+      const rimData = new ImageData(size, size);
+      const calData = new ImageData(size, size);
+      const rd = rimData.data;
+      const cd = calData.data;
+
+      for (let y = 0; y < size; y++) {
+        const dy = y - half;
+        for (let x = 0; x < size; x++) {
+          const dx = x - half;
+          const dist = Math.hypot(dx, dy);
+          const ra = clamp((330 - dist) / 6, 0, 1);
+          const idx = y * size + x;
+          const i = idx * 4;
+          const g = grown[idx];
+          const R = d[i], G = d[i + 1], B = d[i + 2];
+
+          rd[i] = Math.round(R + (34 - R) * g);
+          rd[i + 1] = Math.round(G + (33 - G) * g);
+          rd[i + 2] = Math.round(B + (34 - B) * g);
+          rd[i + 3] = Math.round(ra * 255);
+
+          cd[i] = R;
+          cd[i + 1] = G;
+          cd[i + 2] = B;
+          cd[i + 3] = Math.round(ra * g * 255);
+        }
+      }
+
+      ctx.putImageData(rimData, 0, 0);
+      const rimUrl = await toBlobUrl(c, 'image/webp', 0.9);
+      ctx.putImageData(calData, 0, 0);
+      const calUrl = await toBlobUrl(c, 'image/webp', 0.9);
+
+      // Thumbnail 780x780 -> 300x300
+      const ts = 780, th = 390;
+      const tc = document.createElement('canvas');
+      tc.width = ts; tc.height = ts;
+      const tctx = tc.getContext('2d');
+      tctx.drawImage(img, hx - th * sc, hy - th * sc, ts * sc, ts * sc, 0, 0, ts, ts);
+      const tid = tctx.getImageData(0, 0, ts, ts);
+      const td = tid.data;
+      for (let y = 0; y < ts; y++) {
+        const dy = y - th;
+        for (let x = 0; x < ts; x++) {
+          const a = clamp((382 - Math.hypot(x - th, dy)) / 4, 0, 1);
+          td[(y * ts + x) * 4 + 3] = Math.round(a * 255);
+        }
+      }
+      tctx.putImageData(tid, 0, 0);
+
+      const sc300 = document.createElement('canvas');
+      sc300.width = 300; sc300.height = 300;
+      const sctx = sc300.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(tc, 0, 0, 300, 300);
+      const thumbUrl = await toBlobUrl(sc300, 'image/webp', 0.9);
+
+      out.push({ rimUrl, calUrl, thumbUrl });
+    }
+    return out;
+  };
+
+  const processSwatch = async (url) => {
+    const src = H(url, 2688);
+    try {
+      const img = await loadImg(src);
+      const sc = img.naturalWidth / 2688;
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 380 * sc, 560 * sc, 700 * sc, 700 * sc, 0, 0, 240, 240);
+      return await toBlobUrl(c, 'image/webp', 0.9);
+    } catch (_) {
+      return src;
+    }
+  };
+
+  /* DOM refs */
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+
+  const appEl = $('#app');
+  const darkEl = $('#dark');
+  const darkHd = $('#darkHd');
+  const lightEl = $('#light');
+  const lightHd = $('#lightHd');
+  const worldEl = $('#world');
+  const layersEl = $('#layers');
+  const rimboxEl = $('#rimbox');
+  const tickerEl = $('#ticker');
+  const trackEl = $('#track');
+  const arrowEl = $('#arrow');
+  const wheelCardsEl = $('#wheelCards');
+  const interiorEl = $('#interior');
+  const frameEl = $('#frame');
+  const matCardsEl = $('#matCards');
+  const topboxEl = $('#topbox');
+  const specsEl = $('#specs');
+
+  /* State */
+  let step = 0; // 0 Colours, 1 Wheels, 2 Interior, 3 Finish
+  let paintIdx = 0;
+  let wheelIdx = 0;
+  let matIdx = 0;
+  let matFraming = 0; // 0 = full, 1 = close-up A, 2 = close-up B
+  let tickerPos = 0;
+  let zoom = 0;
+  let push = 0;
+  let summarySlide = 0;
+  let rimAngle = 0;
+  let landingSpinId = 0;
+
+  let wheelAssets = [];
+  let swatchUrls = [];
+  let paintLayerEls = [];
+  let slotEls = [];
+  let tickerItems = [];
+  let wheelCardEls = [];
+  let shotEls = [];
+  let matCardEls = [];
+  let topImgEls = [];
+
+  /* Layout geometry (§5) */
+  let L = {};
+  const computeLayout = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mob = vw <= 600;
+    const tab = vw <= 1100;
+    const hdr = darkHd.getBoundingClientRect().bottom || 100;
+
+    const avail = (mob ? 0.36 : tab ? 0.34 : 0.42) * vh;
+    const rawW = (mob ? 0.94 : tab ? 0.8 : 0.55) * vw;
+    const carW = Math.min(rawW, (avail * 3296) / 961);
+    const k = carW / 3296;
+    const boxW = 3840 * k;
+    const boxH = 2160 * k;
+    const cy = mob ? hdr + 0.38 * (vh - hdr) : tab ? hdr + 0.43 * (vh - hdr) : 0.46 * vh;
+    const boxLeft = vw / 2 - 1878 * k;
+    const boxTop = cy - 1104 * k;
+
+    const oy = boxTop + 1601 * k;
+    const hubX = boxLeft + 2920 * k;
+    const hubY = boxTop + 1333 * k;
+    const target = (tab ? 0.5 : 0.36) * vw;
+    const ox = (2.23 * hubX - target) / 1.23;
+
+    const spacing = mob ? 130 : 242;
+    const rawTickerTop = mob
+      ? oy + 60
+      : tab
+      ? oy + 70
+      : vh * 0.57 + Math.max(0, oy - vh * 0.57) + 40;
+    const tickerTop = Math.min(rawTickerTop, vh - (mob ? 110 : 130));
+
+    // Summary layout
+    const lhdr = lightHd.getBoundingClientRect().bottom || hdr;
+    const sumCarW = mob
+      ? 0.86 * vw
+      : tab
+      ? Math.min(0.7 * vw, vh - lhdr)
+      : 0.41 * vw;
+    const topBoxW = sumCarW / ((2476 - 208) / 2688);
+    const topBoxH = (topBoxW * 1131) / 2000;
+    const sumCx = tab ? vw / 2 : 0.305 * vw;
+    const sumCy = mob
+      ? lhdr + 0.2 * (vh - lhdr) + 10
+      : tab
+      ? lhdr + 0.24 * (vh - lhdr) + 10
+      : 0.56 * vh;
+    const topLeft = sumCx - topBoxW * ((208 + 2476) / 2 / 2688);
+    const topTop = sumCy - topBoxH / 2;
+
+    L = {
+      vw, vh, mob, tab, hdr, lhdr, k, boxW, boxH, boxLeft, boxTop, cy, oy, ox,
+      hubX, hubY, spacing, tickerTop, sumCarW, topBoxW, topBoxH, topLeft, topTop, sumCy,
+    };
+
+    // Apply car box to paint layers & rimbox
+    const setBox = (el) => {
+      el.style.left = `${boxLeft}px`;
+      el.style.top = `${boxTop}px`;
+      el.style.width = `${boxW}px`;
+      el.style.height = `${boxH}px`;
+    };
+    paintLayerEls.forEach((pl) => setBox(pl.firstElementChild));
+    setBox(rimboxEl);
+
+    // Ticker
+    tickerEl.style.top = `${tickerTop}px`;
+    tickerItems.forEach((el, i) => {
+      el.style.left = `${i * spacing}px`;
+    });
+    updateTicker();
+
+    // Wheel cards desktop position
+    if (!tab) {
+      wheelCardsEl.style.right = '40px';
+      wheelCardsEl.style.left = 'auto';
+      wheelCardsEl.style.bottom = 'auto';
+      wheelCardsEl.style.top = `${Math.max(hdr + 20, 0.5 * vh - 176)}px`;
+    } else {
+      wheelCardsEl.style.top = '';
+      wheelCardsEl.style.left = '';
+      wheelCardsEl.style.right = '';
+      wheelCardsEl.style.bottom = '';
+    }
+
+    // Summary box & specs
+    updateSummaryCar();
+    if (!tab) {
+      specsEl.style.width = `${0.37 * vw}px`;
+      specsEl.style.right = `${0.038 * vw}px`;
+      specsEl.style.left = 'auto';
+      specsEl.style.top = `${sumCy}px`;
+      specsEl.style.transform = 'translateY(-50%)';
+    } else {
+      const sw = Math.min(640, vw - (mob ? 32 : 56));
+      specsEl.style.width = `${sw}px`;
+      specsEl.style.left = `${(vw - sw) / 2}px`;
+      specsEl.style.right = 'auto';
+      specsEl.style.top = `${topTop + topBoxH + (mob ? 18 : 26)}px`;
+      specsEl.style.transform = 'none';
+    }
+
+    applyCamera();
+    positionPill($('#darkTabs'), $('#darkPill'), step);
+    positionPill($('#lightTabs'), $('#lightPill'), 3);
+  };
+
+  const applyCamera = () => {
+    const s = 1 + 1.23 * zoom + push;
+    worldEl.style.transform = `translate(${L.ox}px,${L.oy}px) scale(${s}) translate(${-L.ox}px,${-L.oy}px)`;
+  };
+
+  const getLiveHub = () => {
+    const s = 1 + 1.23 * zoom + push;
+    return {
+      x: L.ox + (L.hubX - L.ox) * s,
+      y: L.oy + (L.hubY - L.oy) * s,
+      rimR: 220 * L.k * s,
+    };
+  };
+
+  const updateTicker = () => {
+    trackEl.style.transform = `translate3d(${L.vw / 2 - tickerPos * L.spacing}px, 0, 0)`;
+    tickerItems.forEach((el, i) => {
+      const d = Math.min(1, Math.abs(i - tickerPos));
+      el.style.opacity = (1 - 0.62 * d).toFixed(3);
+      el.style.transform = `scale(${(1 - 0.14 * d).toFixed(4)})`;
+      el.classList.toggle('active', d < 0.35);
+    });
+  };
+
+  const updateSummaryCar = () => {
+    topboxEl.style.left = `${L.topLeft - summarySlide}px`;
+    topboxEl.style.top = `${L.topTop}px`;
+    topboxEl.style.width = `${L.topBoxW}px`;
+    topboxEl.style.height = `${L.topBoxH}px`;
+  };
+
+  const positionPill = (bar, pill, stepIndex) => {
+    const btn = bar.querySelector(`button[data-step="${stepIndex}"]`);
+    if (!btn) return;
+    pill.style.left = `${btn.offsetLeft}px`;
+    pill.style.width = `${btn.offsetWidth}px`;
+  };
+
+  const slidePill = (bar, pill, fromStep, toStep, durMs = 600, delayMs = 0) => {
+    const a = bar.querySelector(`button[data-step="${fromStep}"]`);
+    const b = bar.querySelector(`button[data-step="${toStep}"]`);
+    if (!a || !b) return Promise.resolve();
+    const x0 = a.offsetLeft, w0 = a.offsetWidth;
+    const x1 = b.offsetLeft, w1 = b.offsetWidth;
+    $$('button[data-step]', bar).forEach((el) => el.classList.toggle('on', +el.dataset.step === toStep));
+    return tween(durMs, (e) => {
+      pill.style.left = `${x0 + (x1 - x0) * e}px`;
+      pill.style.width = `${w0 + (w1 - w0) * e}px`;
+    }, outCubic, delayMs);
+  };
+
+  /* Arrow cursor loop (§6) */
+  let ptrX = window.innerWidth * 0.65;
+  let ptrY = window.innerHeight * 0.5;
+  let curX = ptrX, curY = ptrY, curRot = 0, curVis = 0, arrowGhost = 1;
+  let ptrInside = false;
+
+  window.addEventListener('pointermove', (e) => {
+    ptrX = e.clientX;
+    ptrY = e.clientY;
+    ptrInside = true;
+  });
+  window.addEventListener('pointerleave', () => { ptrInside = false; });
+
+  const arrowLoop = () => {
+    const wantVis = step === 0 && !L.mob && ptrInside ? 1 : 0;
+    const targetRot = ptrX < window.innerWidth / 2 ? 180 : 0;
+    curX += (ptrX + 16 - curX) * 0.22;
+    curY += (ptrY + 14 - curY) * 0.22;
+    curRot += (targetRot - curRot) * 0.18;
+    curVis += (wantVis - curVis) * 0.12;
+    arrowEl.style.transform = `translate3d(${curX.toFixed(1)}px,${curY.toFixed(1)}px,0) translate(-50%,-50%) rotate(${curRot.toFixed(1)}deg)`;
+    arrowEl.style.opacity = (curVis * arrowGhost).toFixed(3);
+    requestAnimationFrame(arrowLoop);
+  };
+
+  /* Wheel helpers */
+  const setRimAngle = (wIdx, deg) => {
+    slotEls.forEach((slot) => {
+      const rim = slot.querySelector(`.rs[data-w="${wIdx}"] .rim`);
+      if (rim) rim.style.transform = `rotate(${deg}deg)`;
+    });
+  };
+
+  const stopLandingSpin = () => { landingSpinId++; };
+
+  const startLandingSpin = (wIdx) => {
+    const id = ++landingSpinId;
+    const start = performance.now();
+    const tick = (now) => {
+      if (id !== landingSpinId) return;
+      const t = (now - start) / 1000;
+      if (t >= 3.2) {
+        rimAngle = -152.3;
+        setRimAngle(wIdx, rimAngle);
+        return;
+      }
+      const deg = t < 0.3
+        ? (95 * t * t) / 0.6
+        : 14.25 + 95 * (t - 0.3) - (95 * (t - 0.3) * (t - 0.3)) / 5.8;
+      rimAngle = -deg;
+      setRimAngle(wIdx, rimAngle);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  /* Summary render */
+  const renderSummary = () => {
+    topImgEls.forEach((im, i) => im.classList.toggle('on', i === paintIdx));
+    $('#sumColName').textContent = PAINTS[paintIdx].name;
+    $('#sumColDot').style.background = PAINTS[paintIdx].dot;
+    $('#sumWheelName').textContent = WHEELS[wheelIdx].name;
+    $('#sumWheelImg').src = wheelAssets[wheelIdx].thumbUrl;
+    $('#sumMatName').textContent = `${MATS[matIdx].l1} · ${MATS[matIdx].l2}`;
+    const sw = $$('#sumMatSwatch span');
+    sw.forEach((s) => (s.style.backgroundImage = `url("${swatchUrls[matIdx]}")`));
+  };
+
+  const setShotFraming = (f) => {
+    matFraming = f;
+    shotEls.forEach((s) => {
+      const img = s.firstElementChild;
+      if (f === 0) {
+        img.style.transformOrigin = '50% 50%';
+        img.style.transform = 'scale(1)';
+      } else if (f === 1) {
+        img.style.transformOrigin = '28% 38%';
+        img.style.transform = 'scale(1.55)';
+      } else {
+        img.style.transformOrigin = '72% 62%';
+        img.style.transform = 'scale(1.45)';
+      }
+    });
+  };
+
+  /* Request queue (§6) */
+  let busy = false;
+  let queued = null;
+
+  const enqueue = (req) => {
+    if (busy) {
+      queued = req;
+      return;
+    }
+    runReq(req);
+  };
+
+  const runReq = async (req) => {
+    busy = true;
+    try {
+      if (req.type === 'colour') await doColour(req.idx);
+      else if (req.type === 'wheel') await doWheel(req.idx);
+      else if (req.type === 'mat') await doMat(req.idx);
+      else if (req.type === 'step') await doStep(req.to);
+      else if (req.type === 'scroll') await doScrollOption(req.dir);
+    } finally {
+      busy = false;
+      if (queued) {
+        const next = queued;
+        queued = null;
+        runReq(next);
+      }
+    }
+  };
+
+  /* Actions */
+  const doColour = async (nextIdx) => {
+    if (step !== 0 || nextIdx === paintIdx || nextIdx < 0 || nextIdx >= PAINTS.length) return;
+    const prevIdx = paintIdx;
+    const fromPos = tickerPos;
+    paintIdx = nextIdx;
+
+    // Arrow ghost
+    tween(550, (_, raw) => {
+      arrowGhost = 1 - 0.75 * Math.sin(Math.PI * raw);
+    }, (t) => t, 50).then(() => { arrowGhost = 1; });
+
+    // Ticker glide
+    const pTick = tween(620, (e) => {
+      tickerPos = fromPos + (nextIdx - fromPos) * e;
+      updateTicker();
+    }, tickerEase);
+
+    // Circle reveal
+    const newLayer = paintLayerEls[nextIdx];
+    const oldLayer = paintLayerEls[prevIdx];
+    const cx = L.vw / 2;
+    const cy = L.cy;
+    const maxR = Math.max(
+      Math.hypot(cx, cy),
+      Math.hypot(L.vw - cx, cy),
+      Math.hypot(cx, L.vh - cy),
+      Math.hypot(L.vw - cx, L.vh - cy)
+    );
+    const COL_PTS = [[0, 15], [0.25, 64], [0.53, 316]];
+
+    newLayer.style.zIndex = '3';
+    oldLayer.style.zIndex = '2';
+    newLayer.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
+    newLayer.classList.add('show');
+
+    const pRev = tween(530, (_, raw) => {
+      const r = (logInterp(COL_PTS, raw * 0.53) / 316) * maxR;
+      newLayer.style.clipPath = `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)`;
+    }, (t) => t, 100);
+
+    await Promise.all([pTick, pRev]);
+    newLayer.style.clipPath = '';
+    newLayer.style.zIndex = '2';
+    oldLayer.classList.remove('show');
+    oldLayer.style.zIndex = '1';
+  };
+
+  const doWheel = async (nextIdx) => {
+    if (step !== 1 || nextIdx === wheelIdx || nextIdx < 0 || nextIdx >= WHEELS.length) return;
+    stopLandingSpin();
+    const prevIdx = wheelIdx;
+    wheelIdx = nextIdx;
+    wheelCardEls.forEach((c, i) => c.classList.toggle('on', i === nextIdx));
+
+    const hub = getLiveHub();
+    const b = (hub.rimR / 220) / 0.55;
+    const startAng = rimAngle;
+
+    // Dip disc pulse
+    const pDip = tween(360, (_, raw) => {
+      const op = 0.85 * Math.sin(Math.PI * raw);
+      slotEls.forEach((s) => (s.querySelector('.dip').style.opacity = op.toFixed(3)));
+    }, (t) => t, 50);
+
+    // Old rim spin up & fade out
+    const pOld = tween(220, (_, raw) => {
+      const t = raw * 0.22;
+      const ang = startAng - 700 * t * t; // 0.5 * 1400 * t^2
+      const blur = 3.2 * b * raw;
+      const br = 1 - 0.7 * raw;
+      const op = raw < 0.6 ? 1 : 1 - (raw - 0.6) / 0.4;
+      slotEls.forEach((s) => {
+        const rs = s.querySelector(`.rs[data-w="${prevIdx}"]`);
+        const rim = rs.querySelector('.rim');
+        rs.style.opacity = op.toFixed(3);
+        rim.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+        rim.style.filter = `blur(${blur.toFixed(2)}px) brightness(${br.toFixed(2)})`;
+      });
+    }, (t) => t, 120);
+
+    // New rim decelerate from 210 deg to 0
+    const pNew = tween(300, (_, raw) => {
+      const rem = 1 - raw;
+      const ang = 210 * rem * rem;
+      const blur = 3.2 * b * rem;
+      const br = 0.3 + 0.7 * raw;
+      const op = clamp(raw / 0.25, 0, 1);
+      slotEls.forEach((s) => {
+        const rs = s.querySelector(`.rs[data-w="${nextIdx}"]`);
+        const rim = rs.querySelector('.rim');
+        const cal = rs.querySelector('.cal');
+        rs.style.opacity = op.toFixed(3);
+        rim.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+        rim.style.filter = `blur(${blur.toFixed(2)}px) brightness(${br.toFixed(2)})`;
+        cal.style.filter = `brightness(${br.toFixed(2)})`;
+      });
+    }, (t) => t, 170);
+
+    await Promise.all([pDip, pOld, pNew]);
+    rimAngle = 0;
+    slotEls.forEach((s) => {
+      s.querySelector('.dip').style.opacity = '0';
+      $$('.rs', s).forEach((rs) => {
+        const isOn = +rs.dataset.w === nextIdx;
+        rs.classList.toggle('on', isOn);
+        rs.style.opacity = isOn ? '1' : '0';
+        const rim = rs.querySelector('.rim');
+        const cal = rs.querySelector('.cal');
+        rim.style.filter = '';
+        cal.style.filter = '';
+        rim.style.transform = 'rotate(0deg)';
+      });
+    });
+  };
+
+  const doMat = async (nextIdx) => {
+    if (step !== 2 || nextIdx === matIdx || nextIdx < 0 || nextIdx >= MATS.length) return;
+    const prevIdx = matIdx;
+    matIdx = nextIdx;
+    matCardEls.forEach((c, i) => c.classList.toggle('on', i === nextIdx));
+
+    await wait(130);
+    setShotFraming(matFraming === 1 ? 2 : 1);
+
+    const oldShot = shotEls[prevIdx];
+    const newShot = shotEls[nextIdx];
+    const cx = L.vw / 2;
+    const cy = L.vh / 2;
+    const halfDiag = Math.hypot(L.vw, L.vh) / 2;
+    const MAT_PTS = [
+      [0, 2.6], [0.15, 5], [0.22, 9], [0.3, 14], [0.39, 21], [0.45, 28],
+      [0.54, 40], [0.62, 57], [0.69, 80], [0.77, 130], [0.84, 190], [0.92, 260], [0.99, 350],
+    ];
+
+    newShot.style.zIndex = '3';
+    oldShot.style.zIndex = '2';
+    newShot.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
+    newShot.classList.add('show');
+
+    await tween(990, (_, raw) => {
+      const r = (logInterp(MAT_PTS, raw * 0.99) / 316) * halfDiag;
+      newShot.style.clipPath = `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)`;
+    }, (t) => t, 230);
+
+    newShot.style.clipPath = '';
+    newShot.style.zIndex = '2';
+    oldShot.classList.remove('show');
+    oldShot.style.zIndex = '1';
+  };
+
+  const HUB_PTS = [
+    [0, 9], [0.07, 14], [0.15, 19], [0.22, 25], [0.28, 29],
+    [0.37, 38], [0.43, 62], [0.52, 110], [0.58, 200], [0.65, 330],
+  ];
+
+  const setDarkSceneImmediate = (target) => {
+    stopLandingSpin();
+    zoom = target >= 1 ? 1 : 0;
+    push = target === 2 ? 0.22 : 0;
+    applyCamera();
+
+    tickerEl.style.opacity = target === 0 ? '1' : '0';
+    tickerEl.style.pointerEvents = target === 0 ? 'auto' : 'none';
+    darkEl.classList.toggle('stage-ptr', target === 0);
+
+    wheelCardEls.forEach((c) => {
+      c.style.opacity = target === 1 ? '1' : '0';
+      c.classList.toggle('live', target === 1);
+    });
+
+    if (target === 2) {
+      interiorEl.classList.add('show');
+      interiorEl.style.clipPath = '';
+      frameEl.style.transform = 'scale(1)';
+      setShotFraming(0);
+      shotEls.forEach((s, i) => s.classList.toggle('show', i === matIdx));
+    } else {
+      interiorEl.classList.remove('show');
+      interiorEl.style.clipPath = 'circle(0px at 50% 50%)';
+    }
+
+    matCardEls.forEach((c) => {
+      c.style.opacity = target === 2 ? '1' : '0';
+      c.classList.toggle('live', target === 2);
+    });
+
+    $$('#darkTabs button[data-step]').forEach((b) => b.classList.toggle('on', +b.dataset.step === target));
+    positionPill($('#darkTabs'), $('#darkPill'), target);
+  };
+
+  const doStep = async (to) => {
+    if (to === step || to < 0 || to > 3) return;
+    const from = step;
+
+    // To Finish from any step
+    if (to === 3) {
+      stopLandingSpin();
+      renderSummary();
+      const sSlide = (L.tab ? 0.16 : 0.3125) * L.vw;
+      summarySlide = sSlide;
+      updateSummaryCar();
+
+      const fadeTargets = [$('#sumColDot'), $('#sumWheelImg'), $('#sumMatSwatch')];
+      fadeTargets.forEach((el) => (el.style.opacity = '0'));
+
+      lightEl.classList.add('live');
+      const pPill = slidePill($('#darkTabs'), $('#darkPill'), from, 3, 600, 50);
+      const pWipe = tween(1400, (e) => {
+        lightEl.style.clipPath = `inset(0 0 0 ${(100 * (1 - e)).toFixed(2)}%)`;
+      }, wipeEase);
+      const pCar = tween(1800, (e) => {
+        summarySlide = sSlide * (1 - e);
+        updateSummaryCar();
+      }, outCubic);
+      const pMeta = tween(300, (e) => {
+        fadeTargets.forEach((el) => (el.style.opacity = e.toFixed(3)));
+      }, outCubic, 450);
+
+      await Promise.all([pPill, pWipe, pCar, pMeta]);
+      lightEl.style.clipPath = 'inset(0 0 0 0)';
+      positionPill($('#lightTabs'), $('#lightPill'), 3);
+      step = 3;
+      return;
+    }
+
+    // Back from Finish to Colours / Wheels / Interior
+    if (from === 3) {
+      setDarkSceneImmediate(to);
+      const sSlide = (L.tab ? 0.16 : 0.3125) * L.vw;
+      const slideEls = [worldEl, tickerEl, wheelCardsEl, interiorEl, matCardsEl];
+      slideEls.forEach((el) => (el.style.translate = `${sSlide}px 0`));
+
+      const pPill = slidePill($('#lightTabs'), $('#lightPill'), 3, to, 600, 50);
+      const pWipe = tween(1400, (e) => {
+        lightEl.style.clipPath = `inset(0 ${(100 * e).toFixed(2)}% 0 0)`;
+      }, wipeEase);
+      const pSlide = tween(1800, (e) => {
+        const x = sSlide * (1 - e);
+        slideEls.forEach((el) => (el.style.translate = `${x.toFixed(1)}px 0`));
+      }, outCubic);
+
+      await Promise.all([pPill, pWipe, pSlide]);
+      slideEls.forEach((el) => (el.style.translate = ''));
+      lightEl.classList.remove('live');
+      lightEl.style.clipPath = 'inset(0 0 0 100%)';
+      positionPill($('#lightTabs'), $('#lightPill'), 3);
+      step = to;
+      return;
+    }
+
+    // Colours -> Wheels
+    if (from === 0 && to === 1) {
+      darkEl.classList.remove('stage-ptr');
+      tickerEl.style.pointerEvents = 'none';
+      const pPill = slidePill($('#darkTabs'), $('#darkPill'), 0, 1, 600);
+      const pTick = tween(600, (e) => (tickerEl.style.opacity = (1 - e).toFixed(3)), outCubic);
+      const pZoom = tween(1250, (e) => { zoom = e; applyCamera(); }, inOutQuart, 600);
+      const staggers = [0, 100, 170];
+      const pCards = Promise.all(
+        wheelCardEls.map((c, i) => {
+          c.classList.add('live');
+          return tween(500, (e) => (c.style.opacity = e.toFixed(3)), outCubic, 710 + staggers[i]);
+        })
+      );
+      wait(1580).then(() => {
+        if (step === 1 || busy) startLandingSpin(wheelIdx);
+      });
+      await Promise.all([pPill, pTick, pZoom, pCards]);
+      step = 1;
+      return;
+    }
+
+    // Wheels -> Colours
+    if (from === 1 && to === 0) {
+      stopLandingSpin();
+      const pPill = slidePill($('#darkTabs'), $('#darkPill'), 1, 0, 600);
+      const staggers = [200, 130, 0];
+      const pCards = Promise.all(
+        wheelCardEls.map((c, i) =>
+          tween(450, (e) => (c.style.opacity = (1 - e).toFixed(3)), outCubic, staggers[i]).then(() =>
+            c.classList.remove('live')
+          )
+        )
+      );
+      const pZoom = tween(1250, (e) => { zoom = 1 - e; applyCamera(); }, inOutQuart, 250);
+      await Promise.all([pPill, pCards, pZoom]);
+      tickerEl.style.pointerEvents = 'auto';
+      await tween(600, (e) => (tickerEl.style.opacity = e.toFixed(3)), outCubic);
+      darkEl.classList.add('stage-ptr');
+      step = 0;
+      return;
+    }
+
+    // Wheels -> Interior
+    if (from === 1 && to === 2) {
+      stopLandingSpin();
+      const staggers = [0, 130, 200];
+      const pW = Promise.all(
+        wheelCardEls.map((c, i) =>
+          tween(500, (e) => (c.style.opacity = (1 - e).toFixed(3)), outCubic, staggers[i]).then(() =>
+            c.classList.remove('live')
+          )
+        )
+      );
+      const pPill = slidePill($('#darkTabs'), $('#darkPill'), 1, 2, 600, 100);
+      const pPush = tween(1300, (e) => { push = 0.22 * e; applyCamera(); }, outCubic);
+
+      setShotFraming(0);
+      shotEls.forEach((s, i) => s.classList.toggle('show', i === matIdx));
+      interiorEl.classList.add('show');
+
+      const diag = Math.hypot(L.vw, L.vh);
+      const pDisc = tween(650, (_, raw) => {
+        const hub = getLiveHub();
+        const val = logInterp(HUB_PTS, raw * 0.65);
+        const r = Math.min((val / 25) * hub.rimR, 1.2 * diag);
+        const fScale = Math.pow(Math.max(1, 330 / val), 0.45);
+        interiorEl.style.clipPath = `circle(${r.toFixed(1)}px at ${hub.x.toFixed(1)}px ${hub.y.toFixed(1)}px)`;
+        frameEl.style.transformOrigin = `${hub.x.toFixed(1)}px ${hub.y.toFixed(1)}px`;
+        frameEl.style.transform = `scale(${fScale.toFixed(3)})`;
+      }, (t) => t, 420).then(() => {
+        interiorEl.style.clipPath = '';
+        return tween(200, (e) => {
+          frameEl.style.transform = `scale(${(1.02 - 0.02 * e).toFixed(4)})`;
+        }, outCubic);
+      });
+
+      const pMats = Promise.all(
+        matCardEls.map((c, i) => {
+          c.classList.add('live');
+          return tween(200, (e) => (c.style.opacity = e.toFixed(3)), outCubic, 500 + i * 75);
+        })
+      );
+
+      await Promise.all([pW, pPill, pPush, pDisc, pMats]);
+      frameEl.style.transform = 'scale(1)';
+      step = 2;
+      return;
+    }
+
+    // Interior -> Wheels
+    if (from === 2 && to === 1) {
+      const pPill = slidePill($('#darkTabs'), $('#darkPill'), 2, 1, 600);
+      const pMats = Promise.all(
+        matCardEls.map((c, i) =>
+          tween(200, (e) => (c.style.opacity = (1 - e).toFixed(3)), outCubic, (matCardEls.length - 1 - i) * 60).then(
+            () => c.classList.remove('live')
+          )
+        )
+      );
+      const diag = Math.hypot(L.vw, L.vh);
+      const pDisc = tween(650, (_, raw) => {
+        const hub = getLiveHub();
+        const rev = 1 - raw;
+        const val = logInterp(HUB_PTS, rev * 0.65);
+        const shrink = raw > 0.85 ? 1 - (raw - 0.85) / 0.15 : 1;
+        const r = Math.min((val / 25) * hub.rimR, 1.2 * diag) * shrink;
+        const fScale = Math.pow(Math.max(1, 330 / val), 0.45);
+        interiorEl.style.clipPath = `circle(${r.toFixed(1)}px at ${hub.x.toFixed(1)}px ${hub.y.toFixed(1)}px)`;
+        frameEl.style.transformOrigin = `${hub.x.toFixed(1)}px ${hub.y.toFixed(1)}px`;
+        frameEl.style.transform = `scale(${fScale.toFixed(3)})`;
+      }, (t) => t, 80).then(() => {
+        interiorEl.classList.remove('show');
+        interiorEl.style.clipPath = 'circle(0px at 50% 50%)';
+      });
+      const pPush = tween(1100, (e) => { push = 0.22 * (1 - e); applyCamera(); }, inOutCubic, 300);
+      const pW = Promise.all(
+        wheelCardEls.map((c, i) => {
+          c.classList.add('live');
+          return tween(450, (e) => (c.style.opacity = e.toFixed(3)), outCubic, 650 + i * 90);
+        })
+      );
+      await Promise.all([pPill, pMats, pDisc, pPush, pW]);
+      step = 1;
+      return;
+    }
+
+    // Direct jump Colours <-> Interior (2-hop cleanly)
+    if (from === 0 && to === 2) {
+      await doStep(1);
+      await doStep(2);
+    } else if (from === 2 && to === 0) {
+      await doStep(1);
+      await doStep(0);
+    }
+  };
+
+  const doScrollOption = async (dir) => {
+    if (step === 0) await doColour(paintIdx + dir);
+    else if (step === 1) await doWheel(wheelIdx + dir);
+    else if (step === 2) await doMat(matIdx + dir);
+  };
+
+  /* Build DOM */
+  const buildDOM = (sideUrls) => {
+    // Paint layers
+    PAINTS.forEach((p, i) => {
+      const layer = document.createElement('div');
+      layer.className = 'paint-layer' + (i === 0 ? ' show' : '');
+      layer.style.background = p.tone;
+      layer.style.zIndex = i === 0 ? '2' : '1';
+      layer.innerHTML = `<div class="carbox"><img src="${sideUrls[i]}" alt="${p.name}" /></div>`;
+      layersEl.appendChild(layer);
+      paintLayerEls.push(layer);
+    });
+
+    // Rim slots (rear & front)
+    const discR = (220 * 340) / 322;
+    const hubs = [
+      { left: (903 / 3840) * 100, top: (1333 / 2160) * 100 },
+      { left: (2920 / 3840) * 100, top: (1333 / 2160) * 100 },
+    ];
+    const wPct = ((2 * discR) / 3840) * 100;
+    const hPct = ((2 * discR) / 2160) * 100;
+
+    hubs.forEach((h) => {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.style.left = `${h.left}%`;
+      slot.style.top = `${h.top}%`;
+      slot.style.width = `${wPct}%`;
+      slot.style.height = `${hPct}%`;
+      let inner = '<div class="dip"></div>';
+      WHEELS.forEach((_, wi) => {
+        inner += `
+          <div class="rs${wi === 0 ? ' on' : ''}" data-w="${wi}">
+            <img class="rim" src="${wheelAssets[wi].rimUrl}" alt="" />
+            <img class="cal" src="${wheelAssets[wi].calUrl}" alt="" />
+          </div>
+        `;
+      });
+      slot.innerHTML = inner;
+      rimboxEl.appendChild(slot);
+      slotEls.push(slot);
+    });
+
+    // Ticker items
+    PAINTS.forEach((p, i) => {
+      const el = document.createElement('div');
+      el.className = 'tk' + (i === 0 ? ' active' : '');
+      el.innerHTML = `
+        <span class="num">0${i + 1}</span>
+        <span class="lbl">${p.name}</span>
+        <span class="dot" style="background:${p.dot}"></span>
+        ${i < PAINTS.length - 1 ? '<span class="sep"></span>' : ''}
+      `;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enqueue({ type: 'colour', idx: i });
+      });
+      trackEl.appendChild(el);
+      tickerItems.push(el);
+    });
+
+    // Wheel cards
+    WHEELS.forEach((w, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wc' + (i === 0 ? ' on' : '');
+      b.innerHTML = `
+        <div class="w-meta">
+          <div class="w-title"><span class="w-num">${w.num}</span><span>${w.name}</span></div>
+          <div class="w-sub">${w.sub}</div>
+        </div>
+        <img class="w-thumb" src="${wheelAssets[i].thumbUrl}" alt="${w.name}" />
+      `;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enqueue({ type: 'wheel', idx: i });
+      });
+      wheelCardsEl.appendChild(b);
+      wheelCardEls.push(b);
+    });
+
+    // Interior shots & material cards
+    MATS.forEach((m, i) => {
+      const shot = document.createElement('div');
+      shot.className = 'shot' + (i === 0 ? ' show' : '');
+      shot.innerHTML = `<img src="${H(m.url, 2688)}" alt="${m.l1}" />`;
+      frameEl.appendChild(shot);
+      shotEls.push(shot);
+
+      const mc = document.createElement('button');
+      mc.type = 'button';
+      mc.className = 'mc' + (i === 0 ? ' on' : '');
+      mc.innerHTML = `
+        <div class="m-title">
+          <span class="m-num">${m.num}</span>${m.l1}
+          <span class="m-sub">${m.l2}</span>
+        </div>
+        <div class="swatch">
+          <span style="background-image:url('${swatchUrls[i]}')"></span>
+          <span style="background-image:url('${swatchUrls[i]}')"></span>
+        </div>
+      `;
+      mc.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enqueue({ type: 'mat', idx: i });
+      });
+      matCardsEl.appendChild(mc);
+      matCardEls.push(mc);
+    });
+
+    // Top views
+    PAINTS.forEach((p, i) => {
+      const im = document.createElement('img');
+      im.src = H(p.top, 2000);
+      im.alt = p.name;
+      if (i === 0) im.className = 'on';
+      topboxEl.appendChild(im);
+      topImgEls.push(im);
+    });
+  };
+
+  /* Bind interactions (§6) */
+  const bindEvents = () => {
+    $$('#darkTabs button[data-step], #lightTabs button[data-step]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enqueue({ type: 'step', to: +b.dataset.step });
+      });
+    });
+
+    $('#nextBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      enqueue({ type: 'step', to: Math.min(3, step + 1) });
+    });
+
+    $('#checkoutBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      btn.querySelector('span').textContent = 'Reserved ✓';
+      setTimeout(() => (btn.querySelector('span').textContent = 'Checkout'), 2000);
+    });
+
+    // Stage click in Colours step
+    darkEl.addEventListener('click', (e) => {
+      if (step !== 0) return;
+      if (e.target.closest('header, #ticker, button')) return;
+      const dir = e.clientX < window.innerWidth / 2 ? -1 : 1;
+      enqueue({ type: 'colour', idx: paintIdx + dir });
+    });
+
+    // Wheel gesture (§6)
+    let lastWheelTime = 0;
+    let gestureStart = 0;
+    let lastDir = 0;
+    let lastMag = 0;
+    let lastStepTime = 0;
+    let deferredTimer = null;
+
+    const triggerScroll = (dir) => {
+      const now = performance.now();
+      const waitMs = 1100 - (now - lastStepTime);
+      if (waitMs <= 0) {
+        lastStepTime = now;
+        enqueue({ type: 'scroll', dir });
+      } else {
+        clearTimeout(deferredTimer);
+        deferredTimer = setTimeout(() => {
+          lastStepTime = performance.now();
+          enqueue({ type: 'scroll', dir });
+        }, waitMs);
+      }
+    };
+
+    window.addEventListener('wheel', (e) => {
+      if (step === 3 && L.tab) return;
+      if (e.target.closest('#matCards')) return;
+      e.preventDefault();
+      const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const mag = Math.abs(dy);
+      if (mag < 2) return;
+      const dir = dy > 0 ? 1 : -1;
+      const now = performance.now();
+
+      const quiet = now - lastWheelTime > 180;
+      const dirChange = dir !== lastDir;
+      const spike = mag >= 12 && mag >= lastMag * 1.6 && now - gestureStart >= 250;
+
+      lastWheelTime = now;
+      lastDir = dir;
+      lastMag = mag;
+
+      if (quiet || dirChange || spike) {
+        gestureStart = now;
+        triggerScroll(dir);
+      }
+    }, { passive: false });
+
+    // Touch swipe (§6)
+    let touchStart = null;
+    window.addEventListener('touchstart', (e) => {
+      if (step === 3 && L.tab) return;
+      if (e.target.closest('#matCards, button, header')) return;
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (!touchStart) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x;
+      const dy = t.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dy) >= 50 && Math.abs(dy) > 1.2 * Math.abs(dx)) {
+        triggerScroll(dy < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Keyboard (§6)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        enqueue({ type: 'scroll', dir: 1 });
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        enqueue({ type: 'scroll', dir: -1 });
+      } else if (step === 0 && e.key === 'ArrowRight') {
+        enqueue({ type: 'colour', idx: paintIdx + 1 });
+      } else if (step === 0 && e.key === 'ArrowLeft') {
+        enqueue({ type: 'colour', idx: paintIdx - 1 });
+      }
+    });
+
+    window.addEventListener('resize', computeLayout);
+  };
+
+  /* Boot */
+  const boot = async () => {
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const [sideUrls, wheels, swatches] = await Promise.all([
+      Promise.all(PAINTS.map((p) => processSide(p.side))),
+      processWheels(),
+      Promise.all(MATS.map((m) => processSwatch(m.url))),
+    ]);
+    wheelAssets = wheels;
+    swatchUrls = swatches;
+
+    buildDOM(sideUrls);
+    renderSummary();
+    bindEvents();
+    computeLayout();
+
+    const imgs = $$('img');
+    await Promise.race([
+      Promise.all([fontsReady, ...imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))]),
+      wait(3500),
+    ]);
+
+    computeLayout();
+    requestAnimationFrame(arrowLoop);
+    appEl.classList.add('ready');
+  };
+
+  boot().catch(() => {
+    appEl.classList.add('ready');
+  });
+})();
+</script>
+</body>
+</html>

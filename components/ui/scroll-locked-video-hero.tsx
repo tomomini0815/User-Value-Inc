@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward, Sparkles, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 type Track = {
   id: string;
@@ -57,6 +57,7 @@ const tracks: Track[] = [
 ];
 
 const VIDEO = '/hero-video.mp4';
+const AUTO_ADVANCE_MS = 5000;
 
 import { PageId } from '../../types';
 
@@ -68,15 +69,30 @@ interface MusicHeroProps {
 const MusicHero: React.FC<MusicHeroProps> = ({ onNavigate }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
 
   const selectTrack = (index: number) => setActive((index + tracks.length) % tracks.length);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      setActive((prev) => (prev + 1) % tracks.length);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, playing]);
+
   const togglePlayback = () => {
+    const nextPlaying = !playing;
+    setPlaying(nextPlaying);
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) { void video.play(); setPlaying(true); }
-    else { video.pause(); setPlaying(false); }
+    if (nextPlaying) {
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
   };
   const handleContact = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -131,8 +147,6 @@ const MusicHero: React.FC<MusicHeroProps> = ({ onNavigate }) => {
               loop
               muted
               playsInline
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
               className="h-full w-full object-cover opacity-90 transition-opacity duration-700"
             />
             {/* Soft gradient vignettes for readability */}
@@ -143,10 +157,10 @@ const MusicHero: React.FC<MusicHeroProps> = ({ onNavigate }) => {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
+                  transition={{ duration: prefersReducedMotion ? 0.15 : 0.35, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {/* くりぬき文字による大迫力＆プロ仕様のステップヘッダー */}
                   <div className="flex items-baseline gap-3 sm:gap-4 mb-2">
@@ -257,9 +271,25 @@ const MusicHero: React.FC<MusicHeroProps> = ({ onNavigate }) => {
                     </div>
 
                     {selected && (
-                      <p className="relative z-10 mt-1.5 pl-[3.25rem] text-xs sm:text-sm text-cyan-100/90 font-sans leading-relaxed">
-                        {track.desc}
-                      </p>
+                      <>
+                        <p className="relative z-10 mt-1.5 pl-[3.25rem] text-xs sm:text-sm text-cyan-100/90 font-sans leading-relaxed">
+                          {track.desc}
+                        </p>
+                        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-cyan-500/15 overflow-hidden pointer-events-none">
+                          <motion.div
+                            key={`${track.id}-${playing ? 'play' : 'pause'}`}
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: playing ? 1 : 0 }}
+                            transition={
+                              playing
+                                ? { duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }
+                                : { duration: 0.2 }
+                            }
+                            style={{ transformOrigin: '0% 50%' }}
+                            className="h-full w-full bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400"
+                          />
+                        </div>
+                      </>
                     )}
                   </button>
                 );
@@ -278,7 +308,7 @@ const MusicHero: React.FC<MusicHeroProps> = ({ onNavigate }) => {
               </button>
               <button
                 onClick={togglePlayback}
-                aria-label={playing ? '動画を一時停止' : '動画を再生'}
+                aria-label={playing ? '自動再生を一時停止' : '自動再生を再開'}
                 className="rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 p-3 text-black shadow-[0_0_20px_rgba(56,189,248,0.5)] transition hover:scale-110 hover:shadow-[0_0_30px_rgba(56,189,248,0.8)]"
               >
                 {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}

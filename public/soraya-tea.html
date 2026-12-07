@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sora-ya Tea — 空屋茶房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=%E7%A9%BA%E5%B1%8B%E8%8C%B6%E6%88%BF&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EFE8DC;
+  --sheet: #F5F0E7;
+  --ink: #1A1612;
+  --muted: #74695C;
+  --cobalt: #7A4A26;
+  --rule: rgba(26, 22, 18, .9);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --H: min(37vh, 25vw);
+  --sans: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (pointer: fine) {
+  html, body, button, a {
+    cursor: none !important;
+  }
+}
+
+a { color: inherit; text-decoration: none; }
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  appearance: none;
+}
+
+/* Label system */
+.lbl {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 21px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+}
+
+/* Paper grain overlay (z-index 40: above shelf & caption, under detail sheet) */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* 1. Top bar */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 84px;
+  padding: 0 32px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 25;
+}
+.topbar-left { justify-self: start; }
+.topbar-right { justify-self: end; }
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--cobalt);
+  line-height: 1;
+}
+.logo-jp {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: .04em;
+  padding-left: .04em;
+}
+.logo-en {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: .34em;
+  padding-left: .34em;
+}
+
+/* 2. Tabs */
+.tabs {
+  position: fixed;
+  left: 50%;
+  top: calc(50% - var(--H) / 2 - 86px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 25;
+}
+.tab-ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 23px;
+  background: var(--cobalt);
+  z-index: 0;
+  pointer-events: none;
+  transition: transform .6s var(--ease), width .6s var(--ease);
+  will-change: transform, width;
+}
+.tab {
+  position: relative;
+  z-index: 1;
+  height: 23px;
+  padding: 0 11px;
+  border: 1px solid var(--rule);
+  margin-left: -1px;
+  color: var(--ink);
+  transition: color .45s var(--ease);
+}
+.tab:first-of-type { margin-left: 0; }
+.tab.on { color: #fff; }
+
+/* 3. Shelf (3D stage) */
+.shelf {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--H) / 2 - 40px);
+  height: calc(var(--H) + 80px);
+  perspective: 2200px;
+  perspective-origin: 50% 50%;
+  touch-action: pan-y;
+  z-index: 10;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.tape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.face {
+  position: absolute;
+  top: calc(var(--H) / -2);
+  height: var(--H);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-repeat: no-repeat;
+}
+.face.fx {
+  width: calc(var(--ws) * 0.1317 + 1.5px);
+  left: calc((var(--ws) * 0.1317 + 1.5px) / -2);
+  filter: brightness(calc(1 - var(--shade, 0)));
+  will-change: filter;
+}
+.face.cv {
+  visibility: hidden;
+  width: var(--d);
+  left: calc(var(--d) / -2);
+  transform: rotateY(180deg) translateZ(calc(var(--ws) / 2));
+  pointer-events: none;
+}
+.face.sp {
+  display: none;
+}
+
+/* Soft floor shadow under open tin */
+.tin-shadow {
+  position: absolute;
+  left: calc(var(--ws) * -0.58);
+  top: calc(var(--H) * 0.45);
+  width: calc(var(--ws) * 1.16);
+  height: calc(var(--ws) * 0.28);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(26, 22, 18, .26), rgba(26, 22, 18, .08) 55%, rgba(26, 22, 18, 0));
+  transform: rotateX(82deg);
+  pointer-events: none;
+}
+
+/* 4. Play ring */
+.play-ring {
+  position: fixed;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  margin-top: -21px;
+  border-radius: 50%;
+  border: 1px solid var(--cobalt);
+  color: var(--cobalt);
+  background: rgba(239, 232, 220, .75);
+  display: grid;
+  place-items: center;
+  z-index: 26;
+  transform: scale(0);
+  will-change: transform;
+}
+.play-ring svg {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+  display: block;
+}
+
+/* 5. Caption */
+.caption {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + var(--H) / 2 + 30px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+  z-index: 20;
+}
+.cap-mask {
+  position: relative;
+  overflow: hidden;
+  width: min(92vw, 760px);
+  text-align: center;
+}
+.cap-mask > span {
+  display: block;
+  width: 100%;
+  will-change: transform;
+}
+.cap-mask > span.over {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cap-name {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 1.12;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.cap-sub {
+  color: var(--cobalt);
+  font-weight: 500;
+}
+.cap-third {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: var(--ink);
+}
+
+/* 6. Arrows */
+.arrow-btn {
+  position: fixed;
+  top: calc(50% + var(--H) / 2 + 40px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  z-index: 25;
+}
+.arrow-prev { left: 20px; }
+.arrow-next { right: 20px; }
+.arrow-btn svg {
+  width: 18px;
+  height: 10px;
+  display: block;
+}
+
+/* 7. Footer */
+.footer {
+  position: fixed;
+  left: 32px;
+  right: 32px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 25;
+}
+
+/* 8. Custom cursor */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+@media (pointer: fine) {
+  .cursor { display: block; }
+}
+.cur-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  transform: scale(1);
+  transition: transform .5s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease);
+}
+.cur-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(1);
+  transition: transform .4s var(--ease);
+}
+.cur-lbl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.25;
+  letter-spacing: .1em;
+  color: #fff;
+  text-align: center;
+  transform: scale(0);
+  transition: transform .45s var(--ease);
+}
+.cursor.spine .cur-ring { transform: scale(.72); }
+.cursor.btn .cur-ring { transform: scale(.55); }
+.cursor.btn .cur-dot { transform: scale(0); }
+.cursor.open .cur-ring {
+  transform: scale(1.75);
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+}
+.cursor.open .cur-dot { transform: scale(0); }
+.cursor.open .cur-lbl { transform: scale(1); }
+
+/* Detail sheet */
+.detail {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--sheet);
+  visibility: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  will-change: clip-path, transform;
+}
+.detail-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.detail-close {
+  position: absolute;
+  top: 31px;
+  left: 32px;
+  z-index: 6;
+}
+.detail-grid {
+  width: 100%;
+  height: 100%;
+  padding: 110px 6vw 56px 7vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  align-items: center;
+}
+.detail-copy {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.d-mask {
+  overflow: hidden;
+}
+.d-line {
+  display: block;
+  will-change: transform;
+}
+.d-sub {
+  color: var(--cobalt);
+}
+.d-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(44px, 5.4vw, 84px);
+  line-height: 1;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.d-meta {
+  color: var(--muted);
+}
+.d-desc {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 42ch;
+  color: var(--ink);
+}
+.d-credit {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--muted);
+}
+.d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.d-cart {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--cobalt);
+  color: var(--cobalt);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .3s var(--ease), color .3s var(--ease);
+}
+.d-cart:hover {
+  background: var(--cobalt);
+  color: #fff;
+}
+.d-view-cart {
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .3s var(--ease), color .3s var(--ease);
+}
+.d-view-cart:hover {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.topbar-right-wrap {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cart-trigger {
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.cart-trigger.has-items {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+.detail-cart-btn {
+  position: absolute;
+  top: 31px;
+  right: 32px;
+  z-index: 6;
+}
+
+/* Cart page */
+.cart-page {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--sheet);
+  visibility: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  will-change: clip-path;
+}
+.cart-top {
+  position: sticky;
+  top: 0;
+  height: 84px;
+  padding: 0 32px;
+  background: var(--sheet);
+  border-bottom: 1px solid rgba(26, 22, 18, .14);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 5;
+}
+.cart-top-left { justify-self: start; }
+.cart-top-right { justify-self: end; color: var(--muted); }
+
+.cart-body {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 32px 72px;
+}
+.cart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 32px;
+}
+.cart-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: start;
+}
+.cart-items {
+  display: flex;
+  flex-direction: column;
+}
+.cart-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(26, 22, 18, .16);
+}
+.cart-thumb {
+  width: 58px;
+  height: 148px;
+  background-repeat: no-repeat;
+  background-color: var(--paper);
+}
+.cart-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cart-sub { color: var(--cobalt); }
+.cart-name {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.cart-meta { color: var(--muted); }
+.cart-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.qty-box {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  height: 28px;
+}
+.qty-btn {
+  width: 28px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.qty-btn:hover { background: rgba(26, 22, 18, .08); }
+.qty-val {
+  min-width: 28px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cart-remove {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cart-remove:hover { color: var(--ink); }
+.cart-line-price {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cart-summary {
+  border: 1px solid var(--rule);
+  padding: 24px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cart-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+}
+.cart-sum-row.total {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 22px;
+}
+.cart-ship-note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.cart-checkout {
+  height: 46px;
+  width: 100%;
+  background: var(--cobalt);
+  color: #fff;
+  border: 1px solid var(--cobalt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .3s var(--ease), border-color .3s var(--ease);
+}
+.cart-checkout:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.cart-empty,
+.cart-done {
+  padding: 72px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.cart-empty h3,
+.cart-done h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.15;
+}
+.cart-empty p,
+.cart-done p {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 44ch;
+  line-height: 1.6;
+}
+.cart-order-id {
+  color: var(--cobalt);
+}
+
+.detail-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.detail-svg {
+  height: min(74vh, 740px);
+  width: calc(min(74vh, 740px) * 474 / 1247);
+  max-width: 100%;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Probe for --H */
+#hProbe {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  width: 1px;
+  height: var(--H);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Responsive (<= 767px) */
+@media (max-width: 767px) {
+  :root {
+    --H: min(50vw, 33svh);
+  }
+  .topbar {
+    height: 64px;
+    padding: 0 16px;
+  }
+  .topbar-blends { display: none; }
+  .detail-cart-btn {
+    top: 21px;
+    right: 16px;
+  }
+  .cart-top {
+    height: 64px;
+    padding: 0 16px;
+  }
+  .cart-body {
+    padding: 28px 18px 56px;
+  }
+  .cart-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .cart-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+  .cart-thumb {
+    width: 46px;
+    height: 118px;
+  }
+  .cart-name { font-size: 20px; }
+  .logo-jp { font-size: 17px; }
+  .logo-en { font-size: 7.5px; }
+  .lbl { font-size: 9px; }
+  .tabs {
+    top: calc(50% - var(--H) / 2 - 70px);
+  }
+  .tab {
+    padding: 0 7px;
+    font-size: 9px;
+  }
+  .cap-name { font-size: 24px; }
+  .arrow-prev { left: 6px; }
+  .arrow-next { right: 6px; }
+  .footer {
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+  }
+  .detail {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .detail-top { height: 64px; }
+  .detail-close {
+    top: 21px;
+    left: 16px;
+  }
+  .detail-grid {
+    height: auto;
+    min-height: 100%;
+    grid-template-columns: 1fr;
+    padding: 84px 22px 40px;
+    gap: 24px;
+    align-items: start;
+  }
+  .detail-art {
+    order: -1;
+    height: auto;
+  }
+  .detail-svg {
+    height: 46svh;
+    width: calc(46svh * 474 / 1247);
+  }
+  .d-title { font-size: 42px; }
+  .d-desc { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div id="hProbe" aria-hidden="true"></div>
+
+<!-- 1. Top bar -->
+<header class="topbar">
+  <a href="#top" class="lbl box topbar-left" id="backLink">BACK / 戻る</a>
+  <div class="logo" aria-label="空屋茶房 SORA-YA TEA">
+    <span class="logo-jp">空屋茶房</span>
+    <span class="logo-en">SORA-YA TEA</span>
+  </div>
+  <div class="topbar-right-wrap">
+    <span class="lbl topbar-blends">BLENDS 春夏秋冬</span>
+    <button type="button" class="lbl box cart-trigger" data-open-cart aria-label="Open cart">CART / カート (0)</button>
+  </div>
+</header>
+
+<!-- 2. Tabs -->
+<nav class="tabs" id="tabs" aria-label="Categories">
+  <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+  <button type="button" class="lbl tab" data-dec="all">All / すべて</button>
+  <button type="button" class="lbl tab" data-dec="spring">Spring</button>
+  <button type="button" class="lbl tab" data-dec="summer">Summer</button>
+  <button type="button" class="lbl tab" data-dec="autumn">Autumn</button>
+  <button type="button" class="lbl tab" data-dec="winter">Winter</button>
+</nav>
+
+<!-- 3. Shelf -->
+<section class="shelf" id="shelf" aria-label="Tea shelf">
+  <div class="stage" id="stage"></div>
+</section>
+
+<!-- 4. Play ring -->
+<button type="button" class="play-ring" id="playRing" aria-label="Open tea">
+  <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1.5l9 4.5-9 4.5z"/></svg>
+</button>
+
+<!-- 5. Caption -->
+<div class="caption" aria-live="polite">
+  <div class="cap-mask cap-name" id="capName"><span></span></div>
+  <div class="cap-mask lbl cap-sub" id="capSub"><span></span></div>
+  <div class="cap-mask cap-third" id="capThird"><span></span></div>
+</div>
+
+<!-- 6. Arrows -->
+<button type="button" class="arrow-btn arrow-prev" id="arrowPrev" aria-label="Previous tea">
+  <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 1L1 5l4 4M1 5h16"/>
+  </svg>
+</button>
+<button type="button" class="arrow-btn arrow-next" id="arrowNext" aria-label="Next tea">
+  <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M13 1l4 4-4 4M17 5H1"/>
+  </svg>
+</button>
+
+<!-- 7. Footer -->
+<footer class="footer">
+  <span class="lbl">© SORA-YA TEA HOUSE.</span>
+  <span class="lbl"><a href="#ig">IG</a> / <a href="#tt">TT</a></span>
+</footer>
+
+<!-- Paper grain (above shelf & caption, under detail) -->
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Detail sheet -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Tea detail">
+  <div class="detail-top">
+    <div class="logo" aria-hidden="true">
+      <span class="logo-jp">空屋茶房</span>
+      <span class="logo-en">SORA-YA TEA</span>
+    </div>
+  </div>
+  <button type="button" class="lbl box detail-close" id="detailClose">CLOSE / 閉じる</button>
+  <button type="button" class="lbl box cart-trigger detail-cart-btn" data-open-cart aria-label="Open cart">CART / カート (0)</button>
+
+  <div class="detail-grid">
+    <div class="detail-copy">
+      <div class="d-mask"><span class="d-line lbl d-sub" id="dSub"></span></div>
+      <div class="d-mask"><h2 class="d-line d-title" id="dTitle"></h2></div>
+      <div class="d-mask"><span class="d-line lbl d-meta" id="dMeta"></span></div>
+      <div class="d-mask"><p class="d-line d-desc" id="dDesc"></p></div>
+      <div class="d-mask"><p class="d-line d-credit">Blended and packed at Sora-ya. 茶房</p></div>
+      <div class="d-mask">
+        <div class="d-line d-actions">
+          <button type="button" class="lbl d-cart" id="dCart">ADD TO CART / カートに入れる</button>
+          <button type="button" class="lbl d-view-cart" id="dViewCart" hidden>VIEW CART / カートを見る</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-art">
+      <svg class="detail-svg" viewBox="0 0 474 1247" aria-hidden="true">
+        <defs>
+          <clipPath id="artClip">
+            <rect x="0" y="0" width="474" height="1247"/>
+          </clipPath>
+          <filter id="inkF" filterUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1647">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="inkM" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1647">
+            <g filter="url(#inkF)" fill="#ffffff" id="inkBlobs">
+              <circle cx="150" cy="457" r="0"/>
+              <circle cx="340" cy="831" r="0"/>
+              <circle cx="250" cy="166" r="0"/>
+              <circle cx="90"  cy="1053" r="0"/>
+              <circle cx="400" cy="346" r="0"/>
+              <circle cx="260" cy="1192" r="0"/>
+              <circle cx="230" cy="651" r="0"/>
+            </g>
+          </mask>
+        </defs>
+        <g clip-path="url(#artClip)" mask="url(#inkM)" id="artMasked">
+          <image id="detailImg" preserveAspectRatio="none" href=""/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Cart page -->
+<div class="cart-page" id="cartPage" role="dialog" aria-modal="true" aria-label="Shopping cart">
+  <div class="cart-top">
+    <button type="button" class="lbl box cart-top-left" id="cartClose">BACK / 戻る</button>
+    <div class="logo" aria-hidden="true">
+      <span class="logo-jp">空屋茶房</span>
+      <span class="logo-en">SORA-YA TEA</span>
+    </div>
+    <span class="lbl cart-top-right" id="cartTopCount">0 ITEMS</span>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+</div>
+
+<!-- 8. Custom cursor -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <span class="cur-ring"></span>
+  <span class="cur-dot"></span>
+  <span class="cur-lbl"><span>OPEN</span><span>開く</span></span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SHEET = {
+    covers: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120550_7fc881f1-07d6-45d1-b51b-7533d3bbf50d.png&w=1360&q=85', 1360, 2048],
+    spines: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120553_f4d2b661-a709-410f-ac07-bc0337f0c428.png&w=2336&q=85', 2336, 1744]
+  };
+
+  const CROP = {
+    'spine-sakura':     ['spines', 124,  128, 256, 708], 'cover-sakura':     ['covers', 48,   36,   236, 596],
+    'spine-peach':      ['spines', 492,  128, 260, 708], 'cover-peach':      ['covers', 392,  36,   236, 596],
+    'spine-fukamushi':  ['spines', 860,  128, 256, 708], 'cover-fukamushi':  ['covers', 736,  36,   236, 596],
+    'spine-yuzu':       ['spines', 1224, 128, 260, 708], 'cover-yuzu':       ['covers', 1080, 36,   232, 596],
+    'spine-jasmine':    ['spines', 1592, 128, 260, 708], 'cover-jasmine':    ['covers', 48,   712,  236, 596],
+    'spine-matcha':     ['spines', 1960, 128, 260, 708], 'cover-matcha':     ['covers', 392,  712,  236, 596],
+    'spine-hojicha':    ['spines', 124,  912, 256, 700], 'cover-hojicha':    ['covers', 736,  712,  236, 596],
+    'spine-genmai':     ['spines', 492,  912, 260, 700], 'cover-genmai':     ['covers', 1080, 712,  232, 596],
+    'spine-umehoji':    ['spines', 860,  912, 256, 700], 'cover-umehoji':    ['covers', 48,   1388, 236, 608],
+    'spine-hojigenmai': ['spines', 1224, 912, 260, 700], 'cover-hojigenmai': ['covers', 392,  1388, 236, 608],
+    'spine-wakocha':    ['spines', 1592, 912, 260, 700], 'cover-wakocha':    ['covers', 736,  1388, 236, 608],
+    'spine-toho':       ['spines', 1960, 912, 260, 700], 'cover-toho':       ['covers', 1080, 1388, 232, 608]
+  };
+
+  const ITEMS = [
+    { id: 'sakura',     t: 'Sakura Black Tea',    ro: 'SAKURA KOCHA',     jp: '桜の紅茶',     y: '80G', k: 'spring', price: 2200, m: 'Spring / Black tea / 80G',   p: 'Japanese black tea scented with salted cherry blossom, picked in the first week of April.' },
+    { id: 'peach',      t: 'White Peach Sencha',  ro: 'HAKUTO SENCHA',    jp: '白桃煎茶',     y: '80G', k: 'spring', price: 2400, m: 'Spring / Green tea / 80G',   p: 'Bright first-flush sencha with dried white peach, soft and sweet in the cup.' },
+    { id: 'fukamushi',  t: 'Deep Steamed Sencha', ro: 'FUKAMUSHI SENCHA', jp: '深蒸し煎茶',   y: '80G', k: 'spring', price: 1900, m: 'Spring / Green tea / 80G',   p: 'Steamed twice as long as ordinary sencha for a deep, rounded, almost buttery brew.' },
+    { id: 'yuzu',       t: 'Yuzu Sencha',         ro: 'YUZU SENCHA',      jp: '柚子煎茶',     y: '80G', k: 'summer', price: 2100, m: 'Summer / Green tea / 80G',   p: 'Sencha with sun-dried yuzu peel, made to be brewed cold and poured over ice.' },
+    { id: 'jasmine',    t: 'Jasmine',             ro: 'MATSURIKA CHA',    jp: '茉莉花茶',     y: '80G', k: 'summer', price: 2300, m: 'Summer / Scented tea / 80G', p: 'Green tea layered with fresh jasmine flowers overnight, seven nights in a row.' },
+    { id: 'matcha',     t: 'Ceremonial Matcha',   ro: 'MATCHA',           jp: '抹茶',         y: '40G', k: 'summer', price: 3200, m: 'Summer / Matcha / 40G',      p: 'Stone-ground shade-grown tencha, whisked to a fine foam with no bitterness.' },
+    { id: 'hojicha',    t: 'Roasted Hojicha',     ro: 'HOJICHA',          jp: 'ほうじ茶',     y: '80G', k: 'autumn', price: 1800, m: 'Autumn / Roasted tea / 80G', p: 'Leaves and stems roasted over charcoal until they smell of toffee and autumn smoke.' },
+    { id: 'genmai',     t: 'Genmaicha',           ro: 'GENMAICHA',        jp: '玄米茶',       y: '80G', k: 'autumn', price: 1700, m: 'Autumn / Green tea / 80G',   p: 'Sencha with toasted brown rice, a few grains popped open like tiny clouds.' },
+    { id: 'umehoji',    t: 'Plum Hojicha',        ro: 'UME HOJICHA',      jp: '梅ほうじ茶',   y: '80G', k: 'autumn', price: 2100, m: 'Autumn / Roasted tea / 80G', p: 'Roasted hojicha with dried plum, warm and gently sour at the same time.' },
+    { id: 'hojigenmai', t: 'Hojicha Genmai',      ro: 'HOJI GENMAI',      jp: 'ほうじ玄米茶', y: '80G', k: 'winter', price: 1900, m: 'Winter / Roasted tea / 80G', p: "Hojicha and toasted rice together, the tea house's own blend for cold evenings." },
+    { id: 'wakocha',    t: 'Japanese Black Tea',  ro: 'WAKOCHA',          jp: '和紅茶',       y: '80G', k: 'winter', price: 2200, m: 'Winter / Black tea / 80G',   p: 'A gentle black tea from mountain gardens, honeyed and never astringent.' },
+    { id: 'toho',       t: 'Oriental Beauty',     ro: 'TOHO BIJIN',       jp: '東方美人',     y: '80G', k: 'winter', price: 2900, m: 'Winter / Oolong / 80G',      p: 'A rare honey-sweet oolong, its leaves bitten by tiny insects before they are picked.' }
+  ];
+
+  // Preload sheets
+  Object.values(SHEET).forEach(([u]) => { const i = new Image(); i.src = u; });
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+
+  const hProbe = document.getElementById('hProbe');
+  const shelfEl = document.getElementById('shelf');
+  const stageEl = document.getElementById('stage');
+  const playRing = document.getElementById('playRing');
+  const capName = document.getElementById('capName');
+  const capSub = document.getElementById('capSub');
+  const capThird = document.getElementById('capThird');
+  const tabsEl = document.getElementById('tabs');
+  const tabInd = document.getElementById('tabInd');
+  const tabBtns = Array.from(tabsEl.querySelectorAll('.tab'));
+  const cursorEl = document.getElementById('cursor');
+  const detailEl = document.getElementById('detail');
+  const detailClose = document.getElementById('detailClose');
+  const detailImg = document.getElementById('detailImg');
+  const dSub = document.getElementById('dSub');
+  const dTitle = document.getElementById('dTitle');
+  const dMeta = document.getElementById('dMeta');
+  const dDesc = document.getElementById('dDesc');
+  const dCart = document.getElementById('dCart');
+  const dViewCart = document.getElementById('dViewCart');
+  const cartPage = document.getElementById('cartPage');
+  const cartClose = document.getElementById('cartClose');
+  const cartBody = document.getElementById('cartBody');
+  const cartTopCount = document.getElementById('cartTopCount');
+  const cartTriggers = Array.from(document.querySelectorAll('[data-open-cart]'));
+  const dLines = Array.from(detailEl.querySelectorAll('.d-line'));
+  const inkCircles = Array.from(document.querySelectorAll('#inkBlobs circle'));
+  const BLOB_DELAYS = [0, 120, 220, 300, 360, 420, 180];
+
+  const COUNT = ITEMS.length; // 12
+  const TOTAL = COUNT * 3;    // 36
+  const DEG = Math.PI / 180;
+  const FACETS = 24;
+  const HALF_STEP = 7.5;
+
+  const smoothstep = (x) => x * x * (3 - 2 * x);
+  const mod = (n, m) => ((n % m) + m) % m;
+  const wrapRel = (v, s) => {
+    let r = mod(v - s, TOTAL);
+    if (r >= TOTAL / 2) r -= TOTAL;
+    return r;
+  };
+  const B = (r) => {
+    if (Math.abs(r) < 1) return (r + Math.sin(Math.PI * r) / Math.PI) / 2;
+    return r >= 0 ? 0.5 : -0.5;
+  };
+
+  function applyCropBg(el, sheetKey, x, y, w, h) {
+    const [url, W, H] = SHEET[sheetKey];
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = `${((W / w) * 100).toFixed(4)}% ${((H / h) * 100).toFixed(4)}%`;
+    const px = W > w ? (x / (W - w)) * 100 : 0;
+    const py = H > h ? (y / (H - h)) * 100 : 0;
+    el.style.backgroundPosition = `${px.toFixed(4)}% ${py.toFixed(4)}%`;
+  }
+
+  // Build 36 cylindrical 24-facet tins
+  const tins = [];
+  for (let copy = 0; copy < 3; copy++) {
+    for (let i = 0; i < COUNT; i++) {
+      const v = copy * COUNT + i;
+      const item = ITEMS[i];
+      const el = document.createElement('div');
+      el.className = 'tape';
+      el.dataset.v = String(v);
+      el.dataset.i = String(i);
+
+      const spineCrop = CROP['spine-' + item.id];
+      const coverCrop = CROP['cover-' + item.id];
+      const facets = [];
+
+      for (let f = 0; f < FACETS; f++) {
+        const theta = -90 + (f + 0.5) * 15;
+        const isSpine = theta < 90;
+        const phi = isSpine ? theta : theta - 180;
+        const crop = isSpine ? spineCrop : coverCrop;
+        const [sheetKey, cx, cy, cw, ch] = crop;
+        const u0 = (Math.sin((phi - HALF_STEP) * DEG) + 1) / 2;
+        const u1 = (Math.sin((phi + HALF_STEP) * DEG) + 1) / 2;
+        const sx = cx + cw * u0;
+        const sw = Math.max(0.5, cw * (u1 - u0));
+
+        const fEl = document.createElement('div');
+        fEl.className = 'face fx';
+        fEl.style.transform = `rotateY(${theta}deg) translateZ(calc(var(--ws) / 2))`;
+        applyCropBg(fEl, sheetKey, sx, cy, sw, ch);
+        el.appendChild(fEl);
+        facets.push({ el: fEl, theta });
+      }
+
+      // Hidden cover face for rect measurement
+      const cv = document.createElement('div');
+      cv.className = 'face cv';
+      el.appendChild(cv);
+
+      // Soft floor shadow
+      const sh = document.createElement('div');
+      sh.className = 'tin-shadow';
+      el.appendChild(sh);
+
+      stageEl.appendChild(el);
+      const rec = { v, i, el, cv, facets, lift: 0, rel: 0 };
+      tins.push(rec);
+
+      el.addEventListener('pointerenter', () => { hover = v; });
+      el.addEventListener('pointerleave', () => { if (hover === v) hover = -1; });
+      el.addEventListener('click', (e) => {
+        if (suppressClick) return;
+        e.stopPropagation();
+        stopAuto();
+        const r = wrapRel(v, s);
+        if (Math.abs(r) < 0.5) openDetail();
+        else T = Math.round(s + r);
+      });
+    }
+  }
+
+  // Dimensions
+  let W = window.innerWidth;
+  let VH = window.innerHeight;
+  let H = 300;
+  let ws = 114;
+  let d = 114;
+  let gap = 9;
+
+  function measure() {
+    W = window.innerWidth;
+    VH = window.innerHeight;
+    H = Math.max(120, hProbe.getBoundingClientRect().height || Math.min(VH * 0.37, W * 0.25));
+    ws = H * 0.38;
+    d = H * 0.38;
+    gap = H * 0.03;
+    stageEl.style.setProperty('--ws', `${ws.toFixed(2)}px`);
+    stageEl.style.setProperty('--d', `${d.toFixed(2)}px`);
+    updateTabIndicator(active);
+  }
+
+  // State
+  let s = 6 + COUNT; // Roasted Hojicha in middle copy = 18
+  let T = s;
+  let hover = -1;
+  let active = 6;
+  let mx = W / 2, my = VH / 2;
+  let curX = mx, curY = my;
+  let tiltX = 0, tiltY = 0;
+  let onCover = false;
+  let isOpen = false;
+  let dragging = false;
+  let suppressClick = false;
+  let wheelSnapTimer = null;
+  let detailAnims = [];
+  let inkRaf = null;
+  let cartOpen = false;
+  let cartAnim = null;
+  let orderPlaced = false;
+  const CART_KEY = 'soraya-tea-cart-v1';
+  const yen = (n) => '¥' + Number(n).toLocaleString('ja-JP');
+
+  let cart = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      cart = saved.filter((e) => e && ITEMS.some((it) => it.id === e.id) && e.qty > 0);
+    }
+  } catch {}
+
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
+  }
+
+  function totalCartQty() {
+    return cart.reduce((sum, e) => sum + e.qty, 0);
+  }
+
+  function syncCartBadges() {
+    const n = totalCartQty();
+    cartTriggers.forEach((btn) => {
+      btn.textContent = `CART / カート (${n})`;
+      btn.classList.toggle('has-items', n > 0);
+    });
+    cartTopCount.textContent = `${n} ${n === 1 ? 'ITEM' : 'ITEMS'}`;
+    if (dViewCart) dViewCart.hidden = n === 0;
+  }
+
+  function addToCart(itemId) {
+    orderPlaced = false;
+    const found = cart.find((e) => e.id === itemId);
+    if (found) found.qty = Math.min(20, found.qty + 1);
+    else cart.push({ id: itemId, qty: 1 });
+    saveCart();
+    syncCartBadges();
+    if (cartOpen) renderCartPage();
+  }
+
+  function renderCartPage() {
+    const n = totalCartQty();
+    syncCartBadges();
+
+    if (orderPlaced) {
+      cartBody.innerHTML = `
+        <div class="cart-done">
+          <span class="lbl cart-order-id">ORDER #SY-0428</span>
+          <h3>Thank you for your order.<br>ご注文を受け付けました。</h3>
+          <p>This is a demonstration tea-house checkout. No payment or personal data has been collected.<br>こちらはデモ画面です。実際の決済・注文処理は行われません。</p>
+          <button type="button" class="lbl d-cart" id="cartBackShelf">CONTINUE BROWSING / 棚へ戻る</button>
+        </div>`;
+      document.getElementById('cartBackShelf').addEventListener('click', () => {
+        orderPlaced = false;
+        closeCart();
+      });
+      return;
+    }
+
+    if (!cart.length) {
+      cartBody.innerHTML = `
+        <div class="cart-empty">
+          <span class="lbl cart-order-id">EMPTY BASKET</span>
+          <h3>Your tea basket is empty.</h3>
+          <p>カートに茶葉が入っていません。棚から気になるお茶を選んで詳細を開き、カートへ追加してください。</p>
+          <button type="button" class="lbl d-cart" id="cartExplore">EXPLORE BLENDS / 茶葉を見る</button>
+        </div>`;
+      document.getElementById('cartExplore').addEventListener('click', closeCart);
+      return;
+    }
+
+    const subtotal = cart.reduce((sum, e) => {
+      const it = ITEMS.find((x) => x.id === e.id);
+      return sum + (it ? it.price * e.qty : 0);
+    }, 0);
+    const shipping = subtotal >= 5000 ? 0 : 660;
+    const total = subtotal + shipping;
+    const remain = Math.max(0, 5000 - subtotal);
+
+    cartBody.innerHTML = `
+      <div class="cart-head">
+        <h2 class="cart-title">Your Tea Basket</h2>
+        <span class="lbl" style="color:var(--muted)">${n} ${n === 1 ? 'TIN' : 'TINS'} / ${n}点</span>
+      </div>
+      <div class="cart-layout">
+        <div class="cart-items" id="cartItemsList"></div>
+        <aside class="cart-summary">
+          <span class="lbl" style="color:var(--cobalt)">ORDER SUMMARY / ご注文内容</span>
+          <div class="cart-sum-row"><span class="lbl">SUBTOTAL / 小計</span><span>${yen(subtotal)}</span></div>
+          <div class="cart-sum-row"><span class="lbl">SHIPPING / 送料</span><span>${shipping === 0 ? 'FREE / 無料' : yen(shipping)}</span></div>
+          <div class="cart-sum-row total"><span>Total</span><span>${yen(total)}</span></div>
+          <p class="cart-ship-note">${shipping === 0 ? '¥5,000以上のご注文のため送料無料です。' : `あと ${yen(remain)} で送料無料になります。`}</p>
+          <button type="button" class="lbl cart-checkout" id="cartCheckout">PROCEED TO CHECKOUT / ご注文へ進む</button>
+        </aside>
+      </div>`;
+
+    const listEl = document.getElementById('cartItemsList');
+    cart.forEach((entry) => {
+      const it = ITEMS.find((x) => x.id === entry.id);
+      if (!it) return;
+      const row = document.createElement('div');
+      row.className = 'cart-row';
+      row.innerHTML = `
+        <div class="cart-thumb" data-thumb="${it.id}"></div>
+        <div class="cart-info">
+          <span class="lbl cart-sub">${it.ro} / ${it.jp}</span>
+          <div class="cart-name">${it.t}</div>
+          <span class="lbl cart-meta">${it.m} · ${yen(it.price)}</span>
+          <div class="cart-controls">
+            <div class="qty-box">
+              <button type="button" class="qty-btn" data-qty-dec="${it.id}" aria-label="Decrease quantity">−</button>
+              <span class="qty-val">${entry.qty}</span>
+              <button type="button" class="qty-btn" data-qty-inc="${it.id}" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="lbl cart-remove" data-remove="${it.id}">REMOVE / 削除</button>
+          </div>
+        </div>
+        <div class="cart-line-price">${yen(it.price * entry.qty)}</div>`;
+      const thumb = row.querySelector('[data-thumb]');
+      const [sheetKey, cx, cy, cw, ch] = CROP['cover-' + it.id];
+      applyCropBg(thumb, sheetKey, cx, cy, cw, ch);
+      listEl.appendChild(row);
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const dec = e.target.closest('[data-qty-dec]');
+      const inc = e.target.closest('[data-qty-inc]');
+      const rem = e.target.closest('[data-remove]');
+      if (dec) {
+        const entry = cart.find((x) => x.id === dec.dataset.qtyDec);
+        if (entry) {
+          entry.qty -= 1;
+          if (entry.qty <= 0) cart = cart.filter((x) => x.id !== entry.id);
+          saveCart();
+          renderCartPage();
+        }
+      } else if (inc) {
+        const entry = cart.find((x) => x.id === inc.dataset.qtyInc);
+        if (entry) {
+          entry.qty = Math.min(20, entry.qty + 1);
+          saveCart();
+          renderCartPage();
+        }
+      } else if (rem) {
+        cart = cart.filter((x) => x.id !== rem.dataset.remove);
+        saveCart();
+        renderCartPage();
+      }
+    });
+
+    document.getElementById('cartCheckout').addEventListener('click', () => {
+      cart = [];
+      saveCart();
+      orderPlaced = true;
+      renderCartPage();
+    });
+  }
+
+  function openCart() {
+    if (cartOpen) return;
+    stopAuto();
+    cartOpen = true;
+    renderCartPage();
+    cartPage.scrollTop = 0;
+    cartPage.style.visibility = 'visible';
+    if (cartAnim) { try { cartAnim.cancel(); } catch {} }
+    cartAnim = cartPage.animate(
+      [
+        { clipPath: 'inset(0 0 0 100%)' },
+        { clipPath: 'inset(0 0 0 0%)' }
+      ],
+      { duration: reduced ? 1 : 680, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+    );
+    cartClose.focus({ preventScroll: true });
+  }
+
+  function closeCart() {
+    if (!cartOpen) return;
+    cartOpen = false;
+    if (cartAnim) { try { cartAnim.cancel(); } catch {} }
+    const a = cartPage.animate(
+      [
+        { clipPath: 'inset(0 0 0 0%)' },
+        { clipPath: 'inset(0 0 0 100%)' }
+      ],
+      { duration: reduced ? 1 : 560, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+    );
+    cartAnim = a;
+    a.finished.then(() => {
+      cartPage.style.visibility = 'hidden';
+      try { a.cancel(); } catch {}
+    }).catch(() => {
+      cartPage.style.visibility = 'hidden';
+    });
+  }
+
+  // Caption masked swap (Web Animations API, no opacity fades)
+  function swapLine(maskEl, text, dir, instant) {
+    if (instant || reduced) {
+      maskEl.innerHTML = '';
+      const sp = document.createElement('span');
+      sp.textContent = text;
+      maskEl.appendChild(sp);
+      return;
+    }
+    const oldSpans = Array.from(maskEl.children).filter((el) => !el.dataset.leaving);
+    const next = document.createElement('span');
+    next.textContent = text;
+    if (oldSpans.length) next.classList.add('over');
+    maskEl.appendChild(next);
+
+    const animIn = next.animate(
+      [{ transform: `translateY(${dir * 105}%)` }, { transform: 'translateY(0%)' }],
+      { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+    );
+    animIn.finished.then(() => {
+      next.classList.remove('over');
+      next.style.transform = '';
+    }).catch(() => {});
+
+    oldSpans.forEach((old) => {
+      old.dataset.leaving = '1';
+      const curT = getComputedStyle(old).transform;
+      const fromT = curT && curT !== 'none' ? curT : 'translateY(0%)';
+      const animOut = old.animate(
+        [{ transform: fromT }, { transform: `translateY(${-dir * 105}%)` }],
+        { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+      );
+      animOut.finished.then(() => old.remove()).catch(() => old.remove());
+    });
+  }
+
+  function updateTabIndicator(itemIdx) {
+    const key = ITEMS[itemIdx].k;
+    let activeTab = null;
+    tabBtns.forEach((btn) => {
+      const match = btn.dataset.dec === key;
+      btn.classList.toggle('on', match);
+      if (match) activeTab = btn;
+    });
+    if (activeTab) {
+      tabInd.style.width = `${activeTab.offsetWidth}px`;
+      tabInd.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+    }
+  }
+
+  function setActive(idx, dir = 1, instant = false) {
+    active = mod(idx, COUNT);
+    const it = ITEMS[active];
+    swapLine(capName, it.t, dir, instant);
+    swapLine(capSub, `${it.ro} / ${it.jp}`, dir, instant);
+    swapLine(capThird, it.y, dir, instant);
+    updateTabIndicator(active);
+  }
+
+  // Detail sheet open / close
+  function activeTin() {
+    let best = tins[0], bestDist = Infinity;
+    for (const tin of tins) {
+      const dist = Math.abs(wrapRel(tin.v, s));
+      if (dist < bestDist) { bestDist = dist; best = tin; }
+    }
+    return best;
+  }
+
+  function clearDetailAnims() {
+    detailAnims.forEach((a) => { try { a.cancel(); } catch {} });
+    detailAnims = [];
+    cancelAnimationFrame(inkRaf);
+  }
+
+  function openDetail() {
+    if (isOpen) return;
+    isOpen = true;
+    T = Math.round(T);
+    s = T;
+    clearDetailAnims();
+
+    const it = ITEMS[active];
+    dSub.textContent = `${it.ro} / ${it.jp}`;
+    dTitle.textContent = it.t;
+    dMeta.textContent = it.m.toUpperCase();
+    dDesc.textContent = it.p;
+    dCart.textContent = 'ADD TO CART / カートに入れる';
+
+    // Map cover crop onto 474x1247 SVG image
+    const [sheetKey, cx, cy, cw, ch] = CROP['cover-' + it.id];
+    const [sheetUrl, SW, SH] = SHEET[sheetKey];
+    const artMasked = document.getElementById('artMasked');
+    artMasked.setAttribute('mask', 'url(#inkM)');
+    detailImg.setAttribute('href', sheetUrl);
+    detailImg.setAttributeNS('http://www.w3.org/1999/xlink', 'href', sheetUrl);
+    detailImg.setAttribute('x', String(-cx * 474 / cw));
+    detailImg.setAttribute('y', String(-cy * 1247 / ch));
+    detailImg.setAttribute('width', String(SW * 474 / cw));
+    detailImg.setAttribute('height', String(SH * 1247 / ch));
+
+    inkCircles.forEach((c) => c.setAttribute('r', '0'));
+    detailEl.scrollTop = 0;
+
+    const tin = activeTin();
+    const r = tin.cv.getBoundingClientRect();
+    const top = Math.max(0, r.top);
+    const left = Math.max(0, r.left);
+    const right = Math.max(0, W - r.right);
+    const bottom = Math.max(0, VH - r.bottom);
+    const ox = r.left + r.width / 2;
+    const oy = r.top + r.height / 2;
+
+    detailEl.style.visibility = 'visible';
+    detailEl.style.transformOrigin = `${ox}px ${oy}px`;
+
+    const durSheet = reduced ? 1 : 1050;
+    const sheetAnim = detailEl.animate(
+      [
+        { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`, transform: 'rotate(-4.5deg)' },
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' }
+      ],
+      { duration: durSheet, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+    );
+    detailAnims.push(sheetAnim);
+
+    // Masked text rises
+    dLines.forEach((line, idx) => {
+      const a = line.animate(
+        [{ transform: 'translateY(110%)' }, { transform: 'translateY(0%)' }],
+        {
+          duration: reduced ? 1 : 900,
+          delay: reduced ? 0 : 620 + idx * 75,
+          easing: 'cubic-bezier(.2,.8,.2,1)',
+          fill: 'both'
+        }
+      );
+      detailAnims.push(a);
+    });
+
+    // Ink blot reveal
+    const openT = performance.now() - (reduced ? 5000 : 0);
+    const inkLoop = (now) => {
+      const elapsed = now - openT;
+      inkCircles.forEach((c, idx) => {
+        const t = elapsed - 520 - BLOB_DELAYS[idx];
+        const p = Math.max(0, Math.min(1, t / 1250));
+        const e = 1 - Math.pow(1 - p, 3);
+        c.setAttribute('r', (e * 998).toFixed(1));
+      });
+      if (elapsed < 2300) {
+        inkRaf = requestAnimationFrame(inkLoop);
+      } else {
+        inkCircles.forEach((c) => c.setAttribute('r', '998'));
+        artMasked.removeAttribute('mask');
+      }
+    };
+    inkRaf = requestAnimationFrame(inkLoop);
+
+    detailClose.focus({ preventScroll: true });
+  }
+
+  function closeDetail() {
+    if (!isOpen) return;
+    isOpen = false;
+    cancelAnimationFrame(inkRaf);
+
+    const tin = activeTin();
+    const r = tin.cv.getBoundingClientRect();
+    const top = Math.max(0, r.top);
+    const left = Math.max(0, r.left);
+    const right = Math.max(0, W - r.right);
+    const bottom = Math.max(0, VH - r.bottom);
+
+    const closeAnim = detailEl.animate(
+      [
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' },
+        { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`, transform: 'rotate(-4.5deg)' }
+      ],
+      { duration: reduced ? 1 : 850, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+    );
+    closeAnim.finished.then(() => {
+      detailEl.style.visibility = 'hidden';
+      clearDetailAnims();
+      closeAnim.cancel();
+    }).catch(() => {
+      detailEl.style.visibility = 'hidden';
+      clearDetailAnims();
+    });
+  }
+
+  // Auto-showcase through all 12 teas until first user interaction
+  let autoActive = !reduced;
+  let autoTimer = null;
+  const stopAuto = () => {
+    if (!autoActive) return;
+    autoActive = false;
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  };
+  if (autoActive) {
+    setTimeout(() => {
+      if (!autoActive) return;
+      const stepAuto = () => {
+        if (!autoActive || isOpen || dragging || document.hidden) return;
+        T = Math.round(T) + 1;
+      };
+      stepAuto();
+      autoTimer = setInterval(stepAuto, 3400);
+    }, 1600);
+  }
+
+  // Controls
+  document.getElementById('arrowPrev').addEventListener('click', () => {
+    stopAuto();
+    if (!isOpen) T = Math.round(T) - 1;
+  });
+  document.getElementById('arrowNext').addEventListener('click', () => {
+    stopAuto();
+    if (!isOpen) T = Math.round(T) + 1;
+  });
+  playRing.addEventListener('click', () => { stopAuto(); openDetail(); });
+  detailClose.addEventListener('click', closeDetail);
+
+  dCart.addEventListener('click', () => {
+    const it = ITEMS[active];
+    addToCart(it.id);
+    dCart.textContent = `ADDED (${totalCartQty()}) / 追加しました`;
+  });
+  dViewCart.addEventListener('click', openCart);
+  cartTriggers.forEach((btn) => btn.addEventListener('click', openCart));
+  cartClose.addEventListener('click', closeCart);
+
+  document.getElementById('backLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (cartOpen) closeCart();
+    else if (isOpen) closeDetail();
+  });
+
+  // Tabs jump to first item in that season by shortest route
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopAuto();
+      if (isOpen) return;
+      const key = btn.dataset.dec;
+      const targetIdx = key === 'all' ? 0 : ITEMS.findIndex((it) => it.k === key);
+      if (targetIdx < 0) return;
+      let delta = mod(targetIdx - mod(Math.round(T), COUNT), COUNT);
+      if (delta > COUNT / 2) delta -= COUNT;
+      T = Math.round(T) + delta;
+    });
+  });
+
+  // Keyboard
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && cartOpen) {
+      e.preventDefault();
+      closeCart();
+    } else if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
+      closeDetail();
+    } else if (!isOpen && !cartOpen && e.key === 'ArrowLeft') {
+      stopAuto();
+      e.preventDefault();
+      T = Math.round(T) - 1;
+    } else if (!isOpen && !cartOpen && e.key === 'ArrowRight') {
+      stopAuto();
+      e.preventDefault();
+      T = Math.round(T) + 1;
+    } else if (!isOpen && !cartOpen && e.key === 'Enter' && document.activeElement === document.body) {
+      stopAuto();
+      e.preventDefault();
+      openDetail();
+    }
+  });
+
+  // Wheel (ensure a single notch/flick completes the turn instead of stopping partway and snapping back)
+  let wheelBase = null;
+  let wheelDir = 0;
+  window.addEventListener('wheel', (e) => {
+    if (isOpen || cartOpen) return;
+    stopAuto();
+    e.preventDefault();
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (wheelBase === null) wheelBase = Math.round(T);
+    if (Math.abs(delta) > 0) wheelDir = delta > 0 ? 1 : -1;
+    T += (delta / (ws + gap)) * 0.75;
+    clearTimeout(wheelSnapTimer);
+    wheelSnapTimer = setTimeout(() => {
+      const diff = T - wheelBase;
+      if (Math.abs(diff) >= 0.15 && Math.abs(diff) < 0.5) {
+        T = wheelBase + (diff > 0 ? 1 : -1);
+      } else {
+        T = Math.round(T);
+      }
+      wheelBase = null;
+      wheelDir = 0;
+    }, 150);
+  }, { passive: false });
+
+  // Pointer drag on shelf
+  let dragPtr = null;
+  let dragStartX = 0;
+  let dragT0 = 0;
+
+  shelfEl.addEventListener('pointerdown', (e) => {
+    if (isOpen || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    stopAuto();
+    dragPtr = e.pointerId;
+    dragStartX = e.clientX;
+    dragT0 = T;
+    dragging = false;
+    suppressClick = false;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    if (dragPtr === null || e.pointerId !== dragPtr) return;
+    const dx = e.clientX - dragStartX;
+    if (!dragging && Math.abs(dx) > 5) {
+      dragging = true;
+      suppressClick = true;
+      try { shelfEl.setPointerCapture(dragPtr); } catch {}
+    }
+    if (dragging) {
+      T = dragT0 - dx / (ws + gap);
+    }
+  });
+
+  const endDrag = (e) => {
+    if (dragPtr === null || (e && e.pointerId !== dragPtr)) return;
+    if (dragging) {
+      const base = Math.round(dragT0);
+      const diff = T - base;
+      if (Math.abs(diff) >= 0.15 && Math.abs(diff) < 0.5) {
+        T = base + (diff > 0 ? 1 : -1);
+      } else {
+        T = Math.round(T);
+      }
+      dragging = false;
+      setTimeout(() => { suppressClick = false; }, 40);
+    }
+    try { shelfEl.releasePointerCapture(dragPtr); } catch {}
+    dragPtr = null;
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Cursor state tracking over buttons/links
+  let overBtn = false;
+  if (fine) {
+    document.addEventListener('pointerover', (e) => {
+      overBtn = !!e.target.closest('button, a');
+    });
+  }
+
+  // Main rAF loop
+  let lastT = performance.now();
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+
+    // Spring scroll
+    if (reduced) {
+      s = T;
+    } else {
+      const k = dragging ? 18 : 5.2;
+      s += (T - s) * (1 - Math.exp(-k * dt));
+      if (Math.abs(T - s) < 1e-4) s = T;
+    }
+
+    // Normalise loops
+    if (Math.abs(s) > COUNT * 4) {
+      const shift = Math.trunc(s / COUNT) * COUNT;
+      s -= shift;
+      T -= shift;
+    }
+
+    // Active caption check
+    const curIdx = mod(Math.round(s), COUNT);
+    if (curIdx !== active) {
+      const dir = T - s >= 0 ? 1 : -1;
+      setActive(curIdx, dir, false);
+    }
+
+    // Tilt towards cursor
+    const shelfCy = VH * 0.5;
+    onCover = !isOpen && !cartOpen &&
+      Math.abs(T - s) < 0.3 &&
+      Math.abs(mx - W * 0.5) < 0.55 * d &&
+      Math.abs(my - shelfCy) < 0.55 * H;
+
+    const wantTY = onCover
+      ? ((mx - W * 0.5) / (0.55 * d)) * 9
+      : ((mx - W * 0.5) / Math.max(1, W)) * 5;
+    const wantTX = onCover
+      ? -((my - shelfCy) / (H * 0.5)) * 6
+      : 0;
+    const tiltLerp = reduced ? 1 : 1 - Math.exp(-7 * dt);
+    tiltY += (wantTY - tiltY) * tiltLerp;
+    tiltX += (wantTX - tiltX) * tiltLerp;
+
+    // Update 36 tins
+    const stepX = ws + gap;
+    const spread = ws * 0.45 + 1.6 * gap;
+    const cullLim = W * 0.5 + 1.5 * d;
+    const liftLerp = reduced ? 1 : 1 - Math.exp(-12 * dt);
+
+    for (const tin of tins) {
+      const r = wrapRel(tin.v, s);
+      tin.rel = r;
+      const x = r * stepX + spread * B(r);
+
+      if (Math.abs(x) > cullLim) {
+        tin.el.style.visibility = 'hidden';
+        continue;
+      }
+      tin.el.style.visibility = 'visible';
+
+      const absR = Math.abs(r);
+      const o = smoothstep(Math.max(0, 1 - absR));
+
+      const liftTarget = !isOpen && hover === tin.v && absR > 0.5 ? 1 : 0;
+      tin.lift += (liftTarget - tin.lift) * liftLerp;
+
+      const rotY = -180 * o + tiltY * o;
+      const rotX = tiltX * o;
+      const rotZ = -4.5 * o;
+      const z = o * 0.2 * H;
+      const y = -o * 0.025 * H - tin.lift * 0.045 * H;
+
+      tin.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateZ(${rotZ.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      tin.el.style.zIndex = String(Math.round(100 - absR * 4));
+
+      // Per-facet cylindrical shading
+      for (const f of tin.facets) {
+        const a = (f.theta + rotY) * DEG;
+        const shade = 0.4 - 0.44 * Math.max(0, Math.cos(a + 0.4));
+        f.el.style.setProperty('--shade', shade.toFixed(3));
+      }
+    }
+
+    // Play ring position & scale
+    const ringScale = (isOpen || cartOpen) ? 0 : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
+    playRing.style.left = `${(W * 0.5 - 0.5 * d - 6).toFixed(1)}px`;
+    playRing.style.top = `${(shelfCy + 0.36 * H).toFixed(1)}px`;
+    playRing.style.transform = `scale(${ringScale.toFixed(4)})`;
+
+    // Custom cursor
+    if (fine) {
+      const cLerp = reduced ? 1 : 1 - Math.exp(-16 * dt);
+      curX += (mx - curX) * cLerp;
+      curY += (my - curY) * cLerp;
+      cursorEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+
+      const isSpineHover = !isOpen && !onCover && hover >= 0 && Math.abs(wrapRel(hover, s)) > 0.5;
+      cursorEl.classList.toggle('open', onCover);
+      cursorEl.classList.toggle('spine', isSpineHover);
+      cursorEl.classList.toggle('btn', !onCover && !isSpineHover && overBtn);
+    }
+  }
+
+  window.addEventListener('resize', measure);
+  measure();
+  syncCartBadges();
+  setActive(6, 1, true);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
