@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import NectarScene from './components/NectarScene';
 import WorkflowModal from './components/WorkflowModal';
 import IntroLoader from './components/IntroLoader';
+import ScrollToTopBubble from './components/ScrollToTopBubble';
 import Home from './pages/Home';
 import { PageId } from './types';
 
@@ -164,6 +165,8 @@ const App: React.FC = () => {
           </main>
 
           <Footer onNavigate={handleNavigate} />
+
+          <ScrollToTopBubble />
 
           <WorkflowModal
             workflowId={activeWorkflow}
