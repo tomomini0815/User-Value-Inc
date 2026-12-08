@@ -48,14 +48,15 @@ const LazyDemoFrame: React.FC<{
     const el = hostRef.current;
     if (!el) return;
 
+    const previewUrl = withPreviewParam(src);
     const preObs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          prefetchDemo(src);
+          prefetchDemo(previewUrl);
           preObs.disconnect();
         }
       },
-      { rootMargin: '600px 0px' }
+      { rootMargin: '900px 0px' }
     );
     preObs.observe(el);
 
@@ -63,7 +64,7 @@ const LazyDemoFrame: React.FC<{
       (entries) => {
         setDesktopInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: '160px 0px' }
+      { rootMargin: '420px 0px' }
     );
     obs.observe(el);
     return () => {
@@ -128,7 +129,7 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
       ? window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches
       : false
   );
-  const [activeMobileId, setActiveMobileId] = useState<string | null>(null);
+  const [activeMobileIds, setActiveMobileIds] = useState<string[]>([]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -139,63 +140,6 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, []);
-
-  // On mobile, keep AT MOST ONE live demo iframe mounted at a time (the card closest to viewport center)
-  // with a short debounce so fast flick-scrolling never spikes iOS Safari / WebKit memory.
-  useEffect(() => {
-    if (!isMobile) {
-      setActiveMobileId(null);
-      return;
-    }
-
-    let timer: number | undefined;
-    const pickCenteredCard = () => {
-      const container = gridRef.current;
-      if (!container) return;
-      const cards = container.querySelectorAll<HTMLElement>('[data-demo-card]');
-      const vh = window.innerHeight || 800;
-      const midY = vh * 0.5;
-      let bestId: string | null = null;
-      let bestDist = Infinity;
-
-      cards.forEach((card) => {
-        const rect = card.getBoundingClientRect();
-        // Must overlap viewport
-        if (rect.bottom < 40 || rect.top > vh - 40) return;
-        const center = (rect.top + rect.bottom) * 0.5;
-        const dist = Math.abs(center - midY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestId = card.dataset.demoCard || null;
-        }
-      });
-
-      setActiveMobileId(bestId);
-    };
-
-    const schedulePick = () => {
-      if (timer !== undefined) window.clearTimeout(timer);
-      timer = window.setTimeout(pickCenteredCard, 120);
-    };
-
-    pickCenteredCard();
-    window.addEventListener('scroll', schedulePick, { passive: true });
-    window.addEventListener('resize', schedulePick);
-    return () => {
-      if (timer !== undefined) window.clearTimeout(timer);
-      window.removeEventListener('scroll', schedulePick);
-      window.removeEventListener('resize', schedulePick);
-    };
-  }, [isMobile, selectedCategory]);
-
-  // Silently prefetch the first 4 demo documents during idle time right after landing (desktop only)
-  useEffect(() => {
-    if (isMobile) return;
-    const timer = window.setTimeout(() => {
-      AI_DEMOS.slice(0, 4).forEach((d) => prefetchDemo(d.demoUrl));
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [isMobile]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: AI_DEMOS.length };
@@ -209,6 +153,70 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
     if (selectedCategory === 'all') return AI_DEMOS;
     return AI_DEMOS.filter((demo) => demo.category === selectedCategory);
   }, [selectedCategory]);
+
+  // On mobile, keep up to 2 lightweight live demo iframes mounted (the visible card + the immediate next card)
+  // so scrolling feels instant while staying safely under iOS Safari / WebKit memory limits.
+  useEffect(() => {
+    if (!isMobile) {
+      setActiveMobileIds([]);
+      return;
+    }
+
+    let timer: number | undefined;
+    const pickActiveCards = () => {
+      const container = gridRef.current;
+      if (!container) return;
+      const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-demo-card]'));
+      const vh = window.innerHeight || 800;
+      const midY = vh * 0.5;
+      const candidates: Array<{ id: string; dist: number; idx: number }> = [];
+
+      cards.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        // Consider cards within viewport + 280px ahead so the next card pre-renders just before entry
+        if (rect.bottom < -120 || rect.top > vh + 280) return;
+        const center = (rect.top + rect.bottom) * 0.5;
+        const id = card.dataset.demoCard;
+        if (id) candidates.push({ id, dist: Math.abs(center - midY), idx });
+      });
+
+      candidates.sort((a, b) => a.dist - b.dist);
+      const nextIds = candidates.slice(0, 2).map((c) => c.id);
+
+      // Prefetch the immediate next card's HTML so it appears right away as the user scrolls down
+      if (candidates.length > 0) {
+        const maxIdx = Math.max(...candidates.slice(0, 2).map((c) => c.idx));
+        const upcoming = filteredDemos[maxIdx + 1];
+        if (upcoming) prefetchDemo(withPreviewParam(upcoming.demoUrl));
+      }
+
+      setActiveMobileIds((prev) =>
+        prev.length === nextIds.length && prev.every((id, i) => id === nextIds[i]) ? prev : nextIds
+      );
+    };
+
+    const schedulePick = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(pickActiveCards, 35);
+    };
+
+    pickActiveCards();
+    window.addEventListener('scroll', schedulePick, { passive: true });
+    window.addEventListener('resize', schedulePick);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('scroll', schedulePick);
+      window.removeEventListener('resize', schedulePick);
+    };
+  }, [isMobile, selectedCategory, filteredDemos]);
+
+  // Silently prefetch the first 4 demo preview documents during idle time right after landing
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      AI_DEMOS.slice(0, isMobile ? 2 : 4).forEach((d) => prefetchDemo(withPreviewParam(d.demoUrl)));
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [isMobile]);
 
   const activeCategoryLabel =
     AI_DEMO_CATEGORIES.find((c) => c.id === selectedCategory)?.label ?? 'すべて';
@@ -327,7 +335,7 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
                     subtitle={demo.subtitle}
                     paused={previewDemo !== null}
                     isMobile={isMobile}
-                    mobileActive={activeMobileId === demo.id}
+                    mobileActive={activeMobileIds.includes(demo.id)}
                     accentColor={demo.accentColor}
                   />
 
