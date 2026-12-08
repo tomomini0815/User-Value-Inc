@@ -105,11 +105,7 @@ const LazyDemoFrame: React.FC<{
           src={previewSrc}
           title={title}
           tabIndex={-1}
-          className={
-            isMobile
-              ? 'w-full h-full border-0 pointer-events-none select-none'
-              : 'w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 pointer-events-none select-none'
-          }
+          className="w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 pointer-events-none select-none"
         />
       )}
     </div>
