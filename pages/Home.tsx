@@ -178,16 +178,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         id="hero"
         className="relative z-10 min-h-[100svh] flex flex-col justify-end px-5 sm:px-8 md:px-14 lg:px-16 pb-8 sm:pb-12 md:pb-14 pt-28"
       >
-        {/* Bottom-left soft dark readability scrim so hero copy pops crisply over the bright blue pond */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] z-0"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(3,12,28,0) 0%, rgba(3,12,28,0.46) 52%, rgba(2,9,22,0.78) 100%)',
-          }}
-        />
-
         <div className="relative z-10 max-w-[1360px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
           {/* Left: Headline, Subline, CTA Buttons */}
           <div className="max-w-[740px]">
