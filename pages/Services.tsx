@@ -1,6 +1,6 @@
 import React from 'react';
 import { SERVICES, PROJECTS, AI_SERVICES } from '../constants';
-import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Clock, ExternalLink, Layers, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, ExternalLink } from 'lucide-react';
 import { PageId } from '../types';
 
 interface ServicesProps {
@@ -102,14 +102,12 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
                         <div className="rounded-2xl nl-glass p-6 sm:p-7 flex flex-col justify-between gap-5">
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-3">
-                                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-400/30 text-cyan-300">
-                                        <Layers size={13} />
-                                        STYLE 01 ｜ 通常開発
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <span className="inline-flex items-center font-sans text-xs font-semibold tracking-wide px-3.5 py-1 rounded-full bg-[rgba(56,189,248,0.14)] border border-[rgba(125,211,252,0.34)] text-[#bae6fd]">
+                                        本格構築・長期運用向け
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-300">
-                                        <Clock size={13} className="text-cyan-400" />
-                                        目安: 2〜4ヶ月〜
+                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.75)]">
+                                        期間目安：2〜4ヶ月〜
                                     </span>
                                 </div>
                                 <div>
@@ -147,14 +145,12 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
 
                         <div className="rounded-2xl nl-glass p-6 sm:p-7 flex flex-col justify-between gap-5">
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-3">
-                                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-indigo-950/80 border border-indigo-400/35 text-indigo-200">
-                                        <Sparkles size={13} className="text-cyan-300" />
-                                        STYLE 02 ｜ AI駆動型開発
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <span className="inline-flex items-center font-sans text-xs font-semibold tracking-wide px-3.5 py-1 rounded-full bg-[rgba(14,165,233,0.22)] border border-[rgba(56,189,248,0.45)] text-[#e0f2fe]">
+                                        最速立ち上げ・検証向け
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-300">
-                                        <Clock size={13} className="text-indigo-300" />
-                                        目安: 2週間〜1.5ヶ月
+                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.75)]">
+                                        期間目安：2週間〜1.5ヶ月
                                     </span>
                                 </div>
                                 <div>
@@ -167,22 +163,22 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                                 </div>
                                 <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
                                     <li className="flex items-start gap-2">
-                                        <CheckCircle2 size={15} className="text-indigo-300 shrink-0 mt-0.5" />
+                                        <CheckCircle2 size={15} className="text-[#38bdf8] shrink-0 mt-0.5" />
                                         <span>新規事業・PoC・MVPを最短数週間でローンチし市場検証を加速</span>
                                     </li>
                                     <li className="flex items-start gap-2">
-                                        <CheckCircle2 size={15} className="text-indigo-300 shrink-0 mt-0.5" />
+                                        <CheckCircle2 size={15} className="text-[#38bdf8] shrink-0 mt-0.5" />
                                         <span>AI生成コードも人間が設計・セキュリティ観点で徹底レビュー</span>
                                     </li>
                                 </ul>
                             </div>
 
-                            <div className="pt-4 border-t border-indigo-400/20 flex items-center justify-between">
+                            <div className="pt-4 border-t border-[rgba(56,189,248,0.2)] flex items-center justify-between">
                                 <span className="text-xs font-mono text-slate-400">3つの高速パッケージ</span>
                                 <button
                                     type="button"
                                     onClick={() => scrollToSection('ai-driven-development')}
-                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold text-indigo-300 hover:text-cyan-200 transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold text-[#7dd3fc] hover:text-white transition-colors cursor-pointer"
                                 >
                                     <span>AI駆動型開発を見る</span>
                                     <ArrowDown size={15} />
@@ -210,7 +206,6 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
                         {SERVICES.map((service, index) => {
-                            const IconComp = service.icon;
                             const meta = SERVICE_META[service.id];
                             return (
                                 <button
@@ -222,18 +217,13 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                                     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/0 to-transparent group-hover:via-cyan-400/70 transition-all duration-500 pointer-events-none" />
 
                                     <div className="flex items-start justify-between gap-4">
-                                        <div className="flex items-center gap-4 min-w-0">
-                                            <div className="w-12 h-12 shrink-0 rounded-xl bg-cyan-950/70 border border-cyan-400/30 flex items-center justify-center text-cyan-300 group-hover:scale-105 group-hover:border-cyan-400 group-hover:shadow-[0_0_20px_rgba(56,189,248,0.25)] transition-all duration-300">
-                                                <IconComp size={22} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="block text-[11px] font-mono tracking-wider text-cyan-400/90 uppercase truncate">
-                                                    {service.title}
-                                                </span>
-                                                <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5 leading-snug group-hover:text-cyan-200 transition-colors">
-                                                    {service.titleJa}
-                                                </h3>
-                                            </div>
+                                        <div className="min-w-0">
+                                            <span className="block text-[11px] font-mono tracking-wider text-cyan-400/90 uppercase truncate">
+                                                {service.title}
+                                            </span>
+                                            <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5 leading-snug group-hover:text-cyan-200 transition-colors">
+                                                {service.titleJa}
+                                            </h3>
                                         </div>
                                         <span className="font-display text-3xl sm:text-4xl font-black text-stroke-cyan opacity-40 group-hover:opacity-90 leading-none select-none shrink-0 transition-opacity duration-300">
                                             0{index + 1}
@@ -281,7 +271,7 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                 <section id="ai-driven-development" className="scroll-mt-28">
                     <div className="border-b border-cyan-500/20 pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <div className="font-mono text-xs text-indigo-300 tracking-[0.25em] uppercase mb-2 font-semibold">
+                            <div className="font-mono text-xs text-[#38bdf8] tracking-[0.25em] uppercase mb-2 font-semibold">
                                 // 02 AI-DRIVEN DEVELOPMENT ｜ AI駆動型開発
                             </div>
                             <h2 className="font-sans text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
@@ -292,7 +282,7 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                             <button
                                 type="button"
                                 onClick={() => onNavigate('ai_services')}
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold text-indigo-300 hover:text-cyan-200 transition-colors cursor-pointer self-start md:self-auto"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold text-[#7dd3fc] hover:text-white transition-colors cursor-pointer self-start md:self-auto"
                             >
                                 <span>AI駆動型開発の特徴を詳しく見る</span>
                                 <ArrowRight size={15} />
@@ -302,7 +292,6 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
                         {AI_SERVICES.map((service, index) => {
-                            const IconComp = service.icon;
                             const meta = AI_SERVICE_META[service.id];
                             return (
                                 <button
@@ -311,21 +300,16 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                                     onClick={() => handleAIServiceClick(index)}
                                     className="group relative w-full text-left rounded-2xl nl-glass nl-glass-hover p-6 transition-all duration-300 flex flex-col gap-4 cursor-pointer overflow-hidden hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
                                 >
-                                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/0 to-transparent group-hover:via-cyan-400/70 transition-all duration-500 pointer-events-none" />
+                                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/0 to-transparent group-hover:via-cyan-400/70 transition-all duration-500 pointer-events-none" />
 
                                     <div className="flex items-start justify-between gap-3">
-                                        <div className="flex items-center gap-3.5 min-w-0">
-                                            <div className="w-11 h-11 shrink-0 rounded-xl bg-indigo-950/70 border border-indigo-400/30 flex items-center justify-center text-cyan-300 group-hover:scale-105 group-hover:border-cyan-400 group-hover:shadow-[0_0_18px_rgba(56,189,248,0.25)] transition-all duration-300">
-                                                <IconComp size={20} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="block text-[11px] font-mono tracking-wider text-indigo-300/90 uppercase truncate">
-                                                    {service.title}
-                                                </span>
-                                                <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5 leading-snug group-hover:text-cyan-200 transition-colors">
-                                                    {service.titleJa}
-                                                </h3>
-                                            </div>
+                                        <div className="min-w-0">
+                                            <span className="block text-[11px] font-mono tracking-wider text-[#7dd3fc] uppercase truncate">
+                                                {service.title}
+                                            </span>
+                                            <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5 leading-snug group-hover:text-cyan-200 transition-colors">
+                                                {service.titleJa}
+                                            </h3>
                                         </div>
                                         <span className="font-mono text-xs font-bold text-cyan-300/80 bg-cyan-950/60 border border-cyan-500/25 px-2.5 py-1 rounded-md shrink-0">
                                             AI-0{index + 1}
@@ -337,9 +321,9 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                                     </p>
 
                                     {meta && (
-                                        <div className="rounded-xl bg-indigo-950/25 border border-indigo-400/15 p-3 space-y-1.5 text-xs flex-grow">
+                                        <div className="rounded-xl bg-white/[0.025] border border-cyan-500/15 p-3 space-y-1.5 text-xs flex-grow">
                                             <p className="text-slate-200 leading-relaxed">
-                                                <span className="font-mono text-indigo-300 font-semibold mr-1.5">おすすめ:</span>
+                                                <span className="font-mono text-[#7dd3fc] font-semibold mr-1.5">おすすめ:</span>
                                                 {meta.recommendedFor}
                                             </p>
                                             <p className="text-slate-400 font-mono">
@@ -351,7 +335,7 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                                     <div className="flex flex-col gap-3.5 pt-1">
                                         <div className="flex flex-wrap gap-1.5">
                                             {service.tags.map(tag => (
-                                                <span key={tag} className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-950/50 border border-indigo-400/20 text-cyan-200/85">
+                                                <span key={tag} className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-950/50 border border-cyan-500/20 text-cyan-200/85">
                                                     {tag}
                                                 </span>
                                             ))}

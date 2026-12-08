@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -6,12 +6,13 @@ import NectarScene from './components/NectarScene';
 import WorkflowModal from './components/WorkflowModal';
 import IntroLoader from './components/IntroLoader';
 import Home from './pages/Home';
-import Services from './pages/Services';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import Pricing from './pages/Pricing';
 import { PageId } from './types';
+
+const Services = lazy(() => import('./pages/Services'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Pricing = lazy(() => import('./pages/Pricing'));
 
 const WORKFLOW_MODAL_PAGES = new Set<PageId>([
   'ai_services',
@@ -155,7 +156,9 @@ const App: React.FC = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
-                {renderPage()}
+                <Suspense fallback={<div className="min-h-screen" />}>
+                  {renderPage()}
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </main>

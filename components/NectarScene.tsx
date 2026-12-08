@@ -283,7 +283,14 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
             tx += (pointer.tx - tx) * kTilt;
             ty += (pointer.ty - ty) * kTilt;
 
-            if (videoPlayed && !vid.paused && vid.readyState >= 2 && toMid < 0.999) {
+            if (
+              !document.hidden &&
+              document.documentElement.dataset.demoModalOpen !== '1' &&
+              videoPlayed &&
+              !vid.paused &&
+              vid.readyState >= 2 &&
+              toMid < 0.999
+            ) {
               const A = pondCanvas.width / Math.max(1, pondCanvas.height);
               const V = (vid.videoWidth || 1276) / Math.max(1, vid.videoHeight || 720);
               const sx = (A > V ? 1 : A / V) * 0.975;
@@ -331,12 +338,12 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
       if (ctx) {
         let dsW = window.innerWidth || 1280;
         let dsH = window.innerHeight || 800;
-        let dsDpr = Math.min(window.devicePixelRatio || 1, 2);
+        let dsDpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
         const resizeDeepSea = () => {
           dsW = window.innerWidth || 1280;
           dsH = window.innerHeight || 800;
-          dsDpr = Math.min(window.devicePixelRatio || 1, 2);
+          dsDpr = Math.min(window.devicePixelRatio || 1, 1.25);
           deepSeaCanvas.width = Math.max(1, Math.floor(dsW * dsDpr));
           deepSeaCanvas.height = Math.max(1, Math.floor(dsH * dsDpr));
           ctx.setTransform(dsDpr, 0, 0, dsDpr, 0, 0);
@@ -351,9 +358,28 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
           return (seed - 1) / 2147483646;
         };
 
+        // Pre-render 3 bioluminescent glow sprites once (avoids 28 radial gradient allocations per frame)
+        const bioHues = ['56, 189, 248', '34, 211, 238', '96, 165, 250'];
+        const bioSprites = bioHues.map((hue) => {
+          const c = document.createElement('canvas');
+          c.width = 48;
+          c.height = 48;
+          const gCtx = c.getContext('2d');
+          if (gCtx) {
+            const g = gCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+            g.addColorStop(0, 'rgba(224, 242, 254, 0.88)');
+            g.addColorStop(0.35, `rgba(${hue}, 0.52)`);
+            g.addColorStop(1, `rgba(${hue}, 0)`);
+            gCtx.fillStyle = g;
+            gCtx.fillRect(0, 0, 48, 48);
+          }
+          return c;
+        });
+
         // Marine snow & bioluminescent plankton particles
         const motes = Array.from({ length: 110 }, (_, i) => {
           const isBio = i < 28;
+          const rHue = rand();
           return {
             x: rand(),
             y: rand(),
@@ -364,7 +390,7 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
             phase: rand() * Math.PI * 2,
             pulseSpeed: 0.6 + rand() * 1.4,
             isBio,
-            hue: rand() < 0.55 ? '56, 189, 248' : rand() < 0.85 ? '34, 211, 238' : '96, 165, 250',
+            hueIdx: rHue < 0.55 ? 0 : rHue < 0.85 ? 1 : 2,
           };
         });
 
@@ -437,7 +463,11 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
           const dt = Math.min(0.05, (now - dsLastT) / 1000);
           dsLastT = now;
 
-          if (depthState.toMid > 0.005) {
+          if (
+            depthState.toMid > 0.005 &&
+            !document.hidden &&
+            document.documentElement.dataset.demoModalOpen !== '1'
+          ) {
             if (!reducedMotion) dsTime += dt;
             const d = depthState.depth;
             const scrollY = depthState.y;
@@ -538,14 +568,9 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
                 const bioStrength = (0.35 + 0.65 * smoothstep(0.1, 0.85, d)) * twinkle;
                 const glowR = m.r * (3.2 + d * 1.6);
 
-                const g = ctx.createRadialGradient(px, py, 0, px, py, glowR);
-                g.addColorStop(0, `rgba(224, 242, 254, ${(0.85 * bioStrength).toFixed(3)})`);
-                g.addColorStop(0.35, `rgba(${m.hue}, ${(0.5 * bioStrength).toFixed(3)})`);
-                g.addColorStop(1, `rgba(${m.hue}, 0)`);
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(px, py, glowR, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.globalAlpha = bioStrength;
+                ctx.drawImage(bioSprites[m.hueIdx], px - glowR, py - glowR, glowR * 2, glowR * 2);
+                ctx.globalAlpha = 1;
               } else {
                 const snowAlpha = (0.12 + 0.24 * m.z) * (0.85 - 0.25 * d);
                 ctx.fillStyle = `rgba(186, 230, 253, ${snowAlpha.toFixed(3)})`;
@@ -627,7 +652,7 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
         antialias: true,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.98;
@@ -891,6 +916,13 @@ const NectarScene: React.FC<NectarSceneProps> = ({ mode = 'home' }) => {
       const renderFrame = (now: number) => {
         const dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
+
+        // Yield GPU completely when tab is hidden or fullscreen demo modal is active
+        if (document.hidden || document.documentElement.dataset.demoModalOpen === '1') {
+          if (!reducedMotion) threeRaf = requestAnimationFrame(renderFrame);
+          return;
+        }
+
         elapsed += dt;
 
         const y = window.scrollY;

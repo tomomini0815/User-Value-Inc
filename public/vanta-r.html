@@ -628,7 +628,7 @@ header.light .next-btn{
     });
 
   const processSide = async (url) => {
-    const src = H(url, 3840);
+    const src = H(url, 1920);
     try {
       const img = await loadImg(src);
       const w = img.naturalWidth, h = img.naturalHeight;
@@ -646,17 +646,18 @@ header.light .next-btn{
         d[i + 2] = lut[d[i + 2]];
       }
       ctx.putImageData(id, 0, 0);
-      return await toBlobUrl(c, 'image/jpeg', 0.92);
+      return await toBlobUrl(c, 'image/jpeg', 0.9);
     } catch (_) {
       return src;
     }
   };
 
   const processWheels = async () => {
-    const src = H(WHEEL_SHEET, 2688);
-    const img = await loadImg(src);
-    const sc = img.naturalWidth / 2688;
-    const out = [];
+    const src = H(WHEEL_SHEET, 1600);
+    try {
+      const img = await loadImg(src);
+      const sc = img.naturalWidth / 2688;
+      const out = [];
 
     for (const wh of WHEELS) {
       const hx = wh.hub[0] * sc;
@@ -759,12 +760,15 @@ header.light .next-btn{
       const thumbUrl = await toBlobUrl(sc300, 'image/webp', 0.9);
 
       out.push({ rimUrl, calUrl, thumbUrl });
+      }
+      return out;
+    } catch (_) {
+      return WHEELS.map(() => ({ rimUrl: src, calUrl: '', thumbUrl: src }));
     }
-    return out;
   };
 
   const processSwatch = async (url) => {
-    const src = H(url, 2688);
+    const src = H(url, 1200);
     try {
       const img = await loadImg(src);
       const sc = img.naturalWidth / 2688;
@@ -1753,9 +1757,46 @@ header.light .next-btn{
     computeLayout();
     requestAnimationFrame(arrowLoop);
     appEl.classList.add('ready');
+
+    // Gentle auto-showcase in card/idle view (stops permanently on any user interaction)
+    let autoActive = true;
+    const stopAuto = () => { autoActive = false; };
+    window.addEventListener('pointerdown', stopAuto, { once: true, passive: true });
+    window.addEventListener('wheel', stopAuto, { once: true, passive: true });
+    window.addEventListener('keydown', stopAuto, { once: true });
+
+    const autoSequence = [
+      () => enqueue({ type: 'colour', idx: 1 }),
+      () => enqueue({ type: 'colour', idx: 2 }),
+      () => enqueue({ type: 'colour', idx: 3 }),
+      () => enqueue({ type: 'step', to: 1 }),
+      () => enqueue({ type: 'wheel', idx: 1 }),
+      () => enqueue({ type: 'step', to: 2 }),
+      () => enqueue({ type: 'mat', idx: 1 }),
+      () => enqueue({ type: 'step', to: 3 }),
+      () => enqueue({ type: 'step', to: 0 }),
+      () => enqueue({ type: 'colour', idx: 0 }),
+    ];
+    let autoStep = 0;
+    const runAuto = () => {
+      if (!autoActive) return;
+      autoSequence[autoStep % autoSequence.length]();
+      autoStep++;
+      setTimeout(runAuto, 2800);
+    };
+    setTimeout(runAuto, 2000);
   };
 
   boot().catch(() => {
+    try {
+      wheelAssets = WHEELS.map(() => ({ rimUrl: H(WHEEL_SHEET, 1600), calUrl: '', thumbUrl: H(WHEEL_SHEET, 1600) }));
+      swatchUrls = MATS.map((m) => H(m.url, 1200));
+      buildDOM(PAINTS.map((p) => H(p.side, 1920)));
+      renderSummary();
+      bindEvents();
+      computeLayout();
+      requestAnimationFrame(arrowLoop);
+    } catch (_) {}
     appEl.classList.add('ready');
   });
 })();

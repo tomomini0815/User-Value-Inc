@@ -908,7 +908,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
 
           {/* 4 Staircase Cards with 3D Translucent Crystal-Glass Icons */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:block lg:relative lg:h-[760px] gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:block lg:relative lg:h-[670px] gap-5">
             {[
               {
                 title: 'スタートアップ・新規事業',
@@ -1040,7 +1040,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             ].map((uc) => (
               <div
                 key={uc.title}
-                className={`group relative nl-glass nl-glass-hover rounded-2xl p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2.5 lg:absolute lg:w-[24%] lg:min-h-[395px] overflow-hidden ${uc.lgStyle}`}
+                className={`group relative nl-glass nl-glass-hover rounded-2xl p-6 flex flex-col transition-all duration-500 hover:-translate-y-2.5 lg:absolute lg:w-[24%] overflow-hidden ${uc.lgStyle}`}
               >
                 <div className="relative z-10">
                   <div className="flex items-start justify-between gap-2">
@@ -1072,7 +1072,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('contact')}
-                  className="relative z-10 mt-6 pt-4 border-t border-[rgba(186,230,253,0.18)] w-full inline-flex items-center justify-end gap-2 text-[14px] font-medium text-[#f0f9ff] hover:text-[#7dd3fc] transition-colors cursor-pointer"
+                  className="relative z-10 mt-4 pt-3.5 border-t border-[rgba(186,230,253,0.18)] w-full inline-flex items-center justify-end gap-2 text-[14px] font-medium text-[#f0f9ff] hover:text-[#7dd3fc] transition-colors cursor-pointer"
                 >
                   <span>この領域を相談する</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />

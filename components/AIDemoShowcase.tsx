@@ -9,6 +9,21 @@ interface AIDemoShowcaseProps {
   compact?: boolean;
 }
 
+const prefetchedUrls = new Set<string>();
+const prefetchDemo = (url: string) => {
+  if (!url || prefetchedUrls.has(url)) return;
+  prefetchedUrls.add(url);
+  try {
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = url;
+    document.head.appendChild(link);
+  } catch {
+    // ignore prefetch errors
+  }
+};
+
 const LazyDemoFrame: React.FC<{
   src: string;
   title: string;
@@ -21,28 +36,46 @@ const LazyDemoFrame: React.FC<{
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
+
+    // Prefetch HTML early well before approaching viewport
+    const preObs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          prefetchDemo(src);
+          preObs.disconnect();
+        }
+      },
+      { rootMargin: '1200px 0px' }
+    );
+    preObs.observe(el);
+
+    // Mount iframe ~700px before entering screen so it is already painted on arrival
     const obs = new IntersectionObserver(
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: '120px 0px' }
+      { rootMargin: '700px 0px' }
     );
     obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+    return () => {
+      preObs.disconnect();
+      obs.disconnect();
+    };
+  }, [src]);
 
   return (
     <div
       ref={hostRef}
+      onPointerEnter={() => prefetchDemo(src)}
       className="w-full h-full relative"
       style={{ background: accentColor ? `radial-gradient(circle at 50% 45%, ${accentColor}33, #0b0626 75%)` : '#0b0626' }}
     >
-      {inView && !paused && (
+      {inView && (
         <iframe
           src={src}
           title={title}
-          loading="lazy"
           tabIndex={-1}
+          style={{ visibility: paused ? 'hidden' : 'visible' }}
           className="w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 pointer-events-none select-none"
         />
       )}
@@ -59,6 +92,14 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
   const [previewDemo, setPreviewDemo] = useState<AIDemoItem | null>(null);
   const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // Silently prefetch the first 4 demo documents during idle time right after landing
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      AI_DEMOS.slice(0, 4).forEach((d) => prefetchDemo(d.demoUrl));
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: AI_DEMOS.length };
@@ -81,17 +122,20 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
     if (!dialog) return;
     if (previewDemo) {
       setViewportMode('desktop');
+      document.documentElement.dataset.demoModalOpen = '1';
       if (!dialog.open) {
         dialog.showModal();
       }
       document.body.style.overflow = 'hidden';
     } else {
+      delete document.documentElement.dataset.demoModalOpen;
       if (dialog.open) {
         dialog.close();
       }
       document.body.style.overflow = '';
     }
     return () => {
+      delete document.documentElement.dataset.demoModalOpen;
       document.body.style.overflow = '';
     };
   }, [previewDemo]);
