@@ -434,6 +434,18 @@ export const AI_DEMOS: AIDemoItem[] = [
 
   // 美容・アパレル
   {
+    id: 'demo-aero-drift',
+    title: 'Aero Drift',
+    subtitle: '12カラー連動・コンソールUI風スニーカーセレクターEC',
+    category: 'beauty',
+    categoryLabel: '美容・アパレル',
+    description: '12色のスニーカー切替に合わせて画面全体の15色テーマ（背景・文字・シャドウ・プログレスバー）が滑らかに連動するフルスクリーンECヒーロー。コンソールゲーム風キーUI、2次ベジェ曲線でバッグへ飛び込むカート投入演出、ホイール・スワイプ切替まで単一HTMLで実装したデモです。',
+    demoUrl: getImagePath('/aero-drift.html'),
+    buildEstimate: '制作目安: 最短3〜5日',
+    tags: ['CSS @property連動', 'Web Animations API', 'ECインタラクション', 'レスポンシブ'],
+    accentColor: '#EC8961',
+  },
+  {
     id: 'demo-luma-optics',
     title: 'LUMA OPTICS',
     subtitle: 'アイウェア 3Dリング・ルックブック＆試着カルーセル',

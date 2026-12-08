@@ -1,5 +1,6 @@
 import React from 'react';
 import { PageId } from '../types';
+import BrandLogo from './BrandLogo';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
@@ -16,10 +17,9 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-3 text-[21px] font-semibold tracking-[-0.015em] text-white cursor-pointer"
+              className="flex items-center hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <span className="nl-orb w-7 h-7 rounded-full shrink-0" />
-              <span>User Value</span>
+              <BrandLogo size="footer" showSubline />
             </button>
             <p className="text-[14px] md:text-[15px] leading-[1.55] text-[rgba(224,242,254,0.78)] max-w-[280px] mt-4">
               課題整理からUI/UX設計、Web・アプリ実装、AI駆動型MVP開発まで一貫して伴走するデジタルプロダクトスタジオ。

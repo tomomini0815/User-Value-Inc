@@ -1,19 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  ArrowDown,
-  ArrowRight,
-  Briefcase,
-  Code2,
-  FileText,
-  Layers,
-  Megaphone,
-  Search,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { PageId } from '../types';
 import { PROJECTS } from '../constants';
 import AIDemoShowcase from '../components/AIDemoShowcase';
+import { BrandMark } from '../components/BrandLogo';
 
 interface HomeProps {
   onNavigate: (page: PageId) => void;
@@ -174,6 +165,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const scrollToDemos = () => {
+    document.getElementById('ai-showcase')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="relative w-full text-[#f4f2ff]">
       {/* ============================================================
@@ -229,39 +224,95 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             >
               <button
                 type="button"
-                onClick={() => onNavigate('contact')}
+                onClick={scrollToDemos}
                 className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.4)] hover:shadow-[0_10px_34px_rgba(56,189,248,0.55)] hover:-translate-y-0.5 transition-all duration-250 cursor-pointer"
               >
-                無料相談を始める
+                動くデモを見る
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('services')}
+                onClick={() => onNavigate('pricing')}
                 className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] border border-[rgba(186,230,253,0.42)] bg-white/[0.04] hover:bg-white/[0.12] text-[#f0f9ff] text-[15px] font-medium backdrop-blur-md hover:-translate-y-0.5 transition-all duration-250 cursor-pointer"
               >
-                サービス一覧を見る
+                料金の目安を見る
               </button>
             </motion.div>
           </div>
 
-          {/* Right: Floating Scroll Card */}
+          {/* Right: Translucent Iridescent Soap-Bubble Scroll Cue */}
           <motion.button
             type="button"
             onClick={scrollToStudio}
-            initial={{ opacity: 0, y: 36, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.05, delay: 0.84, ease: [0.2, 0.75, 0.2, 1] }}
-            className="self-end w-[156px] sm:w-[193px] h-[96px] sm:h-[152px] rounded-[12px] p-3.5 sm:p-4 text-left flex flex-col justify-between border border-[rgba(186,230,253,0.38)] backdrop-blur-[16px] hover:-translate-y-1 transition-transform duration-350 cursor-pointer shrink-0"
+            aria-label="Scroll down and discover"
+            initial={{ opacity: 0, scale: 0.78, y: 18 }}
+            animate={{
+              opacity: 1,
+              y: [0, -11, 0, -5, 0],
+              scaleX: [1, 1.038, 0.972, 1.02, 1],
+              scaleY: [1, 0.968, 1.032, 0.985, 1],
+            }}
+            transition={{
+              opacity: { duration: 0.85, delay: 0.75, ease: [0.2, 0.75, 0.2, 1] },
+              y: { duration: 4.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' },
+              scaleX: { duration: 4.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' },
+              scaleY: { duration: 4.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            whileHover={{ scale: 1.08, transition: { type: 'spring', stiffness: 320, damping: 14 } }}
+            whileTap={{ scale: 0.93, transition: { type: 'spring', stiffness: 400, damping: 16 } }}
+            className="group relative self-end w-[118px] h-[118px] sm:w-[152px] sm:h-[152px] flex items-center justify-center rounded-full text-white cursor-pointer shrink-0 backdrop-blur-[2px] border border-[rgba(224,242,254,0.48)]"
             style={{
-              background: 'linear-gradient(160deg, rgba(56,189,248,0.68), rgba(14,165,233,0.58))',
+              background:
+                'radial-gradient(circle at 30% 26%, rgba(255,255,255,0.42) 0%, rgba(186,230,253,0.16) 24%, rgba(56,189,248,0.05) 56%, rgba(165,243,252,0.13) 82%, rgba(224,242,254,0.32) 100%)',
+              boxShadow:
+                'inset 0 0 18px rgba(255,255,255,0.42), inset 10px 10px 24px rgba(125,211,252,0.28), inset -10px -12px 22px rgba(147,197,253,0.24), 0 12px 34px rgba(14,165,233,0.2), 0 0 18px rgba(224,242,254,0.22)',
             }}
           >
-            <span className="text-[18px] sm:text-[26px] font-normal leading-[1.16] tracking-[-0.015em] text-white">
-              Scroll down
-              <br />
-              &amp; discover
+            {/* Soap-bubble glossy specular highlight (top-left) */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[14%] left-[19%] w-[28%] h-[13%] rounded-full bg-white/65 blur-[1.5px] -rotate-[34deg]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[28%] left-[14%] w-2 h-2 rounded-full bg-white/80 blur-[0.5px]"
+            />
+            {/* Bottom-right soft aqua rim bounce reflection */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[13%] right-[17%] w-[24%] h-[9%] rounded-full bg-[rgba(125,211,252,0.45)] blur-[2px] -rotate-[32deg]"
+            />
+
+            {/* Rotating Circular Text */}
+            <svg
+              viewBox="0 0 160 160"
+              className="relative w-full h-full animate-[spin_20s_linear_infinite] drop-shadow-[0_1px_6px_rgba(3,18,44,0.45)]"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id="heroScrollCirclePath"
+                  d="M 80, 80 m -60, 0 a 60,60 0 1,1 120,0 a 60,60 0 1,1 -120,0"
+                />
+              </defs>
+              <text
+                fill="#ffffff"
+                fontSize="15.5"
+                letterSpacing="3.3"
+                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              >
+                <textPath href="#heroScrollCirclePath" startOffset="0%">
+                  SCROLL DOWN • SCROLL DOWN •
+                </textPath>
+              </text>
+            </svg>
+
+            {/* Pulsing Minimalist Downward Chevron */}
+            <span
+              aria-hidden="true"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] flex items-center justify-center"
+            >
+              <span className="block w-5 h-5 sm:w-6 sm:h-6 border-l-[1.5px] border-b-[1.5px] border-white -rotate-45 drop-shadow-[0_1px_6px_rgba(3,18,44,0.5)] nl-bob" />
             </span>
-            <ArrowDown size={20} className="self-end text-white nl-bob" />
           </motion.button>
         </div>
       </section>
@@ -292,16 +343,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('contact')}
-              className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.38)] hover:-translate-y-0.5 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 h-[48px] px-6 rounded-[11px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white text-[15px] font-medium shadow-[0_8px_26px_rgba(14,165,233,0.38)] hover:shadow-[0_10px_34px_rgba(56,189,248,0.52)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
-              無料で相談する
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('pricing')}
-              className="inline-flex items-center justify-center h-[48px] px-5 rounded-[11px] border border-[rgba(186,230,253,0.4)] bg-white/[0.03] hover:bg-white/[0.1] text-[#f0f9ff] text-[15px] font-medium hover:-translate-y-0.5 transition-all cursor-pointer"
-            >
-              料金の目安を見る
+              <span>アイデア・現状を話してみる</span>
+              <ArrowRight size={15} />
             </button>
           </div>
 
@@ -348,7 +393,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             {/* Dashboard Top Bar */}
             <div className="h-[54px] px-4 md:px-5 flex items-center gap-4 border-b border-[rgba(148,210,255,0.12)] text-[13px]">
               <div className="flex items-center gap-2 font-medium text-[#f0f9ff]">
-                <span className="nl-orb w-5 h-5 rounded-full" />
+                <BrandMark className="w-5 h-5 shrink-0" />
                 <span>User Value</span>
               </div>
               <div className="hidden md:flex items-center gap-2 text-[rgba(186,230,253,0.52)]">
@@ -824,19 +869,19 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             ].map((s, i) => (
               <li
                 key={s.n}
-                className="relative pt-5 border-t border-[rgba(196,178,255,0.15)] flex gap-4 text-[15px] leading-[1.5] text-[rgba(236,232,255,0.72)]"
+                className="relative pt-5 border-t border-[rgba(148,210,255,0.18)] flex gap-4 text-[15px] leading-[1.5] text-[rgba(224,242,254,0.74)]"
               >
                 <span
                   className="absolute top-[-1px] left-0 h-px pointer-events-none"
                   style={{
                     width: stepsVisible ? '60%' : '0%',
-                    background: 'linear-gradient(90deg, #8d94ff, transparent)',
+                    background: 'linear-gradient(90deg, #38bdf8, transparent)',
                     transition: `width 1.4s cubic-bezier(.2,.7,.2,1) ${i * 0.12}s`,
                   }}
                 />
-                <span className="font-mono text-[12px] text-[#8d94ff] pt-1">{s.n}</span>
+                <span className="font-mono text-[12px] text-[#38bdf8] pt-1">{s.n}</span>
                 <div>
-                  <strong className="block font-medium text-[#f4f2ff] mb-1">{s.title}</strong>
+                  <strong className="block font-medium text-[#f0f9ff] mb-1">{s.title}</strong>
                   <span>{s.desc}</span>
                 </div>
               </li>
@@ -846,7 +891,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       </section>
 
       {/* ============================================================
-          8.4 USE CASES — Stepped Diagonal Staircase (Desktop)
+          8.4 USE CASES — Stepped Diagonal Staircase (Translucent 3D Crystal Glass)
       ============================================================ */}
       <section id="uses" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 py-20 md:py-32">
         <div className="max-w-[1360px] mx-auto relative">
@@ -857,85 +902,183 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <br />
               <span className="nl-serif text-[#38bdf8] text-[1.15em] mr-1.5">craft</span>するすべてのチームへ。
             </h2>
-            <p className="mt-4 text-[16px] leading-[1.6] text-[rgba(236,232,255,0.72)] lg:ml-auto max-w-[420px]">
+            <p className="mt-4 text-[16px] leading-[1.6] text-[rgba(224,242,254,0.74)] lg:ml-auto max-w-[420px]">
               フェーズや組織規模に合わせて、必要な機能と体制だけを過不足なくご提供します。
             </p>
           </div>
 
-          {/* 4 Staircase Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:block lg:relative lg:h-[760px] gap-4">
+          {/* 4 Staircase Cards with 3D Translucent Crystal-Glass Icons */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:block lg:relative lg:h-[760px] gap-5">
             {[
               {
-                icon: Sparkles,
                 title: 'スタートアップ・新規事業',
-                body: 'アイデアを最速で市場検証できるMVPへ。AI駆動開発とデザイン力で初期立ち上げを加速します。',
-                chips: ['高速MVP', '資金調達デモ'],
+                body: 'アイデアを最速で市場検証できるMVPやLPへ。AI駆動開発とデザイン力で初期立ち上げを加速します。',
+                chips: ['高速MVP', 'LP・Webサイト'],
                 lgStyle: 'lg:left-0 lg:top-0',
+                icon3d: (
+                  /* 3D Translucent Crystal Prism Star */
+                  <svg viewBox="0 0 48 48" className="w-11 h-11 drop-shadow-[0_6px_14px_rgba(56,189,248,0.35)]" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="g3d1Top" x1="10" y1="6" x2="34" y2="30" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+                        <stop offset="45%" stopColor="#bae6fd" stopOpacity="0.58" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.22" />
+                      </linearGradient>
+                      <linearGradient id="g3d1Bot" x1="24" y1="20" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.5" />
+                        <stop offset="100%" stopColor="#0369a1" stopOpacity="0.72" />
+                      </linearGradient>
+                      <radialGradient id="g3d1Core" cx="42%" cy="38%" r="55%">
+                        <stop offset="0%" stopColor="#ffffff" />
+                        <stop offset="55%" stopColor="#7dd3fc" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <path d="M24 5L29.5 18.5L43 24L29.5 29.5L24 43L18.5 29.5L5 24L18.5 18.5L24 5Z" fill="url(#g3d1Top)" stroke="rgba(224,242,254,0.72)" strokeWidth="1" />
+                    <path d="M24 24L43 24L29.5 29.5L24 43L24 24Z" fill="url(#g3d1Bot)" />
+                    <path d="M24 5L24 24L5 24L18.5 18.5L24 5Z" fill="rgba(255,255,255,0.28)" />
+                    <circle cx="24" cy="24" r="6" fill="url(#g3d1Core)" />
+                    <path d="M24 5L24 43M5 24L43 24" stroke="rgba(255,255,255,0.38)" strokeWidth="0.75" />
+                  </svg>
+                ),
               },
               {
-                icon: Briefcase,
                 title: '事業会社・DX推進',
                 body: '複雑な社内業務やレガシー画面を整理し、現場が毎日ストレスなく使えるWebシステムへ刷新します。',
                 chips: ['業務効率化', 'ダッシュボード'],
                 lgStyle: 'lg:left-[25%] lg:top-[115px]',
+                icon3d: (
+                  /* 3D Translucent Isometric Glass Cube */
+                  <svg viewBox="0 0 48 48" className="w-11 h-11 drop-shadow-[0_6px_14px_rgba(56,189,248,0.35)]" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="g3d2Top" x1="10" y1="8" x2="38" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
+                        <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.45" />
+                      </linearGradient>
+                      <linearGradient id="g3d2Left" x1="8" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#bae6fd" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#0284c7" stopOpacity="0.32" />
+                      </linearGradient>
+                      <linearGradient id="g3d2Right" x1="24" y1="24" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.38" />
+                        <stop offset="100%" stopColor="#075985" stopOpacity="0.68" />
+                      </linearGradient>
+                    </defs>
+                    {/* Inner glowing crystal core */}
+                    <path d="M24 17L31 21V29L24 33L17 29V21L24 17Z" fill="rgba(125,211,252,0.55)" stroke="rgba(255,255,255,0.7)" strokeWidth="0.8" />
+                    {/* Outer 3D glass cube faces */}
+                    <path d="M24 7L40 16L24 25L8 16L24 7Z" fill="url(#g3d2Top)" stroke="rgba(255,255,255,0.75)" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M8 16L24 25V42L8 33V16Z" fill="url(#g3d2Left)" stroke="rgba(186,230,253,0.55)" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M40 16L24 25V42L40 33V16Z" fill="url(#g3d2Right)" stroke="rgba(186,230,253,0.45)" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M24 7V25" stroke="rgba(255,255,255,0.45)" strokeWidth="0.75" />
+                  </svg>
+                ),
               },
               {
-                icon: Layers,
                 title: 'SaaSプロダクト運営',
                 body: '解約率改善やデザインシステム整備、新機能のUI設計からフロントエンド実装まで継続伴走します。',
                 chips: ['UI/UX監査', 'デザインシステム'],
                 lgStyle: 'lg:left-[50%] lg:top-[230px]',
+                icon3d: (
+                  /* 3D Stacked Translucent Crystal Glass Layers */
+                  <svg viewBox="0 0 48 48" className="w-11 h-11 drop-shadow-[0_6px_14px_rgba(56,189,248,0.35)]" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="g3d3Layer1" x1="8" y1="28" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#0284c7" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.25" />
+                      </linearGradient>
+                      <linearGradient id="g3d3Layer2" x1="8" y1="18" x2="40" y2="33" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.58" />
+                        <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.28" />
+                      </linearGradient>
+                      <linearGradient id="g3d3Layer3" x1="10" y1="7" x2="38" y2="23" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+                        <stop offset="55%" stopColor="#bae6fd" stopOpacity="0.55" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.3" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M24 25L41 33.5L24 42L7 33.5L24 25Z" fill="url(#g3d3Layer1)" stroke="rgba(186,230,253,0.45)" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M24 16.5L41 25L24 33.5L7 25L24 16.5Z" fill="url(#g3d3Layer2)" stroke="rgba(224,242,254,0.62)" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M24 8L41 16.5L24 25L7 16.5L24 8Z" fill="url(#g3d3Layer3)" stroke="rgba(255,255,255,0.85)" strokeWidth="1" strokeLinejoin="round" />
+                    <ellipse cx="21" cy="14.5" rx="5" ry="1.8" fill="rgba(255,255,255,0.55)" />
+                  </svg>
+                ),
               },
               {
-                icon: Code2,
                 title: '制作・開発パートナー',
                 body: 'フロントエンド設計やインタラクティブ演出、プロトタイプ制作の専門パートナーとして協業します。',
                 chips: ['React / TS', 'WebGL演出'],
                 lgStyle: 'lg:left-[75%] lg:top-[345px]',
+                icon3d: (
+                  /* 3D Translucent Crystal Orb & Tilted Glass Ring */
+                  <svg viewBox="0 0 48 48" className="w-11 h-11 drop-shadow-[0_6px_14px_rgba(56,189,248,0.35)]" fill="none" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="g3d4Orb" cx="32%" cy="28%" r="68%">
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+                        <stop offset="30%" stopColor="#bae6fd" stopOpacity="0.52" />
+                        <stop offset="68%" stopColor="#0ea5e9" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#075985" stopOpacity="0.62" />
+                      </radialGradient>
+                      <linearGradient id="g3d4Ring" x1="4" y1="24" x2="44" y2="24" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.9" />
+                        <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.55" />
+                        <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.9" />
+                      </linearGradient>
+                    </defs>
+                    {/* Back half of ring */}
+                    <path d="M7 28C9 21 17 17 26 17.5C35 18 41 21.5 41 25.5" stroke="rgba(186,230,253,0.45)" strokeWidth="1.4" strokeLinecap="round" />
+                    {/* Translucent 3D glass sphere */}
+                    <circle cx="24" cy="24" r="12.5" fill="url(#g3d4Orb)" stroke="rgba(224,242,254,0.72)" strokeWidth="1" />
+                    {/* Specular bubble highlight */}
+                    <ellipse cx="19.5" cy="18.2" rx="4" ry="2.1" transform="rotate(-32 19.5 18.2)" fill="rgba(255,255,255,0.78)" />
+                    <circle cx="15.8" cy="22.5" r="1.2" fill="rgba(255,255,255,0.75)" />
+                    {/* Front half of crystal ring */}
+                    <path d="M41 25.5C40.5 30 32.5 32.5 22.5 31.8C13 31.1 6.5 28.5 7 24.5" stroke="url(#g3d4Ring)" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                ),
               },
-            ].map((uc) => {
-              const Icon = uc.icon;
-              return (
-                <div
-                  key={uc.title}
-                  className={`nl-glass nl-glass-hover rounded-xl p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2 lg:absolute lg:w-[24%] lg:min-h-[395px] ${uc.lgStyle}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[rgba(220,214,255,0.5)]">
-                        USE CASE
-                      </span>
-                      <Icon size={21} strokeWidth={1.35} className="text-white/80" />
-                    </div>
-                    <h3 className="mt-10 lg:mt-12 text-[24px] font-normal tracking-[-0.02em] leading-[1.2] text-[#f4f2ff]">
-                      {uc.title}
-                    </h3>
-                    <p className="mt-3 text-[14.5px] leading-[1.55] text-[rgba(236,232,255,0.72)]">
-                      {uc.body}
-                    </p>
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {uc.chips.map((c) => (
-                        <span
-                          key={c}
-                          className="inline-flex items-center h-6 px-2.5 rounded-md font-mono text-[11px] text-[rgba(236,232,255,0.78)] bg-[rgba(170,150,255,0.1)] border border-[rgba(190,170,255,0.14)]"
-                        >
-                          {c}
-                        </span>
-                      ))}
+            ].map((uc) => (
+              <div
+                key={uc.title}
+                className={`group relative nl-glass nl-glass-hover rounded-2xl p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2.5 lg:absolute lg:w-[24%] lg:min-h-[395px] overflow-hidden ${uc.lgStyle}`}
+              >
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#7dd3fc] pt-1">
+                      USE CASE
+                    </span>
+                    <div className="transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-0.5">
+                      {uc.icon3d}
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('contact')}
-                    className="mt-6 pt-4 border-t border-[rgba(210,195,255,0.14)] inline-flex items-center gap-2 text-[14px] font-medium text-[#f4f2ff] hover:text-[#8d94ff] transition-colors cursor-pointer group"
-                  >
-                    <span>この領域を相談する</span>
-                    <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
-                  </button>
+                  <h3 className="mt-3 lg:mt-4 text-[23px] font-normal tracking-[-0.02em] leading-[1.24] text-[#f0f9ff]">
+                    {uc.title}
+                  </h3>
+                  <p className="mt-3 text-[14.5px] leading-[1.6] text-[rgba(224,242,254,0.76)]">
+                    {uc.body}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-1.5">
+                    {uc.chips.map((c) => (
+                      <span
+                        key={c}
+                        className="inline-flex items-center h-6 px-2.5 rounded-md font-mono text-[11px] text-[#e0f2fe] bg-[rgba(56,189,248,0.12)] border border-[rgba(186,230,253,0.22)]"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              );
-            })}
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="relative z-10 mt-6 pt-4 border-t border-[rgba(186,230,253,0.18)] w-full inline-flex items-center justify-end gap-2 text-[14px] font-medium text-[#f0f9ff] hover:text-[#7dd3fc] transition-colors cursor-pointer"
+                >
+                  <span>この領域を相談する</span>
+                  <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -943,10 +1086,12 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       {/* ============================================================
           8.5 AI SHOWCASE — Interactive Demos by Industry
       ============================================================ */}
-      <AIDemoShowcase
-        onNavigate={onNavigate}
-        sectionLabel="AI SHOWCASE ｜ AIで作れるもの"
-      />
+      <div id="ai-showcase" className="scroll-mt-24">
+        <AIDemoShowcase
+          onNavigate={onNavigate}
+          sectionLabel="AI SHOWCASE ｜ AIで作れるもの"
+        />
+      </div>
 
       {/* ============================================================
           8.6 CALL TO ACTION — Centered Frosted Glass Panel

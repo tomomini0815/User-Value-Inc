@@ -289,8 +289,15 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
                 {onNavigate && (
                   <button
                     type="button"
-                    onClick={() => onNavigate('contact')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] border border-[rgba(230,226,255,0.4)] bg-white/[0.04] hover:bg-white/15 text-white font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer"
+                    onClick={() => {
+                      try {
+                        window.sessionStorage.setItem('uv_contact_preset', 'デモ制作相談');
+                      } catch {
+                        // ignore storage errors
+                      }
+                      onNavigate('contact');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] border border-[rgba(186,230,253,0.4)] bg-white/[0.04] hover:bg-white/15 text-white font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer"
                   >
                     <span>デモ制作を相談する</span>
                     <ArrowRight size={15} />
@@ -323,8 +330,15 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
               {onNavigate && (
                 <button
                   type="button"
-                  onClick={() => onNavigate('contact')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] bg-[#6f78ff] hover:bg-[#8d94ff] text-white font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer"
+                  onClick={() => {
+                    try {
+                      window.sessionStorage.setItem('uv_contact_preset', 'デモ制作相談');
+                    } catch {
+                      // ignore storage errors
+                    }
+                    onNavigate('contact');
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] bg-[#0ea5e9] hover:bg-[#38bdf8] text-white font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer"
                 >
                   <span>この業種で相談する</span>
                   <ArrowRight size={15} />

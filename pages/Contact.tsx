@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { COMPANY_INFO } from '../constants';
 import { Send, CheckCircle, AlertCircle, Loader } from 'lucide-react';
@@ -13,6 +13,17 @@ interface FormData {
     privacyAgreed: boolean;
 }
 
+const INQUIRY_OPTIONS = [
+    'デモ制作相談',
+    'Webサイト・LP制作',
+    'Webアプリ・SaaS開発',
+    'モバイルアプリ制作（iOS / Android）',
+    'AI駆動型MVP・プロトタイプ開発',
+    'UI/UXデザイン・改善',
+    'お見積もり・料金の相談',
+    'その他・まずは壁打ち相談',
+] as const;
+
 const Contact: React.FC = () => {
     const [formData, setFormData] = useState<FormData>({
         inquiryTypes: [],
@@ -23,6 +34,33 @@ const Contact: React.FC = () => {
         message: '',
         privacyAgreed: false,
     });
+
+    // Apply preset inquiry type (e.g. from "デモ制作を相談する") safely under React StrictMode
+    useEffect(() => {
+        let timer: number | undefined;
+        try {
+            const preset = window.sessionStorage.getItem('uv_contact_preset');
+            if (preset && (INQUIRY_OPTIONS as readonly string[]).includes(preset)) {
+                setFormData(prev =>
+                    prev.inquiryTypes.includes(preset)
+                        ? prev
+                        : { ...prev, inquiryTypes: [...prev.inquiryTypes, preset] }
+                );
+                timer = window.setTimeout(() => {
+                    try {
+                        window.sessionStorage.removeItem('uv_contact_preset');
+                    } catch {
+                        // ignore storage errors
+                    }
+                }, 150);
+            }
+        } catch {
+            // ignore storage errors
+        }
+        return () => {
+            if (timer !== undefined) window.clearTimeout(timer);
+        };
+    }, []);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -153,14 +191,7 @@ const Contact: React.FC = () => {
                                     <span className="ml-3 text-xs font-normal text-[rgba(186,230,253,0.55)]">複数選択可</span>
                                 </label>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                                    {[
-                                        'Web制作・リニューアル',
-                                        'アプリケーション開発',
-                                        'UI/UXデザイン',
-                                        'DXコンサルティング',
-                                        'お見積もりについて',
-                                        'その他'
-                                    ].map((type) => {
+                                    {INQUIRY_OPTIONS.map((type) => {
                                         const checked = formData.inquiryTypes.includes(type);
                                         return (
                                             <label

@@ -3,6 +3,7 @@ import { NAV_ITEMS } from '../constants';
 import { PageId } from '../types';
 import { X, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BrandLogo from './BrandLogo';
 
 interface HeaderProps {
   currentPage: PageId;
@@ -27,22 +28,31 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
 
   return (
     <>
-      <header className="fixed top-4 md:top-6 left-4 right-4 md:left-9 md:right-8 z-50 h-12 md:h-[52px] flex items-center justify-between text-[#f4f2ff] pointer-events-none">
-        {/* Left: Luminous Orb + Brand */}
+      {/* Subtle top-edge dark ocean gradient scrim for crisp header legibility over the first view */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 inset-x-0 h-32 md:h-36 z-40 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(2,10,24,0.72) 0%, rgba(3,14,34,0.38) 46%, rgba(3,14,34,0) 100%)',
+        }}
+      />
+
+      <header className="fixed top-4 md:top-6 left-4 right-4 md:left-9 md:right-8 z-50 h-12 md:h-[52px] flex items-center justify-between text-[#f0f9ff] pointer-events-none">
+        {/* Left: Orbital Ripple Core Logo + Brand Lockup */}
         <button
           type="button"
           onClick={() => handleNavClick('home')}
-          className="pointer-events-auto flex items-center gap-3 md:gap-3.5 text-[19px] md:text-[22px] font-semibold tracking-[-0.015em] hover:opacity-90 transition-opacity cursor-pointer"
+          className="pointer-events-auto flex items-center hover:opacity-90 transition-opacity cursor-pointer drop-shadow-[0_2px_10px_rgba(2,10,24,0.45)]"
         >
-          <span className="nl-orb w-7 h-7 md:w-[34px] md:h-[34px] rounded-full shrink-0" />
-          <span>User Value</span>
+          <BrandLogo size="header" showSubline />
         </button>
 
         {/* Center: Frosted Glass Menu Pill (Desktop) */}
         <nav
           aria-label="メインナビゲーション"
-          className={`hidden md:flex items-center gap-1 p-[5px] rounded-xl border border-[rgba(186,230,253,0.24)] backdrop-blur-[14px] saturate-[1.3] pointer-events-auto absolute left-1/2 -translate-x-1/2 transition-colors duration-300 ${
-            scrolled ? 'bg-[rgba(6,22,48,0.68)]' : 'bg-[rgba(56,189,248,0.18)]'
+          className={`hidden md:flex items-center gap-1 p-[5px] rounded-xl border border-[rgba(186,230,253,0.26)] backdrop-blur-[16px] saturate-[1.3] pointer-events-auto absolute left-1/2 -translate-x-1/2 transition-colors duration-300 ${
+            scrolled ? 'bg-[rgba(4,16,38,0.74)]' : 'bg-[rgba(4,16,38,0.46)]'
           }`}
         >
           {NAV_ITEMS.map((item) => {
@@ -64,16 +74,8 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           })}
         </nav>
 
-        {/* Right: Action Pills + Mobile Menu Trigger */}
+        {/* Right: Contact CTA + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => handleNavClick('pricing')}
-            className="hidden lg:inline-flex items-center justify-center h-[44px] px-4 rounded-[10px] text-[14px] font-medium whitespace-nowrap bg-[rgba(56,189,248,0.2)] border border-[rgba(186,230,253,0.26)] backdrop-blur-md hover:-translate-y-0.5 hover:bg-[rgba(56,189,248,0.32)] transition-all duration-250 cursor-pointer"
-          >
-            料金プラン
-          </button>
-
           <button
             type="button"
             onClick={() => handleNavClick('contact')}

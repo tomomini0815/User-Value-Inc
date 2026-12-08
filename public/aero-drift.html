@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en" class="notr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EC8961">
+<title>Aero Drift — Sneakers</title>
+<style>
+@font-face {
+  font-family: 'SG';
+  src: url('https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9Gayo.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@property --bgA    { syntax: '<color>'; inherits: true; initial-value: #EC8961; }
+@property --bgB    { syntax: '<color>'; inherits: true; initial-value: #FBCDAA; }
+@property --bgDeep { syntax: '<color>'; inherits: true; initial-value: #CD5C34; }
+@property --glow   { syntax: '<color>'; inherits: true; initial-value: #FFE2C8; }
+@property --ink    { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+@property --sub    { syntax: '<color>'; inherits: true; initial-value: #5A3426; }
+@property --esp    { syntax: '<color>'; inherits: true; initial-value: #3A1D0E; }
+@property --gold   { syntax: '<color>'; inherits: true; initial-value: #F6A35C; }
+@property --burnt  { syntax: '<color>'; inherits: true; initial-value: #C2461A; }
+@property --tip    { syntax: '<color>'; inherits: true; initial-value: #FF8A3C; }
+@property --pale   { syntax: '<color>'; inherits: true; initial-value: #FCE4D4; }
+@property --sh     { syntax: '<color>'; inherits: true; initial-value: #78280E; }
+@property --disc   { syntax: '<color>'; inherits: true; initial-value: #F4E9E2; }
+@property --keyInk { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+@property --hexS   { syntax: '<color>'; inherits: true; initial-value: #3A1D0E; }
+
+:root {
+  --u: min(100vw / 1440, 100vh / 900);
+  --gk: 1;
+  --sw: calc(452 * var(--u));
+  --boxAr: 1.5;
+
+  --bgA: #EC8961;
+  --bgB: #FBCDAA;
+  --bgDeep: #CD5C34;
+  --glow: #FFE2C8;
+  --ink: #2A1A14;
+  --sub: #5A3426;
+  --esp: #3A1D0E;
+  --gold: #F6A35C;
+  --burnt: #C2461A;
+  --tip: #FF8A3C;
+  --pale: #FCE4D4;
+  --sh: #78280E;
+  --disc: #F4E9E2;
+  --keyInk: #2A1A14;
+  --hexS: #3A1D0E;
+
+  transition:
+    --bgA 1.1s cubic-bezier(.45,0,.25,1),
+    --bgB 1.1s cubic-bezier(.45,0,.25,1),
+    --bgDeep 1.1s cubic-bezier(.45,0,.25,1),
+    --glow 1.1s cubic-bezier(.45,0,.25,1),
+    --ink 1.1s cubic-bezier(.45,0,.25,1),
+    --sub 1.1s cubic-bezier(.45,0,.25,1),
+    --esp 1.1s cubic-bezier(.45,0,.25,1),
+    --gold 1.1s cubic-bezier(.45,0,.25,1),
+    --burnt 1.1s cubic-bezier(.45,0,.25,1),
+    --tip 1.1s cubic-bezier(.45,0,.25,1),
+    --pale 1.1s cubic-bezier(.45,0,.25,1),
+    --sh 1.1s cubic-bezier(.45,0,.25,1),
+    --disc 1.1s cubic-bezier(.45,0,.25,1),
+    --keyInk 1.1s cubic-bezier(.45,0,.25,1),
+    --hexS 1.1s cubic-bezier(.45,0,.25,1);
+}
+:root.notr { transition: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'SG', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 38% at 50% 0%, color-mix(in srgb, var(--bgDeep) 28%, transparent), color-mix(in srgb, var(--bgDeep) 0%, transparent) 70%),
+    radial-gradient(75% 22% at 50% 60%, color-mix(in srgb, var(--glow) 55%, transparent), color-mix(in srgb, var(--glow) 0%, transparent) 75%),
+    linear-gradient(
+      180deg,
+      var(--bgA) 0%,
+      color-mix(in oklab, var(--bgA) 88%, var(--bgB)) 22%,
+      color-mix(in oklab, var(--bgA) 60%, var(--bgB)) 40%,
+      color-mix(in oklab, var(--bgA) 18%, var(--bgB)) 52%,
+      var(--bgB) 58%,
+      color-mix(in oklab, var(--bgA) 35%, var(--bgB)) 68%,
+      color-mix(in oklab, var(--bgA) 75%, var(--bgB)) 82%,
+      color-mix(in oklab, var(--bgA) 92%, var(--bgDeep)) 100%
+    );
+}
+
+/* Positioning helpers (1440 x 900 frame) */
+.c  { position: absolute; left: calc(50% + (var(--x) - 720) * var(--u)); top: calc(50% + (var(--y) - 450) * var(--u)); transform: translate(-50%, -50%); }
+.tl { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+.tr { position: absolute; right: calc((1440 - var(--x)) * var(--u)); top: calc(var(--y) * var(--u)); }
+.bl { position: absolute; left: calc(var(--x) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); }
+.br { position: absolute; right: calc((1440 - var(--x)) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); }
+.bc { position: absolute; left: calc(50% + (var(--x) - 720) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); transform: translateX(-50%); }
+
+/* Hexagon helper */
+.hexBox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--keyInk);
+}
+.hexBox svg.hx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 calc(2.5 * var(--u)) 0 color-mix(in srgb, var(--tip) 55%, transparent));
+}
+.hexBox .hexIn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fit image wrapper */
+.fit {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+.fit img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* 1. Account Block */
+.acct {
+  --x: 55; --y: 24;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+  z-index: 10;
+}
+.acctHex {
+  width: calc(70 * var(--u));
+  height: calc(78 * var(--u));
+}
+.acctHex .avatarWrap {
+  width: 62%;
+  transform: translateY(calc(2 * var(--u)));
+}
+.acctMeta {
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(10 * var(--u));
+}
+.acctLbl {
+  font-size: calc(16.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.acctVal {
+  font-size: calc(23 * var(--u));
+  font-weight: 800;
+  line-height: 1.15;
+  margin-top: calc(2 * var(--u));
+}
+.goldPill {
+  margin-left: calc(16 * var(--u));
+  margin-top: calc(16 * var(--u));
+  background: var(--esp);
+  color: var(--gold);
+  font-size: calc(14.5 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: calc(5 * var(--u)) calc(13 * var(--u));
+  border-radius: calc(9 * var(--u));
+  box-shadow: 0 calc(2.5 * var(--u)) 0 color-mix(in srgb, var(--tip) 60%, transparent);
+  line-height: 1.1;
+}
+
+/* 2. Product Panel */
+.prod {
+  --x: 1388; --y: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 10;
+}
+.prodTitle {
+  font-size: calc(38 * var(--u));
+  font-weight: 900;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  color: var(--pale);
+}
+.prodList {
+  margin-top: calc(26 * var(--u));
+  width: calc(240 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.prodHead {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  margin-bottom: calc(2 * var(--u));
+}
+.numHex {
+  width: calc(64 * var(--u));
+  height: calc(71 * var(--u));
+}
+.numTxt {
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
+  line-height: 1;
+}
+.prodHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.modelName {
+  font-size: calc(25 * var(--u));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+.modelSub {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--sub);
+  text-transform: uppercase;
+  margin-top: calc(3 * var(--u));
+  white-space: nowrap;
+}
+.slideMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.slideMask > span {
+  display: inline-block;
+}
+.featRow {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding-left: calc(42 * var(--u));
+  margin-top: calc(-4 * var(--u));
+}
+.featHex {
+  width: calc(58 * var(--u));
+  height: calc(64 * var(--u));
+}
+.featHex .featIco {
+  width: 42%;
+  height: 42%;
+  color: var(--keyInk);
+}
+.featText {
+  display: flex;
+  flex-direction: column;
+}
+.featTitle {
+  font-size: calc(17.5 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.featSub {
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--sub);
+  margin-top: calc(2 * var(--u));
+  text-transform: uppercase;
+}
+
+/* 3. Giant Name */
+.giant {
+  --x: 700; --y: 372;
+  font-size: calc(175 * var(--u) * var(--gk));
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  pointer-events: none;
+}
+.giant .w {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0 0.02em 0.06em;
+  margin-bottom: -0.06em;
+}
+.giant .sp {
+  display: inline-block;
+  width: 1.1em;
+}
+.giant .ch {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Hidden measurement clone for --gk */
+.giantMeasure {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  font-family: 'SG', system-ui, sans-serif;
+  font-size: 100px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
+.giantMeasure .sp { display: inline-block; width: 1.1em; }
+
+/* 4. Shadow */
+.shadow {
+  --x: 700; --y: 556;
+  width: calc(430 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: 50%;
+  z-index: 1;
+  filter: blur(calc(3 * var(--u)));
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--sh) 34%, transparent) 0%,
+    color-mix(in srgb, var(--sh) 12%, transparent) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 5. Shoe */
+.shoeWrap {
+  --x: 695; --y: 362;
+  width: var(--sw);
+  height: calc(var(--sw) / var(--boxAr));
+  z-index: 2;
+  perspective: calc(1400 * var(--u));
+  pointer-events: none;
+}
+.shoeFloat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.shoeLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.shoeLayer.active {
+  opacity: 1;
+}
+.shoeLayer .fit {
+  position: absolute;
+}
+
+/* 6. Selector */
+.sel {
+  --x: 720; --y: 604;
+  display: flex;
+  align-items: center;
+  gap: calc(26 * var(--u));
+  z-index: 3;
+}
+.navBtn {
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--keyInk);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) color-mix(in srgb, var(--sh) 16%, transparent);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
+}
+.navBtn:hover:not(:disabled) { transform: scale(1.1); }
+.navBtn:disabled { opacity: 0.38; cursor: default; }
+.navBtn svg { width: 42%; height: 42%; }
+
+.rail {
+  width: calc((7 * 82 + 6 * 22 + 2 * 18) * var(--u));
+  padding: calc(64 * var(--u)) calc(18 * var(--u)) calc(52 * var(--u));
+  margin: calc(-64 * var(--u)) calc(-18 * var(--u)) calc(-52 * var(--u));
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 18 * var(--u)), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 18 * var(--u)), transparent);
+}
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--u));
+  width: max-content;
+  transition: transform .9s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+
+/* Select pill inside track */
+.selectPillWrap {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(82 * var(--u));
+  margin-top: calc(-71 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+.selectPill {
+  position: relative;
+  width: calc(82 * var(--u));
+  height: calc(126 * var(--u));
+  border-radius: calc(41 * var(--u));
+  background: #ffffff;
+  box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) color-mix(in srgb, var(--sh) 18%, transparent);
+}
+.selectGlyph {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16 * var(--u));
+  transform: translateX(-50%);
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  border-radius: 50%;
+  background: var(--esp);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.selectGlyph::after {
+  content: '';
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  border: calc(3.4 * var(--u)) solid var(--gold);
+}
+.selectLbl {
+  margin-top: calc(7 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.thumb {
+  position: relative;
+  z-index: 1;
+  width: calc(82 * var(--u));
+  height: calc(82 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .7s cubic-bezier(.22,1,.36,1);
+}
+.thumb .disc {
+  width: calc(82 * var(--u));
+  height: calc(82 * var(--u));
+  border-radius: 50%;
+  background: var(--disc);
+  border: calc(5 * var(--u)) solid #ffffff;
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) color-mix(in srgb, var(--sh) 16%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .45s ease;
+}
+.thumb:hover:not(.isSel) .disc {
+  transform: scale(1.07);
+}
+.thumb .tShoe {
+  width: 84%;
+}
+.thumb .newDot {
+  position: absolute;
+  top: calc(-15 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  border-radius: 50%;
+  background: var(--burnt);
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255,255,255,0.75);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.thumb.isSel {
+  transform: translateY(calc(-31 * var(--u)));
+}
+.thumb.isSel .disc {
+  transform: scale(0.88);
+  box-shadow: none;
+}
+.thumb.isSel .newDot {
+  opacity: 0;
+  transform: translateX(-50%) scale(0);
+}
+
+/* 7. Description */
+.desc {
+  --x: 56; --y: 750;
+  font-size: calc(16.5 * var(--u));
+  font-weight: 500;
+  line-height: 1.36;
+  z-index: 10;
+}
+
+/* 8. Shipping */
+.ship {
+  --x: 513; --y: 836;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  z-index: 10;
+}
+.cubeWrap {
+  position: relative;
+  width: calc(46 * var(--u));
+  height: calc(48 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cubeNub {
+  position: absolute;
+  right: calc(-5 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: calc(5 * var(--u)) solid transparent;
+  border-bottom: calc(5 * var(--u)) solid transparent;
+  border-left: calc(6 * var(--u)) solid #ffffff;
+}
+.progBar {
+  position: relative;
+  width: calc(228 * var(--u));
+  height: calc(38 * var(--u));
+  border-radius: calc(19 * var(--u));
+  background: #ffffff;
+  padding: calc(3 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) color-mix(in srgb, var(--sh) 14%, transparent);
+  overflow: hidden;
+}
+.progInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(16 * var(--u));
+  overflow: hidden;
+}
+.progFill {
+  position: relative;
+  height: 100%;
+  width: 92.8%;
+  border-radius: calc(16 * var(--u));
+  background: var(--esp);
+  transition: width 1s cubic-bezier(.22,1,.36,1);
+  overflow: hidden;
+}
+.progTip {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(18 * var(--u));
+  background: var(--tip);
+}
+.progText {
+  position: absolute;
+  right: calc(44 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  z-index: 2;
+  letter-spacing: -0.01em;
+}
+.progText .goal {
+  color: var(--tip);
+}
+.shipMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.shipMeta svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+/* 9. Actions */
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  z-index: 10;
+  white-space: nowrap;
+}
+.actSize { --x: 56; --y: 832; }
+.actWish { --x: 1022; --y: 832; }
+.actBag  { --x: 1388; --y: 832; }
+
+.keyCap {
+  position: relative;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--keyInk);
+  font-size: calc(18 * var(--u));
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--sh) 14%, transparent);
+  transition: transform .32s cubic-bezier(.34,1.56,.64,1);
+}
+.act:hover .keyCap { transform: scale(1.1); }
+.actWish.wished .keyCap {
+  background: var(--burnt);
+  color: #ffffff;
+}
+.bagBadge {
+  position: absolute;
+  top: calc(-5 * var(--u));
+  right: calc(-6 * var(--u));
+  min-width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  padding: 0 calc(4 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: var(--burnt);
+  color: #ffffff;
+  font-size: calc(11 * var(--u));
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* Flying shoe clone for Add to Bag */
+.flyer {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.flyer .fit {
+  position: absolute;
+}
+
+/* Size Guide Sheet */
+.sizeModal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: color-mix(in srgb, var(--sh) 45%, transparent);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+.sizeModal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sizeCard {
+  width: min(440px, 90vw);
+  background: #ffffff;
+  color: #1a1a1a;
+  border-radius: 22px;
+  padding: 26px 28px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  transform: translateY(16px) scale(0.96);
+  transition: transform .32s cubic-bezier(.22,1,.36,1);
+}
+.sizeModal.open .sizeCard {
+  transform: translateY(0) scale(1);
+}
+.sizeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.sizeHead h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.sizeClose {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #f2f2f2; color: #222; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sizeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.sizeBtn {
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1.5px solid #e5e5e5;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  transition: all .2s ease;
+}
+.sizeBtn:hover, .sizeBtn.active {
+  background: var(--esp);
+  color: var(--gold);
+  border-color: var(--esp);
+}
+.sizeNote {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #555;
+  line-height: 1.45;
+}
+
+/* Responsive Compact Layout (<= 820px) */
+@media (max-width: 820px) {
+  :root {
+    --u: min(100vw / 720, 100vh / 1080);
+    --sw: min(74vw, 390px);
+  }
+  .acct { --x: 30; --y: 26; }
+  .goldPill { display: none; }
+  .prod { --x: 690; --y: 26; }
+  .prodTitle { font-size: calc(28 * var(--u)); }
+  .prodList { width: auto; margin-top: calc(14 * var(--u)); }
+  .featRow { display: none; }
+  .giant { --x: 720; --y: 420; font-size: min(16vw, 118px); }
+  .giant .sp { width: 0.35em; }
+  .shoeWrap { --x: 720; --y: 410; }
+  .shadow { --x: 720; --y: 550; width: 64vw; }
+  .sel { --x: 720; --y: 675; gap: 10px; }
+  .rail { width: min(76vw, 440px); }
+  .desc { display: none; }
+  .ship { display: none; }
+  .actSize { --x: 34; --y: 860; }
+  .actWish { display: none; }
+  .actBag  { --x: 1406; --y: 860; }
+}
+</style>
+</head>
+<body>
+<!-- Shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="hexS" viewBox="0 0 100 112">
+      <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#ffffff" stroke="var(--hexS)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+  <!-- 1. Account block -->
+  <div class="acct tl px" data-d="8">
+    <div class="hexBox acctHex">
+      <svg class="hx"><use href="#hexS"/></svg>
+      <div class="hexIn"><div class="avatarWrap" id="avatarWrap"></div></div>
+    </div>
+    <div class="acctMeta">
+      <span class="acctLbl">Member points</span>
+      <span class="acctVal">2,230</span>
+    </div>
+    <span class="goldPill">GOLD</span>
+  </div>
+
+  <!-- 2. Product panel -->
+  <div class="prod tr px" data-d="8">
+    <div class="prodTitle">SNEAKERS</div>
+    <div class="prodList">
+      <div class="prodHead">
+        <div class="hexBox numHex">
+          <svg class="hx"><use href="#hexS"/></svg>
+          <div class="hexIn">
+            <span class="slideMask"><span class="numTxt" id="modelNum">06</span></span>
+          </div>
+        </div>
+        <div class="prodHeadText">
+          <div class="modelName"><span class="slideMask"><span id="modelName">Aero Drift</span></span></div>
+          <div class="modelSub">
+            <span>RUNNING ·</span>
+            <span class="slideMask"><span id="colourLabel">EMBER</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="featRow">
+        <div class="hexBox featHex">
+          <svg class="hx"><use href="#hexS"/></svg>
+          <div class="hexIn">
+            <svg class="featIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="featText">
+          <span class="featTitle">Plushfoam sole</span>
+          <span class="featSub">CUSHION</span>
+        </div>
+      </div>
+
+      <div class="featRow">
+        <div class="hexBox featHex">
+          <svg class="hx"><use href="#hexS"/></svg>
+          <div class="hexIn">
+            <svg class="featIco" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="4" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="12" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/>
+              <circle cx="4" cy="12" r="1.7"/><circle cx="8" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="16" cy="12" r="1.7"/><circle cx="20" cy="12" r="1.7"/>
+              <circle cx="8" cy="16" r="1.7"/><circle cx="12" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/><circle cx="12" cy="20" r="1.7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="featText">
+          <span class="featTitle">Breathable knit</span>
+          <span class="featSub">UPPER</span>
+        </div>
+      </div>
+
+      <div class="featRow">
+        <div class="hexBox featHex">
+          <svg class="hx"><use href="#hexS"/></svg>
+          <div class="hexIn">
+            <svg class="featIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="featText">
+          <span class="featTitle">Recycled laces</span>
+          <span class="featSub">ECO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Giant Model Name -->
+  <div class="giant c px" id="giantName" data-d="14" aria-hidden="true"></div>
+  <div class="giantMeasure" id="giantMeasure" aria-hidden="true"></div>
+
+  <!-- 4. Ground Shadow -->
+  <div class="shadow c" id="shoeShadow"></div>
+
+  <!-- 5. Shoe Stage -->
+  <div class="shoeWrap c" id="shoeWrap">
+    <div class="shoeFloat" id="shoeFloat"></div>
+  </div>
+
+  <!-- 6. Colourway Selector -->
+  <div class="sel c px" data-d="5">
+    <button type="button" class="navBtn" id="prevBtn" aria-label="Previous colourway">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
+
+    <div class="rail" id="rail">
+      <div class="track" id="track">
+        <div class="selectPillWrap" id="selectPillWrap">
+          <div class="selectPill">
+            <div class="selectGlyph"></div>
+          </div>
+          <span class="selectLbl">Select</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="navBtn" id="nextBtn" aria-label="Next colourway">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 7. Description -->
+  <div class="desc bl px" data-d="6">
+    <div>Featherlight knit upper on a sculpted foam sole.</div>
+    <div>Built for long runs and everyday city miles.</div>
+  </div>
+
+  <!-- 8. Shipping Bar -->
+  <div class="ship bc px" data-d="6">
+    <div class="cubeWrap">
+      <div class="hexBox" style="width:100%;height:100%">
+        <svg class="hx"><use href="#hexS"/></svg>
+        <div class="hexIn">
+          <svg style="width:54%;height:54%" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4L27 10.5V21.5L16 28L5 21.5V10.5L16 4Z" fill="var(--esp)" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 16.5L27 10.5M16 16.5L5 10.5M16 16.5V28" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <span class="cubeNub"></span>
+    </div>
+
+    <div class="progBar">
+      <div class="progInner">
+        <div class="progFill" id="progFill"><div class="progTip"></div></div>
+        <span class="progText" id="progText">$132 / <span class="goal">$150</span></span>
+      </div>
+    </div>
+
+    <div class="shipMeta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+        <path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+        <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+      </svg>
+      <span id="shipLabel">free shipping</span>
+    </div>
+  </div>
+
+  <!-- 9. Bottom Actions -->
+  <button type="button" class="act actSize bl px" id="sizeBtn" data-d="6">
+    <span class="keyCap">X</span>
+    <span>Size guide</span>
+  </button>
+
+  <button type="button" class="act actWish bc px" id="wishBtn" data-d="6">
+    <span class="keyCap">Y</span>
+    <span id="wishLbl">Wishlist</span>
+  </button>
+
+  <button type="button" class="act actBag br px" id="bagBtn" data-d="6">
+    <span class="keyCap" id="bagKey">
+      B
+      <span class="bagBadge" id="bagBadge">0</span>
+    </span>
+    <span>Add to bag $140</span>
+  </button>
+</div>
+
+<!-- Size Guide Modal -->
+<div class="sizeModal" id="sizeModal" role="dialog" aria-modal="true" aria-label="Size guide">
+  <div class="sizeCard">
+    <div class="sizeHead">
+      <h3>Select US Size</h3>
+      <button type="button" class="sizeClose" id="sizeClose" aria-label="Close">✕</button>
+    </div>
+    <div class="sizeGrid" id="sizeGrid"></div>
+    <p class="sizeNote">True to size with a relaxed toe box. Half-size up if you prefer thicker running socks.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SHEET_A = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_111544_6033edfa-72b6-4565-bea5-98af606a7577.png';
+  const SHEET_B = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_071531_25726926-dfbe-42fd-9a1b-4d359b7cbfd6.png';
+  const VOLT_SINGLE = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_064931_d6df0d15-119a-4b3c-92ab-fa3f5edaa476.png';
+
+  const proxyUrl = (url, w) =>
+    `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(url)}&w=${w}&q=85`;
+
+  const SHOES = [
+    {
+      num: '01', colour: 'Glacier', model: 'Polar Glide', isNew: false,
+      src: SHEET_A, sw: 3504, sh: 2336, sheet: true, bbox: [0.3516, 0.0582, 0.6364, 0.4401],
+      theme: { bgA:'#9AA8BD', bgB:'#E2E8F1', bgDeep:'#6F7F99', glow:'#F2F6FB', ink:'#1E2A44', sub:'#3E4E6A', esp:'#1E2A44', gold:'#A9C3E6', burnt:'#5E7690', tip:'#7FA6D6', pale:'#EEF2F8', sh:'#1E2A44', disc:'#EAF0F7', keyInk:'#1E2A44', hexS:'#1E2A44' }
+    },
+    {
+      num: '02', colour: 'Aqua', model: 'Wave Shift', isNew: true,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.6815, 0.5214, 0.9823, 0.9264],
+      theme: { bgA:'#7DB4D6', bgB:'#DDEFF8', bgDeep:'#4C8DB8', glow:'#F0FAFF', ink:'#12304A', sub:'#2D5470', esp:'#12304A', gold:'#6FE0DE', burnt:'#1E6E74', tip:'#3CC1C0', pale:'#EAF6FC', sh:'#12304A', disc:'#E6F4FA', keyInk:'#12304A', hexS:'#12304A' }
+    },
+    {
+      num: '03', colour: 'Olive', model: 'Moss Trail', isNew: false,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.3482, 0.0539, 0.6501, 0.4572],
+      theme: { bgA:'#BFAF78', bgB:'#EFE6C6', bgDeep:'#9A8A50', glow:'#FBF6E2', ink:'#33300F', sub:'#57532A', esp:'#33300F', gold:'#D9D08A', burnt:'#5F6A2E', tip:'#A3B04E', pale:'#F8F3DE', sh:'#3D3510', disc:'#F3EEDB', keyInk:'#33300F', hexS:'#33300F' }
+    },
+    {
+      num: '04', colour: 'Volt', model: 'Volt Surge', isNew: false,
+      src: VOLT_SINGLE, sw: 2048, sh: 1360, sheet: false, bbox: [0.166, 0.0824, 0.832, 0.9294],
+      theme: { bgA:'#2B2D2A', bgB:'#4A4D47', bgDeep:'#1A1B19', glow:'#5E625A', ink:'#F1F0E6', sub:'#B9BBAE', esp:'#1E1E1E', gold:'#C8F04A', burnt:'#C8F04A', tip:'#C8F04A', pale:'#E4F5A8', sh:'#000000', disc:'#ECEDE6', keyInk:'#1E1E1E', hexS:'#C8F04A' }
+    },
+    {
+      num: '05', colour: 'Sandstone', model: 'Dune Pacer', isNew: false,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.016, 0.0557, 0.3168, 0.4572],
+      theme: { bgA:'#D2A47A', bgB:'#F4DEC4', bgDeep:'#B07E52', glow:'#FFF0DE', ink:'#3B2416', sub:'#6A4630', esp:'#3B2416', gold:'#E8BE8C', burnt:'#7A4A2A', tip:'#C98A55', pale:'#FBEBDA', sh:'#5A3418', disc:'#F6ECE2', keyInk:'#3B2416', hexS:'#3B2416' }
+    },
+    {
+      num: '06', colour: 'Ember', model: 'Aero Drift', isNew: false,
+      src: SHEET_A, sw: 3504, sh: 2336, sheet: true, bbox: [0.0297, 0.0591, 0.3162, 0.4392],
+      theme: { bgA:'#EC8961', bgB:'#FBCDAA', bgDeep:'#CD5C34', glow:'#FFE2C8', ink:'#2A1A14', sub:'#5A3426', esp:'#3A1D0E', gold:'#F6A35C', burnt:'#C2461A', tip:'#FF8A3C', pale:'#FCE4D4', sh:'#78280E', disc:'#F4E9E2', keyInk:'#2A1A14', hexS:'#3A1D0E' }
+    },
+    {
+      num: '07', colour: 'Coral', model: 'Reef Dash', isNew: true,
+      src: SHEET_A, sw: 3504, sh: 2336, sheet: true, bbox: [0.0291, 0.5248, 0.3162, 0.9084],
+      theme: { bgA:'#E9705F', bgB:'#FCCBC0', bgDeep:'#C94A3C', glow:'#FFE4DC', ink:'#4A1410', sub:'#7A2C24', esp:'#4A1410', gold:'#FF9C88', burnt:'#B8322A', tip:'#FF6F5B', pale:'#FDE3DC', sh:'#7A1E14', disc:'#FAEAE6', keyInk:'#4A1410', hexS:'#4A1410' }
+    },
+    {
+      num: '08', colour: 'Rose', model: 'Bloom Rise', isNew: true,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.3482, 0.5214, 0.6501, 0.9255],
+      theme: { bgA:'#E99CB1', bgB:'#FBDDE6', bgDeep:'#CC6F8A', glow:'#FFF0F4', ink:'#4A1626', sub:'#7A3A4E', esp:'#4A1626', gold:'#F7A9BE', burnt:'#D0607A', tip:'#E57D98', pale:'#FDEAF0', sh:'#6E2238', disc:'#FBEFF3', keyInk:'#4A1626', hexS:'#4A1626' }
+    },
+    {
+      num: '09', colour: 'Burgundy', model: 'Ruby Pulse', isNew: false,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.6809, 0.0539, 0.9823, 0.4572],
+      theme: { bgA:'#B5586B', bgB:'#EDB5C0', bgDeep:'#8E3446', glow:'#F8DDE3', ink:'#3A0E18', sub:'#5E2232', esp:'#3A0E18', gold:'#F3C3C8', burnt:'#6E1F2E', tip:'#D9707F', pale:'#F6DCE1', sh:'#4A0E1C', disc:'#F6E8EB', keyInk:'#3A0E18', hexS:'#3A0E18' }
+    },
+    {
+      num: '10', colour: 'Lavender', model: 'Lilac Float', isNew: false,
+      src: SHEET_A, sw: 3504, sh: 2336, sheet: true, bbox: [0.6747, 0.0591, 0.9623, 0.4401],
+      theme: { bgA:'#AA97DD', bgB:'#E8DFF8', bgDeep:'#8670C4', glow:'#F6F1FF', ink:'#2A1E52', sub:'#4C3E7A', esp:'#2A1E52', gold:'#C9B8F2', burnt:'#6A4FB8', tip:'#9A80E0', pale:'#F1ECFC', sh:'#2A1E52', disc:'#F1ECFA', keyInk:'#2A1E52', hexS:'#2A1E52' }
+    },
+    {
+      num: '11', colour: 'Navy', model: 'Dusk Racer', isNew: false,
+      src: SHEET_A, sw: 3504, sh: 2336, sheet: true, bbox: [0.3527, 0.524, 0.6364, 0.9092],
+      theme: { bgA:'#22305E', bgB:'#3E5191', bgDeep:'#141D3E', glow:'#5468A8', ink:'#F4EFE2', sub:'#B9C0D8', esp:'#1D2C5A', gold:'#F4C430', burnt:'#F4C430', tip:'#F4C430', pale:'#F4D35E', sh:'#05091A', disc:'#E9ECF4', keyInk:'#1D2C5A', hexS:'#F4C430' }
+    },
+    {
+      num: '12', colour: 'Panda', model: 'Mono Flux', isNew: true,
+      src: SHEET_B, sw: 3504, sh: 2336, sheet: true, bbox: [0.016, 0.5231, 0.3168, 0.9264],
+      theme: { bgA:'#A9A9A9', bgB:'#EFEFEF', bgDeep:'#858585', glow:'#FFFFFF', ink:'#151515', sub:'#444444', esp:'#151515', gold:'#E6E6E6', burnt:'#151515', tip:'#5A5A5A', pale:'#F4F4F4', sh:'#111111', disc:'#F2F2F2', keyInk:'#151515', hexS:'#151515' }
+    },
+  ];
+
+  // Compute shoe aspect ratios & shared boxAr
+  SHOES.forEach((s) => {
+    const [x0, y0, x1, y1] = s.bbox;
+    s.bw = x1 - x0;
+    s.bh = y1 - y0;
+    s.ar = (s.bw * s.sw) / (s.bh * s.sh);
+  });
+  const BOX_AR = Math.max(...SHOES.map((s) => s.ar));
+  document.documentElement.style.setProperty('--boxAr', BOX_AR.toFixed(5));
+
+  // Preload images (shared sheet URLs cached automatically)
+  [proxyUrl(SHEET_A, 3504), proxyUrl(SHEET_B, 3504), proxyUrl(VOLT_SINGLE, 1600), proxyUrl(SHEET_A, 1600), proxyUrl(SHEET_B, 1600), proxyUrl(VOLT_SINGLE, 420)]
+    .forEach((u) => { const im = new Image(); im.src = u; });
+
+  function makeFitEl(shoe, width, boxAr) {
+    const [x0, y0] = shoe.bbox;
+    const fit = document.createElement('div');
+    fit.className = 'fit';
+
+    if (boxAr) {
+      if (shoe.ar >= boxAr) {
+        const hPct = (boxAr / shoe.ar) * 100;
+        fit.style.width = '100%';
+        fit.style.height = `${hPct}%`;
+        fit.style.left = '0';
+        fit.style.top = `${100 - hPct}%`;
+      } else {
+        const wPct = (shoe.ar / boxAr) * 100;
+        fit.style.height = '100%';
+        fit.style.width = `${wPct}%`;
+        fit.style.left = `${(100 - wPct) / 2}%`;
+        fit.style.top = '0';
+      }
+    } else {
+      fit.style.paddingTop = `${(100 / shoe.ar).toFixed(4)}%`;
+    }
+
+    const img = document.createElement('img');
+    img.alt = shoe.model;
+    img.src = proxyUrl(shoe.src, width);
+    img.style.width = `${(100 / shoe.bw).toFixed(4)}%`;
+    img.style.height = `${(100 / shoe.bh).toFixed(4)}%`;
+    img.style.left = `${(-x0 / shoe.bw) * 100}%`;
+    img.style.top = `${(-y0 / shoe.bh) * 100}%`;
+    fit.appendChild(img);
+    return fit;
+  }
+
+  // DOM refs
+  const shoeFloat = document.getElementById('shoeFloat');
+  const shoeWrap = document.getElementById('shoeWrap');
+  const shoeShadow = document.getElementById('shoeShadow');
+  const giantName = document.getElementById('giantName');
+  const giantMeasure = document.getElementById('giantMeasure');
+  const avatarWrap = document.getElementById('avatarWrap');
+  const modelNumEl = document.getElementById('modelNum');
+  const modelNameEl = document.getElementById('modelName');
+  const colourLabelEl = document.getElementById('colourLabel');
+  const rail = document.getElementById('rail');
+  const track = document.getElementById('track');
+  const selectPillWrap = document.getElementById('selectPillWrap');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const bagBtn = document.getElementById('bagBtn');
+  const bagKey = document.getElementById('bagKey');
+  const bagBadge = document.getElementById('bagBadge');
+  const progFill = document.getElementById('progFill');
+  const progText = document.getElementById('progText');
+  const shipLabel = document.getElementById('shipLabel');
+  const wishBtn = document.getElementById('wishBtn');
+  const wishLbl = document.getElementById('wishLbl');
+  const sizeBtn = document.getElementById('sizeBtn');
+  const sizeModal = document.getElementById('sizeModal');
+  const sizeClose = document.getElementById('sizeClose');
+  const sizeGrid = document.getElementById('sizeGrid');
+
+  // Build 12 stacked shoe layers & 12 thumbnails
+  const shoeLayers = [];
+  const thumbs = [];
+  SHOES.forEach((s, i) => {
+    const layer = document.createElement('div');
+    layer.className = 'shoeLayer';
+    layer.appendChild(makeFitEl(s, s.sheet ? 3504 : 1600, BOX_AR));
+    shoeFloat.appendChild(layer);
+    shoeLayers.push(layer);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb';
+    btn.setAttribute('aria-label', `${s.model} (${s.colour})`);
+    if (s.isNew) {
+      const dot = document.createElement('span');
+      dot.className = 'newDot';
+      btn.appendChild(dot);
+    }
+    const disc = document.createElement('div');
+    disc.className = 'disc';
+    const ts = document.createElement('div');
+    ts.className = 'tShoe';
+    ts.appendChild(makeFitEl(s, s.sheet ? 1600 : 420, null));
+    disc.appendChild(ts);
+    btn.appendChild(disc);
+    btn.addEventListener('click', () => { stopAutoplay(); requestGo(i); });
+    track.appendChild(btn);
+    thumbs.push(btn);
+  });
+
+  // Build size guide buttons
+  let selectedSize = 'US 9.5';
+  ['US 7', 'US 7.5', 'US 8', 'US 8.5', 'US 9', 'US 9.5', 'US 10', 'US 10.5', 'US 11', 'US 11.5', 'US 12', 'US 13'].forEach((sz) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sizeBtn' + (sz === selectedSize ? ' active' : '');
+    b.textContent = sz;
+    b.addEventListener('click', () => {
+      selectedSize = sz;
+      sizeGrid.querySelectorAll('.sizeBtn').forEach((el) => el.classList.toggle('active', el === b));
+    });
+    sizeGrid.appendChild(b);
+  });
+
+  // State
+  let cur = 5; // Start on #06 Ember (Aero Drift)
+  let busy = false;
+  let queued = null;
+  let swapToken = 0;
+  let refEm = 0;
+  let introDone = false;
+  let bagCount = 0;
+  let subtotal = 132;
+  const wished = new Set();
+  let autoTimer = null;
+
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    for (const [k, v] of Object.entries(theme)) {
+      root.style.setProperty('--' + k, v);
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme.bgA);
+  }
+
+  function measureModelEm(model) {
+    const [w1, w2] = model.split(' ');
+    giantMeasure.innerHTML = `<span>${w1}</span><span class="sp"></span><span>${w2 || ''}</span>`;
+    return giantMeasure.getBoundingClientRect().width / 100;
+  }
+
+  function updateGiantScale(model) {
+    if (!refEm) refEm = measureModelEm('Aero Drift');
+    const curEm = measureModelEm(model);
+    const gk = Math.min(1, refEm / Math.max(curEm, 0.1));
+    document.documentElement.style.setProperty('--gk', gk.toFixed(4));
+  }
+
+  function buildGiantWords(model, raised) {
+    giantName.innerHTML = '';
+    const words = model.split(' ');
+    const chars = [];
+    words.forEach((word, wi) => {
+      if (wi > 0) {
+        const sp = document.createElement('span');
+        sp.className = 'sp';
+        giantName.appendChild(sp);
+      }
+      const wSpan = document.createElement('span');
+      wSpan.className = 'w';
+      for (const c of word) {
+        const ch = document.createElement('span');
+        ch.className = 'ch';
+        ch.textContent = c;
+        if (!raised) ch.style.transform = 'translateY(105%)';
+        wSpan.appendChild(ch);
+        chars.push(ch);
+      }
+      giantName.appendChild(wSpan);
+    });
+    return chars;
+  }
+
+  function swapGiantName(model) {
+    const tok = ++swapToken;
+    const oldChars = Array.from(giantName.querySelectorAll('.ch'));
+    if (!oldChars.length) {
+      updateGiantScale(model);
+      const nextChars = buildGiantWords(model, false);
+      nextChars.forEach((ch, idx) => {
+        ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0%)' }], {
+          duration: 820,
+          delay: idx * 34,
+          easing: 'cubic-bezier(.16,1,.3,1)',
+          fill: 'forwards',
+        });
+      });
+      return;
+    }
+
+    let lastAnim = null;
+    oldChars.forEach((ch, idx) => {
+      const cs = getComputedStyle(ch).transform;
+      lastAnim = ch.animate(
+        [{ transform: cs === 'none' ? 'translateY(0%)' : cs }, { transform: 'translateY(105%)' }],
+        { duration: 320, delay: idx * 16, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }
+      );
+    });
+
+    Promise.resolve(lastAnim && lastAnim.finished).catch(() => {}).then(() => {
+      if (tok !== swapToken) return;
+      updateGiantScale(model);
+      const nextChars = buildGiantWords(model, false);
+      nextChars.forEach((ch, idx) => {
+        ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0%)' }], {
+          duration: 820,
+          delay: idx * 34,
+          easing: 'cubic-bezier(.16,1,.3,1)',
+          fill: 'forwards',
+        });
+      });
+    });
+  }
+
+  function slideText(el, newText) {
+    const out = el.animate(
+      [{ transform: 'translateY(0%)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }],
+      { duration: 260, easing: 'ease-in', fill: 'forwards' }
+    );
+    out.finished.catch(() => {}).then(() => {
+      el.textContent = newText;
+      el.animate(
+        [{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0%)', opacity: 1 }],
+        { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }
+      );
+    });
+  }
+
+  function updateAvatar(shoe) {
+    avatarWrap.innerHTML = '';
+    avatarWrap.appendChild(makeFitEl(shoe, shoe.sheet ? 1600 : 420, null));
+  }
+
+  let pillX = 0;
+  function updateSelector(index, instant) {
+    thumbs.forEach((b, i) => b.classList.toggle('isSel', i === index));
+    prevBtn.disabled = index <= 0;
+    nextBtn.disabled = index >= SHOES.length - 1;
+
+    const thumb = thumbs[index];
+    if (!thumb) return;
+
+    const thumbCenter = thumb.offsetLeft + thumb.offsetWidth / 2;
+    const targetPillX = thumbCenter - selectPillWrap.offsetWidth / 2;
+
+    if (instant) {
+      selectPillWrap.getAnimations().forEach((a) => a.cancel());
+      selectPillWrap.style.transform = `translateX(${targetPillX}px)`;
+    } else {
+      selectPillWrap.animate(
+        [{ transform: `translateX(${pillX}px)` }, { transform: `translateX(${targetPillX}px)` }],
+        { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }
+      );
+    }
+    pillX = targetPillX;
+
+    // Rail track centering
+    const railStyle = getComputedStyle(rail);
+    const padL = parseFloat(railStyle.paddingLeft) || 0;
+    const padR = parseFloat(railStyle.paddingRight) || 0;
+    const viewW = rail.clientWidth - padL - padR;
+    const trackW = track.scrollWidth;
+    const offset = Math.max(0, Math.min(thumbCenter - viewW / 2, Math.max(0, trackW - viewW)));
+    if (instant) {
+      const prevTr = track.style.transition;
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${-offset}px)`;
+      track.offsetHeight;
+      track.style.transition = prevTr;
+    } else {
+      track.style.transform = `translateX(${-offset}px)`;
+    }
+  }
+
+  function updateWishUI() {
+    const isW = wished.has(cur);
+    wishBtn.classList.toggle('wished', isW);
+    wishLbl.textContent = isW ? 'Saved' : 'Wishlist';
+  }
+
+  function requestGo(targetIdx) {
+    targetIdx = Math.max(0, Math.min(SHOES.length - 1, targetIdx));
+    if (targetIdx === cur && !busy) return;
+    if (busy) {
+      queued = targetIdx;
+      return;
+    }
+    go(targetIdx);
+  }
+
+  function go(nextIdx) {
+    if (nextIdx === cur) return;
+    busy = true;
+    const prevIdx = cur;
+    const dir = nextIdx > prevIdx ? 1 : -1;
+    cur = nextIdx;
+    const shoe = SHOES[cur];
+
+    // Theme glide (1.1s)
+    applyTheme(shoe.theme);
+    document.title = `${shoe.model} — Sneakers`;
+
+    // Old shoe out (380ms) -> New shoe in (820ms delayed 380ms)
+    const oldLayer = shoeLayers[prevIdx];
+    const newLayer = shoeLayers[cur];
+    oldLayer.getAnimations().forEach((a) => a.cancel());
+    newLayer.getAnimations().forEach((a) => a.cancel());
+
+    oldLayer.animate(
+      [
+        { transform: 'translateX(0%) rotate(0deg)', opacity: 1 },
+        { transform: `translateX(${-dir * 34}%) rotate(${-dir * 7}deg)`, opacity: 0 },
+      ],
+      { duration: 380, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }
+    ).finished.catch(() => {}).then(() => {
+      oldLayer.classList.remove('active');
+    });
+
+    newLayer.classList.add('active');
+    const inAnim = newLayer.animate(
+      [
+        { transform: `translateX(${dir * 34}%) rotate(${dir * 7}deg)`, opacity: 0 },
+        { transform: 'translateX(0%) rotate(0deg)', opacity: 1 },
+      ],
+      { duration: 820, delay: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }
+    );
+
+    // Shadow dip
+    shoeShadow.animate(
+      [{ opacity: 1 }, { opacity: 0.35, offset: 0.36 }, { opacity: 1 }],
+      { duration: 1100, easing: 'ease-in-out' }
+    );
+
+    // Text & UI updates
+    swapGiantName(shoe.model);
+    slideText(modelNumEl, shoe.num);
+    slideText(modelNameEl, shoe.model);
+    slideText(colourLabelEl, shoe.colour.toUpperCase());
+    updateAvatar(shoe);
+    updateSelector(cur, false);
+    updateWishUI();
+
+    inAnim.finished.catch(() => {}).then(() => {
+      busy = false;
+      if (queued !== null && queued !== cur) {
+        const q = queued;
+        queued = null;
+        go(q);
+      } else {
+        queued = null;
+      }
+    });
+  }
+
+  // Initial render
+  function init() {
+    const shoe = SHOES[cur];
+    applyTheme(shoe.theme);
+    shoeLayers[cur].classList.add('active');
+    modelNumEl.textContent = shoe.num;
+    modelNameEl.textContent = shoe.model;
+    colourLabelEl.textContent = shoe.colour.toUpperCase();
+    updateAvatar(shoe);
+    updateWishUI();
+
+    const startAfterFonts = () => {
+      updateGiantScale(shoe.model);
+      const chars = buildGiantWords(shoe.model, false);
+      updateSelector(cur, true);
+
+      // Gentle entrance
+      chars.forEach((ch, idx) => {
+        ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0%)' }], {
+          duration: 820,
+          delay: 120 + idx * 32,
+          easing: 'cubic-bezier(.16,1,.3,1)',
+          fill: 'forwards',
+        });
+      });
+
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('notr');
+        introDone = true;
+        startAutoplay();
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startAfterFonts);
+    } else {
+      startAfterFonts();
+    }
+  }
+
+  // Autoplay (every 4200ms, wraps, stops permanently on any user interaction)
+  function startAutoplay() {
+    if (autoTimer !== null) return;
+    autoTimer = window.setInterval(() => {
+      if (sizeModal.classList.contains('open')) return;
+      requestGo((cur + 1) % SHOES.length);
+    }, 4200);
+  }
+  function stopAutoplay() {
+    if (autoTimer !== null) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  // 7. Wheel gesture recognizer (desktop only, one shoe per gesture)
+  let lastWheelT = 0;
+  let lastDir = 0;
+  let wheelHist = [];
+  let wheelArmed = true;
+  let lastStepT = 0;
+  let stepQueueDir = 0;
+  let stepTimer = null;
+
+  function requestStep(dir) {
+    const now = performance.now();
+    const wait = 1200 - (now - lastStepT);
+    if (wait <= 0) {
+      lastStepT = now;
+      const next = Math.max(0, Math.min(SHOES.length - 1, cur + dir));
+      if (next !== cur) requestGo(next);
+    } else {
+      stepQueueDir = dir;
+      if (!stepTimer) {
+        stepTimer = window.setTimeout(() => {
+          stepTimer = null;
+          const d = stepQueueDir;
+          stepQueueDir = 0;
+          if (d) {
+            lastStepT = performance.now();
+            const next = Math.max(0, Math.min(SHOES.length - 1, cur + d));
+            if (next !== cur) requestGo(next);
+          }
+        }, wait);
+      }
+    }
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (window.innerWidth <= 820 || sizeModal.classList.contains('open')) return;
+    e.preventDefault();
+    stopAutoplay();
+
+    const mult = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1;
+    const dx = e.deltaX * mult;
+    const dy = e.deltaY * mult;
+    const raw = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+    const a = Math.abs(raw);
+    if (a < 0.5) return;
+
+    const dir = raw > 0 ? 1 : -1;
+    const now = performance.now();
+
+    if (now - lastWheelT > 180 || dir !== lastDir) {
+      wheelHist = [];
+      wheelArmed = true;
+    }
+    lastWheelT = now;
+    lastDir = dir;
+
+    const prev = wheelHist.length ? wheelHist[wheelHist.length - 1] : 0;
+    if (prev && a < prev * 0.97) wheelArmed = true;
+
+    const recent = wheelHist.slice(-4);
+    const avg = recent.length ? recent.reduce((s, v) => s + v, 0) / recent.length : 0;
+
+    const isImpulse = wheelArmed && (wheelHist.length === 0 || a > avg * 1.35 + 2);
+    const isSustained = wheelHist.length >= 2 && a >= avg * 0.98 && a >= 8 && now - lastStepT >= 1200;
+
+    if (isImpulse) {
+      wheelArmed = false;
+      requestStep(dir);
+    } else if (isSustained) {
+      requestStep(dir);
+    }
+
+    wheelHist.push(a);
+    if (wheelHist.length > 8) wheelHist.shift();
+  }, { passive: false });
+
+  // Arrows, Keyboard, Touch Swipe
+  prevBtn.addEventListener('click', () => { stopAutoplay(); requestGo(cur - 1); });
+  nextBtn.addEventListener('click', () => { stopAutoplay(); requestGo(cur + 1); });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sizeModal.classList.contains('open')) {
+      sizeModal.classList.remove('open');
+      return;
+    }
+    if (e.key === 'ArrowRight') { stopAutoplay(); requestGo(cur + 1); }
+    else if (e.key === 'ArrowLeft') { stopAutoplay(); requestGo(cur - 1); }
+    else if (e.key === 'b' || e.key === 'B') { stopAutoplay(); addToBag(); }
+    else if (e.key === 'x' || e.key === 'X') { stopAutoplay(); sizeModal.classList.toggle('open'); }
+    else if (e.key === 'y' || e.key === 'Y') { stopAutoplay(); toggleWishlist(); }
+  });
+
+  let touchX = 0, touchY = 0;
+  window.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      stopAutoplay();
+      requestGo(cur + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  // Size guide & Wishlist
+  sizeBtn.addEventListener('click', () => { stopAutoplay(); sizeModal.classList.add('open'); });
+  sizeClose.addEventListener('click', () => sizeModal.classList.remove('open'));
+  sizeModal.addEventListener('click', (e) => { if (e.target === sizeModal) sizeModal.classList.remove('open'); });
+
+  function toggleWishlist() {
+    if (wished.has(cur)) wished.delete(cur); else wished.add(cur);
+    updateWishUI();
+    wishBtn.querySelector('.keyCap').animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.26, 0.84)' }, { transform: 'scale(0.92, 1.1)' }, { transform: 'scale(1)' }],
+      { duration: 420, easing: 'ease-out' }
+    );
+  }
+  wishBtn.addEventListener('click', () => { stopAutoplay(); toggleWishlist(); });
+
+  // 9. Add to bag (Quadratic Bézier flyer + badge pop + squish + shipping count-up)
+  function addToBag() {
+    const shoe = SHOES[cur];
+    const startRect = shoeWrap.getBoundingClientRect();
+    const endRect = bagKey.getBoundingClientRect();
+
+    const flyer = document.createElement('div');
+    flyer.className = 'flyer';
+    flyer.style.left = '0px';
+    flyer.style.top = '0px';
+    flyer.style.width = `${startRect.width}px`;
+    flyer.style.height = `${startRect.height}px`;
+    flyer.style.transformOrigin = 'center center';
+    flyer.appendChild(makeFitEl(shoe, shoe.sheet ? 1600 : 420, BOX_AR));
+    document.body.appendChild(flyer);
+
+    const sx = startRect.left;
+    const sy = startRect.top;
+    const ex = endRect.left + endRect.width / 2 - startRect.width / 2;
+    const ey = endRect.top + endRect.height / 2 - startRect.height / 2;
+    const cx = (sx + ex) / 2 + (ex - sx) * 0.1;
+    const cy = Math.min(sy, ey) - 160;
+
+    const frames = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16;
+      const omt = 1 - t;
+      const x = omt * omt * sx + 2 * omt * t * cx + t * t * ex;
+      const y = omt * omt * sy + 2 * omt * t * cy + t * t * ey;
+      const sc = 1 - 0.9 * t;
+      const rot = -18 * t;
+      const op = t > 0.92 ? Math.max(0, 1 - (t - 0.92) / 0.08) : 1;
+      frames.push({
+        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`,
+        opacity: op,
+      });
+    }
+
+    const flyAnim = flyer.animate(frames, { duration: 950, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' });
+    flyAnim.finished.catch(() => {}).then(() => {
+      flyer.remove();
+      bagCount++;
+      bagBadge.textContent = String(bagCount);
+      bagBadge.animate(
+        [{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'scale(1)' }],
+        { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }
+      );
+      bagKey.animate(
+        [
+          { transform: 'scale(1, 1)' },
+          { transform: 'scale(1.28, 0.8)', offset: 0.32 },
+          { transform: 'scale(0.9, 1.1)', offset: 0.68 },
+          { transform: 'scale(1, 1)' },
+        ],
+        { duration: 520, easing: 'ease-out' }
+      );
+
+      // Count subtotal up to $150 & fill bar to 100%
+      if (subtotal < 150) {
+        const from = subtotal;
+        const to = Math.min(150, subtotal + 140);
+        subtotal = to;
+        progFill.style.width = '100%';
+        shipLabel.textContent = 'you ship free!';
+        const t0 = performance.now();
+        const countStep = (now) => {
+          const p = Math.min(1, (now - t0) / 900);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const val = Math.round(from + (to - from) * eased);
+          progText.innerHTML = `$${val} / <span class="goal">$150</span>`;
+          if (p < 1) requestAnimationFrame(countStep);
+        };
+        requestAnimationFrame(countStep);
+      }
+    });
+  }
+  bagBtn.addEventListener('click', () => { stopAutoplay(); addToBag(); });
+
+  // 8. Hover parallax & idle float (one rAF loop)
+  const pxEls = Array.from(document.querySelectorAll('.px'));
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  let tx = 0, ty = 0, mx = 0, my = 0;
+
+  if (finePointer) {
+    window.addEventListener('pointermove', (e) => {
+      tx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      ty = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+  }
+
+  let rafStart = performance.now();
+  function loop(now) {
+    const u = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    const small = window.innerWidth <= 820;
+
+    mx += (tx - mx) * 0.07;
+    my += (ty - my) * 0.07;
+
+    if (!small) {
+      for (const el of pxEls) {
+        const d = parseFloat(el.dataset.d || '0');
+        el.style.translate = `${(-mx * d * u).toFixed(2)}px ${(-my * d * 0.6 * u).toFixed(2)}px`;
+      }
+    } else {
+      for (const el of pxEls) el.style.translate = '';
+    }
+
+    const bob = introDone ? Math.sin(((now - rafStart) / 4200) * Math.PI * 2) : 0;
+    const tiltX = small ? 0 : mx * 8 * u;
+    const rotY = small ? 0 : mx * 9;
+    const rotX = small ? 0 : -my * 5;
+    shoeFloat.style.transform = `translate3d(${tiltX.toFixed(2)}px, ${(bob * -7 * u).toFixed(2)}px, 0) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+    shoeShadow.style.scale = `${(1 + bob * 0.05).toFixed(4)} 1`;
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('resize', () => {
+    updateGiantScale(SHOES[cur].model);
+    updateSelector(cur, true);
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

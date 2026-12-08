@@ -4,6 +4,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import NectarScene from './components/NectarScene';
 import WorkflowModal from './components/WorkflowModal';
+import IntroLoader from './components/IntroLoader';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import About from './pages/About';
@@ -113,10 +114,8 @@ const App: React.FC = () => {
     }
   }, [currentPage]);
 
-  // Loading simulation
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 650);
-    return () => clearTimeout(timer);
+  const handleIntroFinish = useCallback(() => {
+    setIsLoading(false);
   }, []);
 
   // Smooth scroll reset on page change
@@ -137,28 +136,14 @@ const App: React.FC = () => {
   };
 
   return (
-    <>
-      <AnimatePresence mode="wait">
-        {isLoading && (
-          <motion.div
-            key="loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-            className="fixed inset-0 bg-[#040b18] flex flex-col items-center justify-center gap-4 z-[9999]"
-          >
-            <div className="flex items-center gap-3.5">
-              <span className="nl-orb w-8 h-8 rounded-full" />
-              <span className="font-sans text-3xl md:text-4xl font-light tracking-[-0.02em] text-[#f0f9ff]">
-                User Value
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="bg-[#040b18] min-h-screen text-[#f0f9ff] font-sans selection:bg-[#38bdf8] selection:text-[#040b18] relative">
+      {/* Mount 3D Koi & Lotus Pond immediately behind the intro pill cutout for seamless reveal */}
+      <NectarScene mode={currentPage === 'home' ? 'home' : 'subpage'} />
+
+      {isLoading && <IntroLoader onFinish={handleIntroFinish} />}
 
       {!isLoading && (
-        <div className="bg-[#040b18] min-h-screen text-[#f0f9ff] font-sans selection:bg-[#38bdf8] selection:text-[#040b18] relative">
-          <NectarScene mode={currentPage === 'home' ? 'home' : 'subpage'} />
+        <>
           <Header currentPage={currentPage} onNavigate={handleNavigate} />
 
           <main className="relative z-10 bg-transparent">
@@ -182,9 +167,9 @@ const App: React.FC = () => {
             onClose={handleCloseWorkflow}
             onNavigate={handleNavigate}
           />
-        </div>
+        </>
       )}
-    </>
+    </div>
   );
 };
 
