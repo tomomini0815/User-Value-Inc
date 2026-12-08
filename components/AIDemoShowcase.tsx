@@ -24,20 +24,30 @@ const prefetchDemo = (url: string) => {
   }
 };
 
+const withPreviewParam = (url: string) =>
+  url.includes('?') ? `${url}&preview=1` : `${url}?preview=1`;
+
 const LazyDemoFrame: React.FC<{
   src: string;
   title: string;
+  subtitle?: string;
   paused: boolean;
+  isMobile: boolean;
+  mobileActive: boolean;
   accentColor?: string;
-}> = ({ src, title, paused, accentColor }) => {
+}> = ({ src, title, subtitle, paused, isMobile, mobileActive, accentColor }) => {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const [desktopInView, setDesktopInView] = useState(false);
 
   useEffect(() => {
+    if (isMobile) {
+      setDesktopInView(false);
+      return;
+    }
+
     const el = hostRef.current;
     if (!el) return;
 
-    // Prefetch HTML early well before approaching viewport
     const preObs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -45,38 +55,60 @@ const LazyDemoFrame: React.FC<{
           preObs.disconnect();
         }
       },
-      { rootMargin: '1200px 0px' }
+      { rootMargin: '600px 0px' }
     );
     preObs.observe(el);
 
-    // Mount iframe ~700px before entering screen so it is already painted on arrival
     const obs = new IntersectionObserver(
       (entries) => {
-        setInView(entries.some((e) => e.isIntersecting));
+        setDesktopInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: '700px 0px' }
+      { rootMargin: '160px 0px' }
     );
     obs.observe(el);
     return () => {
       preObs.disconnect();
       obs.disconnect();
     };
-  }, [src]);
+  }, [src, isMobile]);
+
+  const shouldMount = !paused && (isMobile ? mobileActive : desktopInView);
+  const accent = accentColor || '#0ea5e9';
+  const previewSrc = withPreviewParam(src);
 
   return (
     <div
       ref={hostRef}
       onPointerEnter={() => prefetchDemo(src)}
-      className="w-full h-full relative"
-      style={{ background: accentColor ? `radial-gradient(circle at 50% 45%, ${accentColor}33, #0b0626 75%)` : '#0b0626' }}
+      className="w-full h-full relative overflow-hidden"
+      style={{
+        background: `radial-gradient(circle at 50% 40%, ${accent}44 0%, ${accent}14 48%, #050e20 85%)`,
+      }}
     >
-      {inView && (
+      {/* Lightweight ambient backdrop visible while off-center on mobile or during initial paint */}
+      {!shouldMount && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center pointer-events-none">
+          <span className="font-sans text-xl font-medium tracking-[-0.02em] text-white/90">
+            {title}
+          </span>
+          {subtitle && (
+            <span className="mt-1 text-xs text-[rgba(224,242,254,0.7)] max-w-[230px] line-clamp-1">
+              {subtitle}
+            </span>
+          )}
+        </div>
+      )}
+
+      {shouldMount && (
         <iframe
-          src={src}
+          src={previewSrc}
           title={title}
           tabIndex={-1}
-          style={{ visibility: paused ? 'hidden' : 'visible' }}
-          className="w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 pointer-events-none select-none"
+          className={
+            isMobile
+              ? 'w-full h-full border-0 pointer-events-none select-none'
+              : 'w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 pointer-events-none select-none'
+          }
         />
       )}
     </div>
@@ -91,15 +123,79 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<AIDemoCategoryId>('all');
   const [previewDemo, setPreviewDemo] = useState<AIDemoItem | null>(null);
   const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches
+      : false
+  );
+  const [activeMobileId, setActiveMobileId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
-  // Silently prefetch the first 4 demo documents during idle time right after landing
   useEffect(() => {
+    const check = () => {
+      setIsMobile(window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+    };
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  // On mobile, keep AT MOST ONE live demo iframe mounted at a time (the card closest to viewport center)
+  // with a short debounce so fast flick-scrolling never spikes iOS Safari / WebKit memory.
+  useEffect(() => {
+    if (!isMobile) {
+      setActiveMobileId(null);
+      return;
+    }
+
+    let timer: number | undefined;
+    const pickCenteredCard = () => {
+      const container = gridRef.current;
+      if (!container) return;
+      const cards = container.querySelectorAll<HTMLElement>('[data-demo-card]');
+      const vh = window.innerHeight || 800;
+      const midY = vh * 0.5;
+      let bestId: string | null = null;
+      let bestDist = Infinity;
+
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        // Must overlap viewport
+        if (rect.bottom < 40 || rect.top > vh - 40) return;
+        const center = (rect.top + rect.bottom) * 0.5;
+        const dist = Math.abs(center - midY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestId = card.dataset.demoCard || null;
+        }
+      });
+
+      setActiveMobileId(bestId);
+    };
+
+    const schedulePick = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(pickCenteredCard, 120);
+    };
+
+    pickCenteredCard();
+    window.addEventListener('scroll', schedulePick, { passive: true });
+    window.addEventListener('resize', schedulePick);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('scroll', schedulePick);
+      window.removeEventListener('resize', schedulePick);
+    };
+  }, [isMobile, selectedCategory]);
+
+  // Silently prefetch the first 4 demo documents during idle time right after landing (desktop only)
+  useEffect(() => {
+    if (isMobile) return;
     const timer = window.setTimeout(() => {
       AI_DEMOS.slice(0, 4).forEach((d) => prefetchDemo(d.demoUrl));
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [isMobile]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: AI_DEMOS.length };
@@ -157,7 +253,7 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
               <Sparkles size={14} className="text-[#7dd3fc]" />
               <span>{sectionLabel}</span>
             </div>
-            <h2 className="font-sans text-3xl sm:text-4xl md:text-[48px] font-light text-[#f0f9ff] tracking-[-0.028em] leading-[1.12]">
+            <h2 className="font-sans text-[clamp(24px,6.4vw,48px)] font-light text-[#f0f9ff] tracking-[-0.028em] leading-[1.15] whitespace-nowrap">
               AIで作れる<span className="nl-serif text-[#38bdf8] text-[1.15em] mx-1">interactive</span>デモ。
             </h2>
           </div>
@@ -203,10 +299,11 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
 
         {/* Demo Cards Grid */}
         {filteredDemos.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div ref={gridRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {filteredDemos.map((demo) => (
               <article
                 key={demo.id}
+                data-demo-card={demo.id}
                 className="group relative rounded-2xl nl-glass nl-glass-hover transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-1"
               >
                 {/* Live Preview Frame */}
@@ -226,8 +323,11 @@ const AIDemoShowcase: React.FC<AIDemoShowcaseProps> = ({
                   {/* Scaled desktop iframe preview (mounted only when visible and modal closed to avoid WebGL context exhaustion) */}
                   <LazyDemoFrame
                     src={demo.demoUrl}
-                    title={`${demo.title} プレビュー`}
+                    title={demo.title}
+                    subtitle={demo.subtitle}
                     paused={previewDemo !== null}
+                    isMobile={isMobile}
+                    mobileActive={activeMobileId === demo.id}
                     accentColor={demo.accentColor}
                   />
 

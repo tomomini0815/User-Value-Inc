@@ -410,6 +410,7 @@ header.top-nav{
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isPhone = /Mobi|Android|iPhone/i.test(navigator.userAgent) || window.innerWidth <= 760;
+  const isPreview = new URLSearchParams(location.search).get('preview') === '1';
 
   /* Build height ruler ticks (0..240m every 10m, labels every 60m) */
   const rulerEl = document.getElementById('ruler');
@@ -585,9 +586,9 @@ header.top-nav{
   /* Canvas sizing with DPR cap <= 2 and <= 9.5M pixels */
   let cw = 1, ch = 1;
   const resize = () => {
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, isPhone || isPreview ? 1.25 : 2);
     const vw = window.innerWidth, vh = window.innerHeight;
-    while (dpr > 0.5 && vw * dpr * vh * dpr > 9500000) {
+    while (dpr > 0.5 && vw * dpr * vh * dpr > (isPhone || isPreview ? 2200000 : 9500000)) {
       dpr = Math.max(0.5, dpr - 0.25);
     }
     cw = Math.max(1, Math.round(vw * dpr));
@@ -617,7 +618,8 @@ header.top-nav{
   // Pre-allocate 5 reusable 4096 textures while loader is up (if desktop)
   const pool4k = [];
   const targetSharpTier = () => {
-    if (!isPhone && cw > 1100) return 4096;
+    if (isPhone || isPreview) return 1024;
+    if (cw > 1100) return 4096;
     if (cw > 560) return 2048;
     return 1024;
   };

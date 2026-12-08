@@ -407,19 +407,21 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                         <p className="text-[rgba(224,242,254,0.72)] text-sm sm:text-base">ご要望に応じて追加可能なオプションサービスです。</p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {OPTIONS.map((option, idx) => (
                             <div
                                 key={option.name}
-                                className="nl-glass nl-glass-hover rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-2.5 min-h-[92px] transition-all duration-300"
+                                className="nl-glass nl-glass-hover rounded-xl px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4 transition-all duration-300"
                             >
-                                <div className="flex items-start justify-between gap-2">
-                                    <p className="text-[#f0f9ff] font-medium text-sm leading-snug">{option.name}</p>
-                                    <span className="font-mono text-[10px] text-[rgba(186,230,253,0.45)] shrink-0">
+                                <div className="flex items-baseline gap-3 min-w-0">
+                                    <span className="font-mono text-[11px] text-[rgba(186,230,253,0.48)] shrink-0">
                                         {String(idx + 1).padStart(2, '0')}
                                     </span>
+                                    <p className="text-[#f0f9ff] font-medium text-sm sm:text-base leading-snug truncate">
+                                        {option.name}
+                                    </p>
                                 </div>
-                                <p className="text-[#7dd3fc] font-mono text-base font-medium pt-2 border-t border-[rgba(186,230,253,0.12)]">
+                                <p className="text-[#7dd3fc] font-mono text-base sm:text-lg font-medium shrink-0">
                                     {option.price}
                                 </p>
                             </div>

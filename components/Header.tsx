@@ -74,12 +74,12 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           })}
         </nav>
 
-        {/* Right: Contact CTA + Mobile Menu Trigger */}
+        {/* Right: Contact CTA (Desktop) + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 pointer-events-auto">
           <button
             type="button"
             onClick={() => handleNavClick('contact')}
-            className="inline-flex items-center justify-center h-[38px] md:h-[44px] px-3.5 md:px-[18px] rounded-[9px] md:rounded-[10px] text-[13px] md:text-[14px] font-medium whitespace-nowrap bg-[#082447] border border-[rgba(125,211,252,0.28)] hover:bg-[#0c3566] hover:-translate-y-0.5 transition-all duration-250 cursor-pointer shadow-[0_8px_24px_rgba(2,12,32,0.4)]"
+            className="hidden md:inline-flex items-center justify-center h-[44px] px-[18px] rounded-[10px] text-[14px] font-medium whitespace-nowrap bg-[#082447] border border-[rgba(125,211,252,0.28)] hover:bg-[#0c3566] hover:-translate-y-0.5 transition-all duration-250 cursor-pointer shadow-[0_8px_24px_rgba(2,12,32,0.4)]"
           >
             無料相談 — Contact
           </button>

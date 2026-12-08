@@ -178,11 +178,21 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         id="hero"
         className="relative z-10 min-h-[100svh] flex flex-col justify-end px-5 sm:px-8 md:px-14 lg:px-16 pb-8 sm:pb-12 md:pb-14 pt-28"
       >
-        <div className="max-w-[1360px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
+        {/* Bottom-left soft dark readability scrim so hero copy pops crisply over the bright blue pond */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] z-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(3,12,28,0) 0%, rgba(3,12,28,0.46) 52%, rgba(2,9,22,0.78) 100%)',
+          }}
+        />
+
+        <div className="relative z-10 max-w-[1360px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
           {/* Left: Headline, Subline, CTA Buttons */}
-          <div className="max-w-[680px]">
-            <h1 className="font-light text-[46px] sm:text-[58px] md:text-[72px] lg:text-[78px] leading-[0.95] tracking-[-0.028em] text-[#f0f9ff]">
-              <span className="block overflow-hidden pb-1.5">
+          <div className="max-w-[740px]">
+            <h1 className="font-normal sm:font-light text-[clamp(52px,14vw,86px)] leading-[0.94] tracking-[-0.028em] text-white drop-shadow-[0_4px_24px_rgba(2,10,28,0.62)]">
+              <span className="block overflow-hidden pb-1.5 whitespace-nowrap">
                 <motion.span
                   initial={{ opacity: 0, y: '105%' }}
                   animate={{ opacity: 1, y: '0%' }}
@@ -192,7 +202,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   Crafting
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-1.5">
+              <span className="block overflow-hidden pb-1.5 whitespace-nowrap">
                 <motion.span
                   initial={{ opacity: 0, y: '105%' }}
                   animate={{ opacity: 1, y: '0%' }}
@@ -208,10 +218,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.58, ease: [0.2, 0.75, 0.2, 1] }}
-              className="mt-4 text-[17px] sm:text-[20px] text-[rgba(224,242,254,0.86)] tracking-[-0.005em]"
+              className="mt-4 text-[19px] sm:text-[22px] md:text-[24px] font-medium text-white tracking-[-0.005em] drop-shadow-[0_2px_14px_rgba(2,10,28,0.65)]"
             >
               Digital Product Studio<sup className="text-[0.55em] ml-0.5">®</sup>
-              <span className="block text-sm sm:text-[15px] text-[rgba(186,230,253,0.74)] mt-1.5 font-normal">
+              <span className="block text-[15px] sm:text-[17px] text-[#e0f2fe] mt-2 font-normal leading-relaxed">
                 Webサイト・LP制作、アプリ開発、UI/UXデザイン、AI駆動型MVPをひとつの静かなスタジオで。
               </span>
             </motion.p>
@@ -327,12 +337,13 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
-            className="font-light text-[32px] sm:text-[42px] md:text-[52px] leading-[1.12] tracking-[-0.028em] text-[#f0f9ff] max-w-[1100px] mx-auto"
+            className="font-light text-[clamp(24px,6.4vw,52px)] leading-[1.16] tracking-[-0.028em] text-[#f0f9ff] max-w-[1100px] mx-auto"
           >
-            対話から実装、グロースまで{' '}
-            <span className="text-[#38bdf8]">一貫して伴走する</span>
-            <br className="hidden sm:inline" />
-            デジタルプロダクト <span className="nl-serif text-[1.12em]">studio.</span>
+            <span className="block whitespace-nowrap">対話から実装、グロースまで</span>
+            <span className="block whitespace-nowrap text-[#38bdf8]">一貫して伴走する</span>
+            <span className="block whitespace-nowrap">
+              デジタルプロダクト <span className="nl-serif text-[1.12em]">studio.</span>
+            </span>
           </motion.h2>
 
           <p className="mt-5 text-[16px] md:text-[18px] leading-[1.6] text-[rgba(224,242,254,0.74)] max-w-[600px] mx-auto">
@@ -720,10 +731,11 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           {/* Split Row: Headline + Borderless Typewriter Code */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-10 lg:gap-16 items-end mb-14 md:mb-16">
             <div className="flex flex-col">
-              <h2 className="font-light text-[32px] sm:text-[42px] md:text-[50px] leading-[1.12] tracking-[-0.028em] text-[#f0f9ff] max-w-[680px]">
-                速く描き、丁寧に組み上げ、
-                <br />
-                長く愛される <span className="text-[#38bdf8]">product <span className="nl-serif text-[1.15em]">value.</span></span>
+              <h2 className="font-light text-[clamp(22px,5.6vw,50px)] leading-[1.14] tracking-[-0.028em] text-[#f0f9ff] max-w-[680px]">
+                <span className="block whitespace-nowrap">速く描き、丁寧に組み上げ、</span>
+                <span className="block whitespace-nowrap">
+                  長く愛される <span className="text-[#38bdf8]">product <span className="nl-serif text-[1.15em]">value.</span></span>
+                </span>
               </h2>
               <p className="mt-5 text-[16px] md:text-[18px] leading-[1.6] text-[rgba(236,232,255,0.72)] max-w-[560px]">
                 目的に合わせて選べる開発パッケージからスタートし、貴社のビジネスモデルに合わせて柔軟にカスタマイズします。
@@ -896,11 +908,12 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       <section id="uses" className="relative z-10 px-4 sm:px-6 md:px-12 lg:px-16 py-20 md:py-32">
         <div className="max-w-[1360px] mx-auto relative">
           {/* Heading Block (Top-Right on Desktop, Normal Flow on Mobile) */}
-          <div className="lg:absolute lg:right-0 lg:top-0 lg:w-[520px] lg:text-right mb-10 lg:mb-0 z-20">
-            <h2 className="font-light text-[32px] sm:text-[42px] md:text-[50px] leading-[1.1] tracking-[-0.028em] text-[#f0f9ff]">
-              プロダクトを
-              <br />
-              <span className="nl-serif text-[#38bdf8] text-[1.15em] mr-1.5">craft</span>するすべてのチームへ。
+          <div className="lg:absolute lg:right-0 lg:top-0 lg:w-[540px] lg:text-right mb-10 lg:mb-0 z-20">
+            <h2 className="font-light text-[clamp(23px,5.8vw,48px)] leading-[1.14] tracking-[-0.028em] text-[#f0f9ff]">
+              <span className="block whitespace-nowrap">プロダクトを</span>
+              <span className="block whitespace-nowrap">
+                <span className="nl-serif text-[#38bdf8] text-[1.15em] mr-1.5">craft</span>するすべてのチームへ。
+              </span>
             </h2>
             <p className="mt-4 text-[16px] leading-[1.6] text-[rgba(224,242,254,0.74)] lg:ml-auto max-w-[420px]">
               フェーズや組織規模に合わせて、必要な機能と体制だけを過不足なくご提供します。
@@ -1109,10 +1122,11 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             style={{ background: 'linear-gradient(90deg, transparent, rgba(186,230,253,0.85), transparent)' }}
           />
 
-          <h2 className="font-light text-[38px] sm:text-[54px] md:text-[68px] leading-[1.04] tracking-[-0.032em] text-[#f0f9ff]">
-            Start Building
-            <br />
-            <span className="nl-serif text-[#7dd3fc] text-[1.12em]">Your Vision</span> Now.
+          <h2 className="font-light text-[clamp(30px,8vw,68px)] leading-[1.06] tracking-[-0.032em] text-[#f0f9ff]">
+            <span className="block whitespace-nowrap">Start Building</span>
+            <span className="block whitespace-nowrap">
+              <span className="nl-serif text-[#7dd3fc] text-[1.12em]">Your Vision</span> Now.
+            </span>
           </h2>
           <p className="mt-5 text-[15px] sm:text-[17px] leading-[1.6] text-[rgba(224,242,254,0.78)] max-w-[520px] mx-auto">
             まだ頭の中にあるアイデアの段階でも大丈夫です。まずはオンラインで気軽にお話をお聞かせください。
