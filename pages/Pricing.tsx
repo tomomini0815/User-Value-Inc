@@ -277,9 +277,9 @@ const PlanCard: React.FC<{
 const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
     return (
         <div className="bg-transparent min-h-screen pt-28 sm:pt-32 pb-16">
-            <div className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-20">
+            <div className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
                 {/* Header */}
-                <div className="border-b border-[rgba(186,230,253,0.16)] pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div className="border-b border-[rgba(186,230,253,0.16)] pb-10 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
                         <p className="font-mono text-xs text-[#38bdf8] mb-3 uppercase tracking-[0.2em]">
                             // PRICING ｜ 料金プラン
@@ -298,6 +298,7 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                     </p>
                 </div>
 
+                <div className="space-y-20">
                 {/* AI Development Plans */}
                 <section>
                     <div className="mb-10">
@@ -415,6 +416,7 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                         </button>
                     </div>
                 </section>
+                </div>
             </div>
         </div>
     );

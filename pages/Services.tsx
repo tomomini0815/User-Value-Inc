@@ -102,11 +102,19 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
                         <div className="rounded-2xl nl-glass p-6 sm:p-7 flex flex-col justify-between gap-5">
                             <div className="space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <span className="inline-flex items-center font-sans text-xs font-semibold tracking-wide px-3.5 py-1 rounded-full bg-[rgba(56,189,248,0.14)] border border-[rgba(125,211,252,0.34)] text-[#bae6fd]">
-                                        本格構築・長期運用向け
-                                    </span>
-                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.75)]">
+                                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(186,230,253,0.12)]">
+                                    <div className="flex items-baseline gap-3">
+                                        <span
+                                            className="text-[32px] sm:text-[36px] leading-[0.85] text-[#7dd3fc] select-none pr-1"
+                                            style={{ fontFamily: "'Allura', 'Instrument Serif', cursive" }}
+                                        >
+                                            Style 01
+                                        </span>
+                                        <span className="inline-flex items-center font-sans text-[11.5px] font-semibold tracking-wide px-3 py-0.5 rounded-full bg-[rgba(56,189,248,0.14)] border border-[rgba(125,211,252,0.34)] text-[#bae6fd]">
+                                            本格構築・長期運用向け
+                                        </span>
+                                    </div>
+                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.72)]">
                                         期間目安：2〜4ヶ月〜
                                     </span>
                                 </div>
@@ -145,11 +153,19 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
 
                         <div className="rounded-2xl nl-glass p-6 sm:p-7 flex flex-col justify-between gap-5">
                             <div className="space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <span className="inline-flex items-center font-sans text-xs font-semibold tracking-wide px-3.5 py-1 rounded-full bg-[rgba(14,165,233,0.22)] border border-[rgba(56,189,248,0.45)] text-[#e0f2fe]">
-                                        最速立ち上げ・検証向け
-                                    </span>
-                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.75)]">
+                                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(186,230,253,0.12)]">
+                                    <div className="flex items-baseline gap-3">
+                                        <span
+                                            className="text-[32px] sm:text-[36px] leading-[0.85] text-[#38bdf8] select-none pr-1"
+                                            style={{ fontFamily: "'Allura', 'Instrument Serif', cursive" }}
+                                        >
+                                            Style 02
+                                        </span>
+                                        <span className="inline-flex items-center font-sans text-[11.5px] font-semibold tracking-wide px-3 py-0.5 rounded-full bg-[rgba(14,165,233,0.22)] border border-[rgba(56,189,248,0.45)] text-[#e0f2fe]">
+                                            最速立ち上げ・検証向け
+                                        </span>
+                                    </div>
+                                    <span className="font-mono text-xs text-[rgba(224,242,254,0.72)]">
                                         期間目安：2週間〜1.5ヶ月
                                     </span>
                                 </div>
