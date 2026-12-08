@@ -5,6 +5,7 @@ import { Send, CheckCircle, AlertCircle, Loader } from 'lucide-react';
 
 interface FormData {
     inquiryTypes: string[];
+    selectedPlans: string[];
     company: string;
     name: string;
     email: string;
@@ -24,9 +25,19 @@ const INQUIRY_OPTIONS = [
     'その他・まずは壁打ち相談',
 ] as const;
 
+const PLAN_OPTIONS = [
+    'AI スタータープラン（15万円〜）',
+    'AI ビジネスプラン（50万円〜）',
+    'AI エンタープライズ（100万円〜）',
+    'ライトプラン（30万円〜）',
+    'スタンダードプラン（80万円〜）',
+    'プレミアムプラン（200万円〜）',
+] as const;
+
 const Contact: React.FC = () => {
     const [formData, setFormData] = useState<FormData>({
         inquiryTypes: [],
+        selectedPlans: [],
         company: '',
         name: '',
         email: '',
@@ -35,17 +46,44 @@ const Contact: React.FC = () => {
         privacyAgreed: false,
     });
 
-    // Apply preset inquiry type (e.g. from "デモ制作を相談する") safely under React StrictMode
+    // Apply preset inquiry type(s), plan(s) & optional message safely under React StrictMode
     useEffect(() => {
         let timer: number | undefined;
         try {
-            const preset = window.sessionStorage.getItem('uv_contact_preset');
-            if (preset && (INQUIRY_OPTIONS as readonly string[]).includes(preset)) {
-                setFormData(prev =>
-                    prev.inquiryTypes.includes(preset)
-                        ? prev
-                        : { ...prev, inquiryTypes: [...prev.inquiryTypes, preset] }
-                );
+            const raw = window.sessionStorage.getItem('uv_contact_preset');
+            if (raw) {
+                let presetTypes: string[] = [];
+                let presetPlans: string[] = [];
+                let presetMessage = '';
+
+                if (raw.startsWith('{')) {
+                    const parsed = JSON.parse(raw) as { types?: string[]; plans?: string[]; message?: string };
+                    if (Array.isArray(parsed.types)) {
+                        presetTypes = parsed.types.filter((t) =>
+                            (INQUIRY_OPTIONS as readonly string[]).includes(t)
+                        );
+                    }
+                    if (Array.isArray(parsed.plans)) {
+                        presetPlans = parsed.plans.filter((p) =>
+                            (PLAN_OPTIONS as readonly string[]).includes(p)
+                        );
+                    }
+                    if (typeof parsed.message === 'string') {
+                        presetMessage = parsed.message;
+                    }
+                } else if ((INQUIRY_OPTIONS as readonly string[]).includes(raw)) {
+                    presetTypes = [raw];
+                }
+
+                if (presetTypes.length > 0 || presetPlans.length > 0 || presetMessage) {
+                    setFormData((prev) => ({
+                        ...prev,
+                        inquiryTypes: Array.from(new Set([...prev.inquiryTypes, ...presetTypes])),
+                        selectedPlans: Array.from(new Set([...prev.selectedPlans, ...presetPlans])),
+                        message: prev.message || presetMessage,
+                    }));
+                }
+
                 timer = window.setTimeout(() => {
                     try {
                         window.sessionStorage.removeItem('uv_contact_preset');
@@ -75,6 +113,15 @@ const Contact: React.FC = () => {
             inquiryTypes: prev.inquiryTypes.includes(value)
                 ? prev.inquiryTypes.filter(type => type !== value)
                 : [...prev.inquiryTypes, value]
+        }));
+    };
+
+    const handlePlanCheckboxChange = (value: string) => {
+        setFormData(prev => ({
+            ...prev,
+            selectedPlans: prev.selectedPlans.includes(value)
+                ? prev.selectedPlans.filter(plan => plan !== value)
+                : [...prev.selectedPlans, value]
         }));
     };
 
@@ -116,7 +163,8 @@ const Contact: React.FC = () => {
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({
-                    inquiryTypes: formData.inquiryTypes.join(', '),
+                    inquiryTypes: [...formData.inquiryTypes, ...formData.selectedPlans].join(', '),
+                    selectedPlans: formData.selectedPlans.join(', '),
                     company: formData.company,
                     name: formData.name,
                     email: formData.email,
@@ -136,6 +184,7 @@ const Contact: React.FC = () => {
             setSubmitStatus('success');
             setFormData({
                 inquiryTypes: [],
+                selectedPlans: [],
                 company: '',
                 name: '',
                 email: '',
@@ -211,6 +260,39 @@ const Contact: React.FC = () => {
                                                     className="w-4 h-4 rounded accent-[#0ea5e9] bg-transparent"
                                                 />
                                                 <span className="text-sm">{type}</span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Pricing Plans - Optional Checkboxes */}
+                            <div>
+                                <label className="block text-sm font-medium mb-3.5 text-[#f0f9ff]">
+                                    ご希望の料金プラン
+                                    <span className="ml-3 text-xs font-normal text-[rgba(186,230,253,0.55)]">任意・複数選択可</span>
+                                </label>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                    {PLAN_OPTIONS.map((plan) => {
+                                        const checked = formData.selectedPlans.includes(plan);
+                                        return (
+                                            <label
+                                                key={plan}
+                                                className={`flex items-center gap-2.5 p-3 border rounded-xl cursor-pointer transition-all duration-250 ${
+                                                    checked
+                                                        ? 'border-[#38bdf8] bg-[rgba(56,189,248,0.16)] text-white'
+                                                        : 'border-[rgba(186,230,253,0.18)] bg-[rgba(4,16,36,0.35)] text-[rgba(224,242,254,0.8)] hover:border-[rgba(186,230,253,0.38)] hover:bg-[rgba(56,189,248,0.08)]'
+                                                }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    name="selected_plan"
+                                                    value={plan}
+                                                    checked={checked}
+                                                    onChange={() => handlePlanCheckboxChange(plan)}
+                                                    className="w-4 h-4 rounded accent-[#0ea5e9] bg-transparent shrink-0"
+                                                />
+                                                <span className="text-xs sm:text-[13px] leading-snug">{plan}</span>
                                             </label>
                                         );
                                     })}

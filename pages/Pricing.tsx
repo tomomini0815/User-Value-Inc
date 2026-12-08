@@ -302,7 +302,45 @@ const PlanCard: React.FC<{
     </motion.div>
 );
 
+const PLAN_INQUIRY_MAP: Record<string, string[]> = {
+    'ai-starter': ['Webサイト・LP制作', 'AI駆動型MVP・プロトタイプ開発', 'お見積もり・料金の相談'],
+    'ai-business': ['AI駆動型MVP・プロトタイプ開発', 'Webアプリ・SaaS開発', 'お見積もり・料金の相談'],
+    'ai-enterprise': ['AI駆動型MVP・プロトタイプ開発', 'Webアプリ・SaaS開発', 'お見積もり・料金の相談'],
+    'light': ['Webサイト・LP制作', 'お見積もり・料金の相談'],
+    'standard': ['Webサイト・LP制作', 'UI/UXデザイン・改善', 'お見積もり・料金の相談'],
+    'premium': ['Webアプリ・SaaS開発', 'UI/UXデザイン・改善', 'お見積もり・料金の相談'],
+};
+
 const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
+    const handleSelectPlan = (plan: { id: string; name: string; price: string; priceUnit: string }) => {
+        try {
+            const types = PLAN_INQUIRY_MAP[plan.id] ?? ['お見積もり・料金の相談'];
+            const planLabel = `${plan.name}（${plan.price}${plan.priceUnit}）`;
+            window.sessionStorage.setItem(
+                'uv_contact_preset',
+                JSON.stringify({
+                    types,
+                    plans: [planLabel],
+                })
+            );
+        } catch {
+            // ignore storage errors
+        }
+        onNavigate('contact');
+    };
+
+    const handleConsultEstimate = () => {
+        try {
+            window.sessionStorage.setItem(
+                'uv_contact_preset',
+                JSON.stringify({ types: ['お見積もり・料金の相談'] })
+            );
+        } catch {
+            // ignore storage errors
+        }
+        onNavigate('contact');
+    };
+
     return (
         <div className="bg-transparent min-h-screen pt-28 sm:pt-32 pb-16">
             <div className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
@@ -339,7 +377,7 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {AI_PLANS.map((plan, index) => (
-                            <PlanCard key={plan.id} plan={plan} index={index} onSelect={() => onNavigate('contact')} />
+                            <PlanCard key={plan.id} plan={plan} index={index} onSelect={() => handleSelectPlan(plan)} />
                         ))}
                     </div>
                 </section>
@@ -356,7 +394,7 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {STANDARD_PLANS.map((plan, index) => (
-                            <PlanCard key={plan.id} plan={plan} index={index} onSelect={() => onNavigate('contact')} />
+                            <PlanCard key={plan.id} plan={plan} index={index} onSelect={() => handleSelectPlan(plan)} />
                         ))}
                     </div>
                 </section>
@@ -436,7 +474,7 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                         </p>
                         <button
                             type="button"
-                            onClick={() => onNavigate('contact')}
+                            onClick={handleConsultEstimate}
                             className="inline-flex items-center gap-2 bg-[#0ea5e9] hover:bg-[#38bdf8] text-white px-8 py-3.5 rounded-[11px] font-medium text-sm sm:text-base shadow-[0_8px_26px_rgba(14,165,233,0.4)] hover:-translate-y-0.5 transition-all duration-300 group cursor-pointer"
                         >
                             <span>無料相談・お見積り</span>
